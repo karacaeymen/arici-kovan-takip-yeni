@@ -39,6 +39,24 @@ export function discardChanges(tx: LocalExecutor, table: SyncTableName, rowId: s
     .run();
 }
 
+// Yerel değişiklik bildirimi: bir kayıt yazılıp kuyruğa alınınca (transaction bittikten sonra)
+// dinleyicilere haber verilir; senkron motoru buna göre kısa bir beklemeyle gönderim yapar.
+// Yalnızca kullanıcının yaptığı değişiklik bildirilir: sunucudan gelen satır (`applyRemote`) ve
+// senkronun kendi işaretlemeleri (`markSent`/`markFailed`) bildirilmez, döngü oluşmaz.
+type LocalChangeListener = () => void;
+const localChangeListeners = new WeakMap<object, Set<LocalChangeListener>>();
+
+/** Kayıt yazan repository'ler, transaction başarıyla bitince çağırır. */
+export function notifyLocalChange(db: object): void {
+  localChangeListeners.get(db)?.forEach((listener) => {
+    try {
+      listener();
+    } catch {
+      // Dinleyicideki hata kaydı geri almamalı.
+    }
+  });
+}
+
 /** Senkron motorunun (T1.6) kuyruğu okuduğu ve işaretlediği repository. */
 export function createOutboxRepository(db: LocalDatabase) {
   return {
@@ -78,6 +96,16 @@ export function createOutboxRepository(db: LocalDatabase) {
     /** Bekleyen değişiklik sayısı. */
     count(): number {
       return db.select({ value: count() }).from(outbox).get()?.value ?? 0;
+    },
+
+    /** Yerel bir kayıt yazılıp kuyruğa alınınca çağrılır; dönen fonksiyon dinlemeyi bırakır. */
+    onLocalChange(listener: LocalChangeListener): () => void {
+      const listeners = localChangeListeners.get(db) ?? new Set<LocalChangeListener>();
+      localChangeListeners.set(db, listeners);
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
     },
 
     /** Bekleyen değişikliklerin canlı sorgusu (senkron durum göstergesi için, T1.9). */

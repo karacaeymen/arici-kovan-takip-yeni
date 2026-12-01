@@ -57,6 +57,36 @@ export function describeSyncedRepository<T extends SyncedRecord>(options: Contra
       ]);
     });
 
+    it('her yerel yazmadan sonra senkrona haber verir; sunucudan gelen satır vermez', () => {
+      const listener = jest.fn();
+      ctx.outbox.onLocalChange(listener);
+
+      ctx.repo.create(sample);
+      ctx.clock.advance(1_000);
+      ctx.repo.update(sample.id, changes);
+      ctx.repo.remove(sample.id);
+      expect(listener).toHaveBeenCalledTimes(3);
+
+      ctx.clock.advance(1_000);
+      const remote = {
+        ...sample,
+        createdAt: T0,
+        updatedAt: ctx.clock.now().toISOString(),
+        deletedAt: null,
+      } as unknown as T;
+      ctx.repo.applyRemote(remote);
+      expect(listener).toHaveBeenCalledTimes(3);
+    });
+
+    it('yazma başarısız olursa haber vermez', () => {
+      const listener = jest.fn();
+      ctx.outbox.onLocalChange(listener);
+      ctx.repo.create(sample);
+
+      expect(() => ctx.repo.create(sample)).toThrow();
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
     it('günceller; updatedAt ilerler ve kuyrukta yalnızca son hal kalır', () => {
       ctx.repo.create(sample);
       ctx.clock.advance(60_000);

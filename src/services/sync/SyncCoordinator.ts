@@ -10,7 +10,8 @@ import type { SyncIssue, SyncSnapshot, SyncStore } from './syncStore';
 import type { SyncTriggers } from './syncTriggers';
 
 // Senkron koordinatörü (TODO.md T1.6): önce push, sonra pull; aynı anda tek senkron; hata olursa
-// üstel beklemeyle yeniden deneme; ağ gelince ve uygulama öne gelince kendiliğinden başlama.
+// üstel beklemeyle yeniden deneme; ağ gelince, uygulama öne gelince ve yerel bir kayıt yazıldıktan
+// kısa süre sonra kendiliğinden başlama.
 // Arayüz bunu doğrudan kullanmaz; durumu `syncStore` üzerinden okur.
 
 export interface BackoffOptions {
@@ -38,6 +39,9 @@ const systemTimer: Timer = {
   clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 };
 
+/** Yerel kayıttan sonra senkrona kadar beklenen süre; peş peşe kayıtlar tek gönderimde gider. */
+export const LOCAL_CHANGE_DELAY_MS = 3_000;
+
 export interface SyncCoordinatorDeps {
   push: { pushAll(): Promise<PushSummary> };
   pull: { pullAll(): Promise<PullSummary> };
@@ -45,8 +49,11 @@ export interface SyncCoordinatorDeps {
   store: SyncStore;
   clock: Clock;
   triggers: SyncTriggers;
+  /** Yerel kayıt bildirimi (`OutboxRepository.onLocalChange`). */
+  localChanges?: { subscribe(listener: () => void): () => void };
   timer?: Timer;
   backoff?: BackoffOptions;
+  localChangeDelayMs?: number;
 }
 
 const TAGS = { layer: 'service', feature: 'sync' } as const;
@@ -58,17 +65,40 @@ export function createSyncCoordinator({
   store,
   clock,
   triggers,
+  localChanges,
   timer = systemTimer,
   backoff = DEFAULT_BACKOFF,
+  localChangeDelayMs = LOCAL_CHANGE_DELAY_MS,
 }: SyncCoordinatorDeps) {
   let running: Promise<SyncSnapshot> | null = null;
   let rerun = false;
   let retryHandle: unknown = null;
+  let localHandle: unknown = null;
   let unsubscribe: (() => void) | null = null;
 
   const clearRetry = () => {
     if (retryHandle !== null) timer.clearTimeout(retryHandle);
     retryHandle = null;
+  };
+
+  const clearLocal = () => {
+    if (localHandle !== null) timer.clearTimeout(localHandle);
+    localHandle = null;
+  };
+
+  /**
+   * Yerel kayıttan sonra kısa bir beklemeyle senkron. Her yeni kayıt beklemeyi baştan başlatır.
+   * Yeniden deneme beklemesi sürüyorsa (sunucu/ağ hatası) ona dokunulmaz: hatalı sunucuyu her
+   * kayıtta yoklamayalım. Oturum yokken ya da güncelleme gerekiyorken de denenmez.
+   */
+  const onLocalChange = () => {
+    const { status } = store.getSnapshot();
+    if (retryHandle !== null || status === 'signedOut' || status === 'updateRequired') return;
+    clearLocal();
+    localHandle = timer.setTimeout(() => {
+      localHandle = null;
+      void sync();
+    }, localChangeDelayMs);
   };
 
   const fail = (issue: SyncIssue, extra: Partial<SyncSnapshot> = {}) => {
@@ -110,6 +140,7 @@ export function createSyncCoordinator({
 
   const runOnce = async (): Promise<void> => {
     clearRetry();
+    clearLocal();
     if (store.getSnapshot().status === 'updateRequired') return;
     if (!(await triggers.isOnline())) {
       store.update({ status: 'offline', issue: 'network', nextRetryAt: null });
@@ -159,15 +190,21 @@ export function createSyncCoordinator({
       /** Otomatik tetikleyicileri bağlar ve ilk senkronu başlatır. İkinci çağrı bir şey yapmaz. */
       start(): void {
         if (unsubscribe) return;
-        unsubscribe = triggers.subscribe(() => void sync());
+        const stopTriggers = triggers.subscribe(() => void sync());
+        const stopLocal = localChanges?.subscribe(onLocalChange);
+        unsubscribe = () => {
+          stopTriggers();
+          stopLocal?.();
+        };
         void sync();
       },
 
-      /** Tetikleyicileri ve bekleyen yeniden denemeyi kaldırır (ör. oturum kapanınca). */
+      /** Tetikleyicileri ve bekleyen denemeleri kaldırır (ör. oturum kapanınca). */
       stop(): void {
         unsubscribe?.();
         unsubscribe = null;
         clearRetry();
+        clearLocal();
       },
     },
     { feature: 'sync' },

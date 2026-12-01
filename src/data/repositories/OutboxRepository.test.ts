@@ -1,7 +1,12 @@
 import { IDS } from '../../test-utils/domain-fixtures';
 import { createTestDatabase } from '../../test-utils/test-database';
 
-import { createOutboxRepository, discardChanges, enqueueChange } from './OutboxRepository';
+import {
+  createOutboxRepository,
+  discardChanges,
+  enqueueChange,
+  notifyLocalChange,
+} from './OutboxRepository';
 
 const row = (id: string, updatedAt: string) => ({ id, updatedAt, name: 'Kovan' });
 
@@ -81,5 +86,39 @@ describe('OutboxRepository', () => {
     discardChanges(db, 'hives', IDS.hive);
 
     expect((await outbox.watchPending()).map((e) => e.rowId)).toEqual([IDS.record]);
+  });
+
+  describe('yerel değişiklik bildirimi', () => {
+    it('dinleyiciye haber verir; dinlemeyi bırakınca vermez', () => {
+      const db = createTestDatabase();
+      const outbox = createOutboxRepository(db);
+      const listener = jest.fn();
+
+      const stop = outbox.onLocalChange(listener);
+      notifyLocalChange(db);
+      stop();
+      notifyLocalChange(db);
+
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('başka veritabanının değişikliğini bildirmez; hatalı dinleyici diğerlerini durdurmaz', () => {
+      const db = createTestDatabase();
+      const other = createTestDatabase();
+      const outbox = createOutboxRepository(db);
+      const failing = jest.fn(() => {
+        throw new Error('dinleyici bozuk');
+      });
+      const listener = jest.fn();
+      outbox.onLocalChange(failing);
+      outbox.onLocalChange(listener);
+
+      notifyLocalChange(other);
+      expect(listener).not.toHaveBeenCalled();
+
+      expect(() => notifyLocalChange(db)).not.toThrow();
+      expect(failing).toHaveBeenCalledTimes(1);
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
   });
 });

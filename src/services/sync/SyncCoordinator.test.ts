@@ -7,6 +7,7 @@ import {
   backoffDelay,
   createSyncCoordinator,
   DEFAULT_BACKOFF,
+  LOCAL_CHANGE_DELAY_MS,
   type Timer,
 } from './SyncCoordinator';
 import { createSyncPullService } from './SyncPullService';
@@ -53,7 +54,9 @@ function setup() {
   const timers = fakeTimer();
   const calls: string[] = [];
   let trigger: ((reason: SyncTriggerReason) => void) | undefined;
+  let localListener: (() => void) | undefined;
   const unsubscribe = jest.fn();
+  const unsubscribeLocal = jest.fn();
   const deps = {
     push: { pushAll: jest.fn(async () => (calls.push('push'), OK_PUSH)) },
     pull: { pullAll: jest.fn(async () => (calls.push('pull'), OK_PULL)) },
@@ -69,6 +72,13 @@ function setup() {
         return unsubscribe;
       }),
     },
+    localChanges: {
+      unsubscribe: unsubscribeLocal,
+      subscribe: jest.fn((listener: () => void) => {
+        localListener = listener;
+        return unsubscribeLocal;
+      }),
+    },
   };
   const coordinator = createSyncCoordinator(deps);
   return {
@@ -78,6 +88,7 @@ function setup() {
     calls,
     snapshot: () => store.getSnapshot(),
     trigger: (reason: SyncTriggerReason) => trigger?.(reason),
+    localChange: () => localListener?.(),
   };
 }
 
@@ -299,6 +310,87 @@ describe('SyncCoordinator', () => {
   });
 });
 
+describe('SyncCoordinator: yerel kayıttan sonra senkron', () => {
+  const started = async () => {
+    const t = setup();
+    t.coordinator.start();
+    await flush();
+    t.push.pushAll.mockClear();
+    return t;
+  };
+
+  it('kayıttan 3 sn sonra senkronlar; peş peşe kayıtlar tek gönderimde gider', async () => {
+    const t = await started();
+
+    t.localChange();
+    t.localChange();
+    t.localChange();
+    expect(t.timers.delays()).toEqual([LOCAL_CHANGE_DELAY_MS]);
+    expect(t.push.pushAll).not.toHaveBeenCalled();
+
+    t.timers.fire();
+    await flush();
+
+    expect(t.push.pushAll).toHaveBeenCalledTimes(1);
+    expect(t.snapshot().status).toBe('idle');
+  });
+
+  it('başka bir sebeple senkron başlarsa bekleyen gecikmeli senkron iptal olur', async () => {
+    const t = await started();
+    t.localChange();
+
+    t.trigger('foreground');
+    await flush();
+
+    expect(t.timers.delays()).toEqual([]);
+    expect(t.push.pushAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('yeniden deneme beklemesi sürerken kayıt sunucuyu yeniden yoklamaz', async () => {
+    const t = setup();
+    t.push.pushAll.mockRejectedValueOnce(new SyncRequestError('server', 'Sunucu hatası', 500));
+    t.coordinator.start();
+    await flush();
+    expect(t.timers.delays()).toEqual([2_000]);
+
+    t.localChange();
+
+    expect(t.timers.delays()).toEqual([2_000]);
+  });
+
+  it('oturum yokken ya da güncelleme gerekiyorken kayıt senkron başlatmaz', async () => {
+    const t = setup();
+    t.coordinator.start();
+    await flush();
+
+    t.store.update({ status: 'signedOut' });
+    t.localChange();
+    t.store.update({ status: 'updateRequired' });
+    t.localChange();
+
+    expect(t.timers.delays()).toEqual([]);
+  });
+
+  it('stop bekleyen gecikmeli senkronu ve kayıt dinlemesini kaldırır', async () => {
+    const t = await started();
+    t.localChange();
+
+    t.coordinator.stop();
+
+    expect(t.timers.delays()).toEqual([]);
+    expect(t.localChanges.unsubscribe).toHaveBeenCalledTimes(1);
+  });
+
+  it('kayıt dinlemesi verilmezse yalnızca diğer tetikleyicilerle çalışır', async () => {
+    const t = setup();
+    const coordinator = createSyncCoordinator({ ...t, localChanges: undefined });
+    coordinator.start();
+    await flush();
+    coordinator.stop();
+    expect(t.push.pushAll).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('SyncCoordinator: gerçek push/pull servisleriyle', () => {
   it('çevrimdışı yazılan kayıt ağ gelince gider; sunucudaki değişiklik yerele iner', async () => {
     const { repos, clock } = setupSyncTest();
@@ -346,6 +438,40 @@ describe('SyncCoordinator: gerçek push/pull servisleriyle', () => {
     expect(repos.outbox.count()).toBe(0);
     expect(repos.hives.getById(remote!)?.number).toBe(9);
     expect(repos.syncState.get()).toEqual({ cursor: 1, lastSyncedAt: T0 });
+    coordinator.stop();
+  });
+
+  it('çevrimiçiyken yazılan kayıt, başka tetikleyici beklemeden kısa süre sonra gider', async () => {
+    const { repos, clock } = setupSyncTest();
+    const timers = fakeTimer();
+    const client = {
+      push: jest.fn(async (changes: SyncChange[]) =>
+        changes.map((c) => ({ table: c.table, id: c.row.id, status: 'applied' as const })),
+      ),
+      pull: jest.fn(async () => ({ changes: [], cursor: 0, hasMore: false })),
+    };
+    const coordinator = createSyncCoordinator({
+      push: createSyncPushService({ outbox: repos.outbox, client }),
+      pull: createSyncPullService({ client, syncState: repos.syncState, targets: repos }),
+      syncState: repos.syncState,
+      store: createSyncStore(),
+      clock,
+      timer: timers.timer,
+      triggers: { isOnline: async () => true, subscribe: () => () => {} },
+      localChanges: { subscribe: (listener) => repos.outbox.onLocalChange(listener) },
+    });
+    coordinator.start();
+    await flush();
+
+    repos.hives.create(newHive(HIVE_IDS[0], 1));
+    repos.hives.create(newHive(HIVE_IDS[1], 2));
+    expect(timers.delays()).toEqual([LOCAL_CHANGE_DELAY_MS]);
+    timers.fire();
+    await flush();
+
+    expect(client.push).toHaveBeenCalledTimes(1);
+    expect(client.push.mock.calls[0]?.[0]).toHaveLength(2);
+    expect(repos.outbox.count()).toBe(0);
     coordinator.stop();
   });
 });
