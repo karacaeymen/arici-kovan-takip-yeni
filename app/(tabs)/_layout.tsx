@@ -18,6 +18,7 @@ export default function TabsLayout() {
       <OnboardingGate>
         <Tabs screenOptions={tabsScreenOptions}>
           <Tabs.Screen name="index" options={tabOptions('index')} />
+          <Tabs.Screen name="apiaries" options={tabOptions('apiaries')} />
           <Tabs.Screen name="settings" options={tabOptions('settings')} />
         </Tabs>
       </OnboardingGate>

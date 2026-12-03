@@ -35,6 +35,7 @@
   },
   "tabs": {
     "home": "Ana Sayfa",
+    "apiaries": "Arılıklar",
     "settings": "Ayarlar"
   },
   "settings": {
@@ -177,5 +178,70 @@
       "unavailable": "Konum alınamadı. Tekrar dene ya da elle gir."
     },
     "locating": "Konum alınıyor…"
+  },
+  "apiary": {
+    "list": {
+      "count": "{{count}} arılık",
+      "add": "Arılık ekle",
+      "emptyTitle": "Henüz arılığın yok",
+      "emptyMessage": "Önce bir arılık ekle, sonra kovanlarını içine yerleştir."
+    },
+    "card": {
+      "locationSaved": "Konum kayıtlı",
+      "noLocation": "Konum yok: hava uyarısı gelmez"
+    },
+    "create": {
+      "title": "Yeni arılık",
+      "save": "Arılığı kaydet"
+    },
+    "edit": {
+      "title": "Arılığı düzenle",
+      "save": "Değişiklikleri kaydet",
+      "action": "Düzenle"
+    },
+    "detail": {
+      "title": "Arılık",
+      "location": "Konum",
+      "climateProfile": "İklim bölgesi",
+      "notes": "Notlar",
+      "hives": "Kovanlar",
+      "hivesEmptyTitle": "Henüz kovan yok",
+      "hivesEmptyMessage": "Kovanlarını bu arılığa ekleyeceksin.",
+      "notFoundTitle": "Arılık bulunamadı",
+      "notFoundMessage": "Silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+    },
+    "form": {
+      "name": "Arılık adı",
+      "namePlaceholder": "Ör. Yayla Arılığı",
+      "location": "Konum",
+      "notes": "Notlar",
+      "notesPlaceholder": "Ör. Kuzey yamacı, su kaynağına yakın",
+      "notesHint": "İsteğe bağlı"
+    },
+    "location": {
+      "none": "Konum yok: hava uyarısı gelmez",
+      "gps": "Konum telefondan alındı",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "add": "Konumu al",
+      "retake": "Yeniden al",
+      "fromPhone": "Telefondan al",
+      "manual": "Elle gir",
+      "clear": "Konumu kaldır"
+    },
+    "climate": {
+      "label": "İklim bölgesi",
+      "placeholder": "Seçilmedi",
+      "sheetTitle": "İklim bölgesi seç",
+      "none": "Seçme",
+      "unavailable": "Bölge listesi internet bağlantısı olunca yüklenir. Sonra da seçebilirsin.",
+      "hint": "Takvimdeki işler bölgene göre ayarlanır."
+    },
+    "errors": {
+      "name_required": "Bir ad yaz.",
+      "name_too_long": "Ad en fazla 100 karakter olabilir.",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "notes_required": "Notları kontrol et.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    }
   }
 }

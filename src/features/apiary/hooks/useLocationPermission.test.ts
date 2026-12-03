@@ -48,13 +48,13 @@ describe('useLocationPermission', () => {
       value = await result.current.locate();
     });
 
-    expect(value).toEqual(coordinates);
+    expect(value).toEqual({ ok: true, coordinates });
     expect(result.current.granted).toBe(true);
     expect(result.current.failure).toBeNull();
     expect(result.current.locating).toBe(false);
   });
 
-  it('izin reddedilirse nedenini verir ve null döner', async () => {
+  it('izin reddedilirse nedenini verir', async () => {
     mockService.locate.mockResolvedValueOnce({
       ok: false,
       reason: 'permission_denied',
@@ -67,7 +67,7 @@ describe('useLocationPermission', () => {
       value = await result.current.locate();
     });
 
-    expect(value).toBeNull();
+    expect(value).toEqual({ ok: false, reason: 'permission_denied' });
     expect(result.current.failure).toBe('permission_denied');
     expect(result.current.canAskAgain).toBe(false);
 

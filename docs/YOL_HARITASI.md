@@ -50,7 +50,7 @@ Dönem A'nın kodunu **Eymen** (Claude ile) ve **Faruk** paralel yazar. Ayrınt�
 | 17 | **T1.8** Onboarding | Faruk | ✅ (cihaz doğrulaması bekliyor) |
 | 18 | **T4.1** Referans içerik servisi | Faruk | 🔄 kod hazır, PR incelemesi bekliyor |
 | 19 | **T2.1** Konum izni servisi *(T2.2 buna bağlı olduğu için Dönem A'ya alındı)* | Faruk | 🔄 kod hazır, PR incelemesi bekliyor (cihaz doğrulaması T2.2 ekranıyla) |
-| 20 | **T2.2** Arılık yönetimi — **örnek özellik**: Dönem B'de her yeni özellik buna bakılarak yazılır | Faruk | ⏭️ sıradaki |
+| 20 | **T2.2** Arılık yönetimi — **örnek özellik**: Dönem B'de her yeni özellik buna bakılarak yazılır | Faruk | 🔄 kod hazır, PR incelemesi ve cihaz doğrulaması bekliyor |
 
 ### 2.2 Faruk'un kod dışı işleri
 

@@ -29,3 +29,8 @@ export function elapsedSince(from: string, now: Date): Elapsed {
   if (hours < 24) return { unit: 'hours', value: hours };
   return { unit: 'days', value: Math.floor(hours / 24) };
 }
+
+/** Ondalık sayıyı Türkçe biçimde (virgülle) yazar: 39.9334 → "39,9334". */
+export function formatDecimal(value: number): string {
+  return String(value).replace('.', ',');
+}
