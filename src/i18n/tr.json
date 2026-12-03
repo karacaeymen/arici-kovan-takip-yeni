@@ -145,5 +145,37 @@
       "increase": "{{label}} artır",
       "empty": "–"
     }
+  },
+  "location": {
+    "consent": {
+      "title": "Arılığın konumu",
+      "body": "Konum, arılığının bölgesindeki hava durumunu ve don, fırtına gibi uyarıları göstermek için kullanılır.",
+      "once": "Konum yalnızca sen istediğinde bir kez alınır; arka planda izlenmez.",
+      "stored": "Konum arılık kaydınla birlikte hesabında saklanır. İstediğin zaman silebilir ya da değiştirebilirsin.",
+      "allow": "Konumumu kullan",
+      "openSettings": "Ayarlardan izin ver",
+      "blocked": "Konum izni daha önce kapatılmış. İzni telefonun ayarlarından açabilirsin.",
+      "manual": "Elle gireceğim"
+    },
+    "manual": {
+      "latitude": "Enlem",
+      "longitude": "Boylam",
+      "latitudeHint": "Ör. 39,9334",
+      "longitudeHint": "Ör. 32,8597",
+      "help": "Haritada arılığına uzun basınca çıkan iki sayıyı yazabilirsin: önce enlem, sonra boylam."
+    },
+    "errors": {
+      "required": "Bu alanı da doldur.",
+      "invalid": "Sayı olarak yaz, ör. 39,9334.",
+      "out_of_range_latitude": "Enlem -90 ile 90 arasında olmalı.",
+      "out_of_range_longitude": "Boylam -180 ile 180 arasında olmalı."
+    },
+    "failures": {
+      "permission_denied": "Konum izni verilmedi. Konumu elle girebilirsin.",
+      "services_disabled": "Telefonun konumu kapalı. Açıp tekrar dene ya da elle gir.",
+      "timeout": "Konum bulunamadı. Açık bir alanda tekrar dene ya da elle gir.",
+      "unavailable": "Konum alınamadı. Tekrar dene ya da elle gir."
+    },
+    "locating": "Konum alınıyor…"
   }
 }
