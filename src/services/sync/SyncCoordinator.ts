@@ -51,6 +51,11 @@ export interface SyncCoordinatorDeps {
   triggers: SyncTriggers;
   /** Yerel kayıt bildirimi (`OutboxRepository.onLocalChange`). */
   localChanges?: { subscribe(listener: () => void): () => void };
+  /**
+   * Başarılı push + pull'dan sonra yapılacak iş (ör. referans içerik sürüm kontrolü, T4.1).
+   * Hatası senkronu başarısız saymaz; bağlantı/oturum hataları dışındakiler bildirilir.
+   */
+  afterSync?: () => Promise<unknown>;
   timer?: Timer;
   backoff?: BackoffOptions;
   localChangeDelayMs?: number;
@@ -66,6 +71,7 @@ export function createSyncCoordinator({
   clock,
   triggers,
   localChanges,
+  afterSync,
   timer = systemTimer,
   backoff = DEFAULT_BACKOFF,
   localChangeDelayMs = LOCAL_CHANGE_DELAY_MS,
@@ -138,6 +144,18 @@ export function createSyncCoordinator({
     }
   };
 
+  const runAfterSync = async () => {
+    if (!afterSync) return;
+    try {
+      await afterSync();
+    } catch (error) {
+      const expected =
+        error instanceof SyncRequestError &&
+        (error.kind === 'network' || error.kind === 'unauthorized');
+      if (!expected) reportError(error, { ...TAGS, operation: 'afterSync' });
+    }
+  };
+
   const runOnce = async (): Promise<void> => {
     clearRetry();
     clearLocal();
@@ -153,11 +171,21 @@ export function createSyncCoordinator({
       const now = clock.now().toISOString();
       syncState.markSynced(now);
       const result = { lastSyncedAt: now, rejectedCount: pushed.rejected };
-      if (pushed.retry > 0) return fail('pending_retry', result);
-      store.update({ ...result, status: 'idle', issue: null, failureCount: 0, nextRetryAt: null });
+      if (pushed.retry > 0) fail('pending_retry', result);
+      else {
+        store.update({
+          ...result,
+          status: 'idle',
+          issue: null,
+          failureCount: 0,
+          nextRetryAt: null,
+        });
+      }
     } catch (error) {
       await handleError(error);
+      return;
     }
+    await runAfterSync();
   };
 
   /**
