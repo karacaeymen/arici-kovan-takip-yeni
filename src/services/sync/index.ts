@@ -31,6 +31,7 @@ export function getSyncCoordinator(): SyncCoordinator {
       store: syncStore,
       clock: systemClock,
       triggers: createPlatformSyncTriggers(),
+      localChanges: { subscribe: (listener) => repositories.outbox.onLocalChange(listener) },
     });
   }
   return coordinator;

@@ -1,4 +1,4 @@
-import { Redirect } from 'expo-router';
+import { type Href, Redirect } from 'expo-router';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { t } from '../../../i18n';
@@ -9,7 +9,7 @@ import { colors } from '../../../theme';
 
 export type StepTarget = 'loading' | 'business-name' | 'first-apiary' | 'notifications' | 'done';
 
-export function stepHref(step: Exclude<StepTarget, 'loading'>): string {
+export function stepHref(step: Exclude<StepTarget, 'loading'>): Href {
   return step === 'done' ? '/' : `/onboarding/${step}`;
 }
 

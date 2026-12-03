@@ -5,7 +5,7 @@ import { compareTimestamps } from '../../domain/shared/timestamps';
 import type { LocalDatabase, LocalExecutor } from '../db/client';
 import type { SyncTableName } from '../db/schema';
 
-import { discardChanges, enqueueChange } from './OutboxRepository';
+import { discardChanges, enqueueChange, notifyLocalChange } from './OutboxRepository';
 
 // Senkron edilen her varlık repository'sinin ortak çekirdeği (TODO.md T1.5).
 // Her yerel yazma, outbox kaydıyla aynı transaction'dadır; okumalar silinmiş kayıtları göstermez.
@@ -79,6 +79,7 @@ export function createSyncedRepository<T extends SyncedRecord>(
           .run();
       enqueueChange(tx, tableName, record, record.updatedAt);
     });
+    notifyLocalChange(db);
     return record;
   };
 
