@@ -11,3 +11,4 @@ export * from './relocations';
 export * from './tasks';
 export * from './outbox';
 export * from './sync_state';
+export * from './reference';

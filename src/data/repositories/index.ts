@@ -8,6 +8,7 @@ import { createHiveRepository } from './HiveRepository';
 import { createInspectionRepository } from './InspectionRepository';
 import { createOutboxRepository } from './OutboxRepository';
 import { createQueenRepository } from './QueenRepository';
+import { createReferenceCacheRepository } from './ReferenceCacheRepository';
 import { createRelocationRepository } from './RelocationRepository';
 import { createSyncStateRepository } from './SyncStateRepository';
 import { createTaskRepository } from './TaskRepository';
@@ -32,6 +33,7 @@ export function createRepositories(db: LocalDatabase, clock: RepositoryClock) {
     tasks: createTaskRepository(db, clock),
     outbox: createOutboxRepository(db),
     syncState: createSyncStateRepository(db),
+    referenceCache: createReferenceCacheRepository(db),
   };
 }
 
@@ -46,5 +48,6 @@ export function getRepositories(clock: RepositoryClock): Repositories {
 }
 
 export type { OutboxChange, OutboxRepository } from './OutboxRepository';
+export type { CachedReferenceItem, ReferenceCacheRepository } from './ReferenceCacheRepository';
 export type { SyncState, SyncStateRepository } from './SyncStateRepository';
 export type { RemoteApplyResult, RepositoryClock } from './syncedRepository';
