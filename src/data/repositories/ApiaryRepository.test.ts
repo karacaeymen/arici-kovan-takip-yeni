@@ -40,6 +40,21 @@ describe('ApiaryRepository', () => {
     expect(repo.listByBusiness(IDS.business).map((a) => a.name)).toEqual(['Dağ', 'Ova']);
   });
 
+  it('tek arılığı kimliğiyle sorgular; silinince boş döner', () => {
+    const { repo } = setupRepository({ create: createApiaryRepository });
+    repo.create(apiary(IDS.apiary, IDS.business, 'Ova'));
+    repo.create(apiary(IDS.apiary2, IDS.business, 'Dağ'));
+
+    expect(
+      repo
+        .watchById(IDS.apiary)
+        .all()
+        .map((a) => a.name),
+    ).toEqual(['Ova']);
+    repo.remove(IDS.apiary);
+    expect(repo.watchById(IDS.apiary).all()).toEqual([]);
+  });
+
   it('konumu ondalık sayı olarak korur', () => {
     const { repo } = setupRepository({ create: createApiaryRepository });
     const created = repo.create({

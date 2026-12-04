@@ -7,6 +7,9 @@ import {
   type LocationPermission,
 } from '../../../services/location';
 
+export type LocateOutcome =
+  { ok: true; coordinates: Coordinates } | { ok: false; reason: LocateFailure };
+
 /**
  * Arılık formunun konum kısmı (TODO.md T2.1): izin durumu, konumu alma ve başarısızlık nedeni.
  * İzin verilmemişse ekran önce açık rıza bileşenini (`LocationConsentModal`) gösterir; kullanıcı
@@ -34,19 +37,19 @@ export function useLocationPermission() {
     };
   }, [service]);
 
-  /** Konumu alır; başarısızsa `failure` dolar ve `null` döner. */
-  const locate = useCallback(async (): Promise<Coordinates | null> => {
+  /** Konumu alır; başarısızsa `failure` da dolar. */
+  const locate = useCallback(async (): Promise<LocateOutcome> => {
     setLocating(true);
     setFailure(null);
     try {
       const result = await service.locate();
       setPermission(result.permission);
-      if (result.ok) return result.coordinates;
+      if (result.ok) return { ok: true, coordinates: result.coordinates };
       setFailure(result.reason);
-      return null;
+      return { ok: false, reason: result.reason };
     } catch {
       setFailure('unavailable');
-      return null;
+      return { ok: false, reason: 'unavailable' };
     } finally {
       setLocating(false);
     }
