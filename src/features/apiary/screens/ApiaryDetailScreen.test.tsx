@@ -2,7 +2,7 @@ import { createApiary } from '@/test-utils/apiary-mock';
 import { IDS } from '@/test-utils/domain-fixtures';
 import { fireEvent, renderWithProviders, screen } from '@/test-utils/render';
 
-import { useApiary, useCurrentBusiness } from '../hooks/useApiaries';
+import { useApiary, useApiaryHiveCount, useCurrentBusiness } from '../hooks/useApiaries';
 import { useClimateProfiles } from '../hooks/useClimateProfiles';
 
 import { ApiaryDetailScreen } from './ApiaryDetailScreen';
@@ -10,6 +10,7 @@ import { ApiaryDetailScreen } from './ApiaryDetailScreen';
 jest.mock('../hooks/useApiaries', () => ({
   useApiaries: jest.fn(),
   useApiary: jest.fn(),
+  useApiaryHiveCount: jest.fn(),
   useCurrentBusiness: jest.fn(),
 }));
 jest.mock('../hooks/useApiaryForm', () => ({ useApiaryForm: jest.fn() }));
@@ -26,6 +27,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   jest.mocked(useCurrentBusiness).mockReturnValue({ loaded: true, businessId: IDS.business });
   jest.mocked(useClimateProfiles).mockReturnValue([{ code: 'ege', label: 'Ege' }]);
+  jest.mocked(useApiaryHiveCount).mockReturnValue({ loaded: true, count: 0 });
 });
 
 describe('ApiaryDetailScreen', () => {
@@ -52,5 +54,24 @@ describe('ApiaryDetailScreen', () => {
 
     expect(screen.getByText('Arılık bulunamadı')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Düzenle' })).toBeNull();
+  });
+
+  it('kovan sayısını gösterir; tekli ve toplu eklemeye arılıkla gider', async () => {
+    mockUseApiary.mockReturnValue({ loaded: true, apiary: createApiary() });
+    jest.mocked(useApiaryHiveCount).mockReturnValue({ loaded: true, count: 12 });
+    await renderWithProviders(<ApiaryDetailScreen id={IDS.apiary} />);
+
+    expect(screen.getByText('12 kovan')).toBeOnTheScreen();
+    expect(screen.queryByText('Henüz kovan yok')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Kovan ekle' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/hives/new',
+      params: { apiaryId: IDS.apiary },
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Toplu ekle' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/hives/bulk-new',
+      params: { apiaryId: IDS.apiary },
+    });
   });
 });

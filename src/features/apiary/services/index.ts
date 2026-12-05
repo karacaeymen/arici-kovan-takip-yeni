@@ -15,6 +15,7 @@ export function getApiaryService(): ApiaryService {
     service = createApiaryService({
       apiaries: repositories.apiaries,
       businesses: repositories.businesses,
+      hives: repositories.hives,
       createId: randomUUID,
       clock: systemClock,
     });

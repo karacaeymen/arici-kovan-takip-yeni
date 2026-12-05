@@ -1,5 +1,6 @@
 import { createApiaryRepository } from '../../../data/repositories/ApiaryRepository';
 import { createBusinessRepository } from '../../../data/repositories/BusinessRepository';
+import { createHiveRepository } from '../../../data/repositories/HiveRepository';
 import { createFixedClock } from '../../../lib/clock';
 import { IDS } from '../../../test-utils/domain-fixtures';
 import { createTestDatabase } from '../../../test-utils/test-database';
@@ -24,6 +25,7 @@ function setup() {
   const service = createApiaryService({
     apiaries,
     businesses,
+    hives: createHiveRepository(db, clock),
     clock,
     createId: () => ids.shift() ?? IDS.record,
   });

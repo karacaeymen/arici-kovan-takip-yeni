@@ -106,6 +106,28 @@ export function createSyncedRepository<T extends SyncedRecord>(
       return write({ ...input, createdAt: now, updatedAt: now, deletedAt: null } as T, true);
     },
 
+    /**
+     * Birden çok kaydı **tek transaction'da** ekler ve kuyruğa alır: biri başarısız olursa
+     * hiçbiri eklenmez. Hepsi aynı zaman damgasını taşır.
+     */
+    createMany(inputs: NewRecord<T>[]): T[] {
+      const now = stamp();
+      const records = inputs.map(
+        (input) => ({ ...input, createdAt: now, updatedAt: now, deletedAt: null }) as T,
+      );
+      if (records.length === 0) return records;
+      db.transaction((tx) => {
+        for (const record of records) {
+          tx.insert(table)
+            .values(record as never)
+            .run();
+          enqueueChange(tx, tableName, record, record.updatedAt);
+        }
+      });
+      notifyLocalChange(db);
+      return records;
+    },
+
     /** Silinmemiş kaydın alanlarını değiştirir; `updatedAt` her zaman ileri gider. */
     update(id: string, changes: RecordChanges<T>): T {
       const current = requireActive(id);
