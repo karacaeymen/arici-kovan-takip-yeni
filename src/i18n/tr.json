@@ -205,8 +205,11 @@
       "climateProfile": "İklim bölgesi",
       "notes": "Notlar",
       "hives": "Kovanlar",
+      "hivesCount": "{{count}} kovan",
       "hivesEmptyTitle": "Henüz kovan yok",
-      "hivesEmptyMessage": "Kovanlarını bu arılığa ekleyeceksin.",
+      "hivesEmptyMessage": "Kovanları tek tek ya da numara aralığıyla toplu ekleyebilirsin.",
+      "addHive": "Kovan ekle",
+      "addHivesBulk": "Toplu ekle",
       "notFoundTitle": "Arılık bulunamadı",
       "notFoundMessage": "Silinmiş ya da başka bir telefondan kaldırılmış olabilir."
     },
@@ -241,6 +244,47 @@
       "name_too_long": "Ad en fazla 100 karakter olabilir.",
       "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
       "notes_required": "Notları kontrol et.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    }
+  },
+  "hive": {
+    "create": {
+      "title": "Yeni kovan",
+      "save": "Kovanı kaydet",
+      "apiary": "{{name}} arılığına eklenecek"
+    },
+    "bulk": {
+      "title": "Toplu kovan ekle",
+      "save": "Kovanları ekle",
+      "saveCount": "{{count}} kovanı ekle",
+      "intro": "{{name}} arılığına numara aralığıyla kovan ekle. Ad ve notları sonra tek tek yazabilirsin.",
+      "from": "İlk numara",
+      "to": "Son numara",
+      "summary": "{{count}} kovan eklenecek: {{from}}–{{to}}",
+      "hint": "Tek seferde en fazla {{max}} kovan."
+    },
+    "form": {
+      "number": "Kovan numarası",
+      "numberHint": "İşletmende her kovanın numarası farklıdır.",
+      "name": "Kovan adı",
+      "namePlaceholder": "Ör. Ana kovan",
+      "nameHint": "İsteğe bağlı",
+      "notes": "Notlar",
+      "notesPlaceholder": "Ör. Sakin koloni, 2025 oğulu",
+      "notesHint": "İsteğe bağlı"
+    },
+    "notFoundTitle": "Arılık bulunamadı",
+    "notFoundMessage": "Kovan eklenecek arılık silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+    "errors": {
+      "number_required": "Kovan numarasını yaz.",
+      "number_invalid": "Numara yalnızca rakamlardan oluşmalı.",
+      "number_out_of_range": "Numara 1 ile 99999 arasında olmalı.",
+      "number_taken": "Bu numara işletmende başka bir kovanda kullanılıyor.",
+      "name_too_long": "Ad en fazla 50 karakter olabilir.",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "range_order": "Son numara ilk numaradan küçük olamaz.",
+      "range_too_many": "Tek seferde en fazla {{max}} kovan eklenebilir.",
+      "range_taken": "Bu numaralar işletmende kullanılıyor: {{numbers}}",
       "unknown": "Kaydedilemedi. Tekrar dene."
     }
   }

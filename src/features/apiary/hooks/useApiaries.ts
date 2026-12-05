@@ -46,3 +46,11 @@ export function useApiary(id: string) {
     apiary: (result.data[0] as Apiary | undefined) ?? null,
   };
 }
+
+/** Arılıktaki kovan sayısı (T2.3; kovan listesi T2.4'te). */
+export function useApiaryHiveCount(apiaryId: string) {
+  const service = getApiaryService();
+  const query = useMemo(() => service.watchHives(apiaryId), [service, apiaryId]);
+  const result = useLiveQuery(query, [apiaryId]);
+  return { loaded: result.updatedAt !== undefined, count: result.data.length };
+}
