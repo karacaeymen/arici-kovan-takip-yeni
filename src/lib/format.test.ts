@@ -1,4 +1,10 @@
-import { elapsedSince, formatMobileDigits, formatPhoneNumber } from './format';
+import {
+  elapsedSince,
+  formatCalendarDate,
+  formatDecimal,
+  formatMobileDigits,
+  formatPhoneNumber,
+} from './format';
 
 describe('formatMobileDigits', () => {
   it.each([
@@ -41,5 +47,22 @@ describe('elapsedSince', () => {
     ['geçersiz', { unit: 'justNow', value: 0 }],
   ])('%s → %j', (from, expected) => {
     expect(elapsedSince(from, now)).toEqual(expected);
+  });
+});
+
+describe('formatDecimal', () => {
+  it('ondalık ayıracı virgüldür', () => {
+    expect(formatDecimal(39.9334)).toBe('39,9334');
+    expect(formatDecimal(-33)).toBe('-33');
+  });
+});
+
+describe('formatCalendarDate', () => {
+  it('takvim gününü GG.AA.YYYY yazar', () => {
+    expect(formatCalendarDate('2025-05-12')).toBe('12.05.2025');
+  });
+
+  it('tanınmayan metni olduğu gibi döndürür', () => {
+    expect(formatCalendarDate('dün')).toBe('dün');
   });
 });

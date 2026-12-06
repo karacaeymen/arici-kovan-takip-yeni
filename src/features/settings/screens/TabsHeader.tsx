@@ -12,10 +12,11 @@ import { useSyncStatus } from '../hooks/useSyncStatus';
 // Sekmelerin ortak başlığı (TODO.md T1.9): üstte senkron şeridi (gerekiyorsa), altında sayfa
 // başlığı. `(tabs)/_layout.tsx` bunu `header` olarak verir. Şeride basınca senkron ayrıntıları açılır.
 
-type Tab = 'index' | 'settings';
+type Tab = 'index' | 'apiaries' | 'settings';
 
 const TABS: Record<Tab, { title: () => string; icon: IconName }> = {
   index: { title: () => t('tabs.home'), icon: 'home-variant-outline' },
+  apiaries: { title: () => t('tabs.apiaries'), icon: 'beehive-outline' },
   settings: { title: () => t('tabs.settings'), icon: 'cog-outline' },
 };
 

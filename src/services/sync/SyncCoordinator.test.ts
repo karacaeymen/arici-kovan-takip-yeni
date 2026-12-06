@@ -310,6 +310,78 @@ describe('SyncCoordinator', () => {
   });
 });
 
+describe('SyncCoordinator: senkrondan sonraki iş (referans içerik)', () => {
+  const reporter = jest.fn();
+  beforeEach(() => {
+    reporter.mockReset();
+    setErrorReporter(reporter);
+  });
+  afterAll(() => setErrorReporter(undefined));
+
+  const withAfterSync = (afterSync: () => Promise<unknown>) => {
+    const t = setup();
+    const coordinator = createSyncCoordinator({ ...t, afterSync });
+    return { ...t, coordinator };
+  };
+
+  it('başarılı senkrondan sonra çalışır', async () => {
+    const order: string[] = [];
+    const t = withAfterSync(async () => {
+      order.push('afterSync');
+    });
+    t.push.pushAll.mockImplementationOnce(async () => (order.push('push'), OK_PUSH));
+
+    await expect(t.coordinator.sync()).resolves.toMatchObject({ status: 'idle' });
+
+    expect(order).toEqual(['push', 'afterSync']);
+  });
+
+  it('kuyrukta tekrar denenecek kayıt kalsa da çalışır (pull başarılıydı)', async () => {
+    const afterSync = jest.fn(async () => {});
+    const t = withAfterSync(afterSync);
+    t.push.pushAll.mockResolvedValueOnce({ sent: 1, retry: 1, rejected: 0 });
+
+    await t.coordinator.sync();
+
+    expect(afterSync).toHaveBeenCalledTimes(1);
+    expect(t.snapshot().issue).toBe('pending_retry');
+  });
+
+  it('senkron başarısızsa çalışmaz', async () => {
+    const afterSync = jest.fn(async () => {});
+    const t = withAfterSync(afterSync);
+    t.pull.pullAll.mockRejectedValueOnce(new SyncRequestError('network', 'koptu'));
+
+    await t.coordinator.sync();
+
+    expect(afterSync).not.toHaveBeenCalled();
+  });
+
+  it('hatası senkronu başarısız saymaz; bağlantı hatası bildirilmez, diğerleri bildirilir', async () => {
+    const afterSync = jest
+      .fn<Promise<unknown>, []>()
+      .mockRejectedValueOnce(new SyncRequestError('network', 'koptu'))
+      .mockRejectedValueOnce(new SyncRequestError('unauthorized', 'oturum yok', 401))
+      .mockRejectedValueOnce(new Error('önbellek bozuk'));
+    const t = withAfterSync(afterSync);
+
+    for (let i = 0; i < 3; i += 1) {
+      await expect(t.coordinator.sync()).resolves.toMatchObject({
+        status: 'idle',
+        failureCount: 0,
+      });
+    }
+
+    expect(reporter).toHaveBeenCalledTimes(1);
+    expect(reporter).toHaveBeenCalledWith(expect.any(Error), {
+      layer: 'service',
+      feature: 'sync',
+      operation: 'afterSync',
+    });
+    expect(t.timers.delays()).toEqual([]);
+  });
+});
+
 describe('SyncCoordinator: yerel kayıttan sonra senkron', () => {
   const started = async () => {
     const t = setup();
