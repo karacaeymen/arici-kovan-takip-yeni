@@ -30,6 +30,12 @@ export function elapsedSince(from: string, now: Date): Elapsed {
   return { unit: 'days', value: Math.floor(hours / 24) };
 }
 
+/** Takvim gününü (`YYYY-MM-DD`) Türkçe düzende yazar: `2025-05-12` → "12.05.2025". */
+export function formatCalendarDate(date: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  return match ? `${match[3]}.${match[2]}.${match[1]}` : date;
+}
+
 /** Ondalık sayıyı Türkçe biçimde (virgülle) yazar: 39.9334 → "39,9334". */
 export function formatDecimal(value: number): string {
   return String(value).replace('.', ',');
