@@ -22,6 +22,8 @@ export interface HiveCardProps {
   selected: boolean;
   /** Seçim modunda seçer/bırakır. */
   onToggle: (id: string) => void;
+  /** Seçim modu dışında kovanı açar (şimdilik kraliçe ekranı; kovan detayı T3.6). */
+  onOpen: (id: string) => void;
   /** Basılı tutunca seçim modunu bu kovanla açar. */
   onLongPress: (id: string) => void;
 }
@@ -37,8 +39,8 @@ export const HiveCard = memo(function HiveCard(props: HiveCardProps) {
       accessibilityRole={selecting ? 'checkbox' : 'button'}
       accessibilityState={selecting ? { checked: selected } : undefined}
       accessibilityLabel={label}
-      accessibilityHint={selecting ? undefined : t('hive.list.selectHint')}
-      onPress={selecting ? () => props.onToggle(id) : undefined}
+      accessibilityHint={selecting ? undefined : t('hive.list.openHint')}
+      onPress={() => (selecting ? props.onToggle(id) : props.onOpen(id))}
       onLongPress={() => props.onLongPress(id)}
       style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
     >

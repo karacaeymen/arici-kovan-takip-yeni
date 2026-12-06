@@ -11,6 +11,7 @@ const props = (overrides: Partial<HiveCardProps> = {}): HiveCardProps => ({
   selecting: false,
   selected: false,
   onToggle: jest.fn(),
+  onOpen: jest.fn(),
   onLongPress: jest.fn(),
   ...overrides,
 });
@@ -31,6 +32,16 @@ describe('HiveCard', () => {
     expect(p.onLongPress).toHaveBeenCalledWith('k1');
   });
 
+  it('seçim modu dışında dokununca kovanı açar', async () => {
+    const p = props();
+    await renderWithProviders(<HiveCard {...p} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'No. 12, Ana kovan' }));
+
+    expect(p.onOpen).toHaveBeenCalledWith('k1');
+    expect(p.onToggle).not.toHaveBeenCalled();
+  });
+
   it('arılığı ve aktif olmayan durumu gösterir', async () => {
     await renderWithProviders(
       <HiveCard {...props({ name: null, apiaryName: 'Yayla', status: 'dead' })} />,
@@ -48,5 +59,6 @@ describe('HiveCard', () => {
     expect(box).toBeChecked();
     await fireEvent.press(box);
     expect(p.onToggle).toHaveBeenCalledWith('k1');
+    expect(p.onOpen).not.toHaveBeenCalled();
   });
 });

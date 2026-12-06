@@ -1,5 +1,5 @@
 import { Stack, useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -36,6 +36,10 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
   const selection = useHiveSelection(visibleIds);
   const selected = useMemo(() => new Set(selection.selectedIds), [selection.selectedIds]);
   const add = () => apiaryId && router.push({ pathname: '/hives/new', params: { apiaryId } });
+  const open = useCallback(
+    (id: string) => router.push({ pathname: '/hives/[id]/queen', params: { id } }),
+    [router],
+  );
 
   if (!list.loaded) return <View style={styles.screen} />;
 
@@ -95,6 +99,7 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
               selecting={selection.selecting}
               selected={selected.has(item.hive.id)}
               onToggle={selection.toggle}
+              onOpen={open}
               onLongPress={selection.start}
             />
           </View>

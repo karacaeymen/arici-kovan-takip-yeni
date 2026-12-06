@@ -44,6 +44,18 @@ describe('HiveListScreen', () => {
     });
   });
 
+  it('kovana dokununca kraliçe ekranına gider', async () => {
+    mockUseHiveList.mockReturnValue(createHiveListView({ items: items(2) }));
+    await renderWithProviders(<HiveListScreen apiaryId={null} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'No. 2' }));
+
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/hives/[id]/queen',
+      params: { id: 'kovan-2' },
+    });
+  });
+
   it('200 kovanlık listeyi sanal çizer: hepsi birden render edilmez', async () => {
     mockUseHiveList.mockReturnValue(createHiveListView({ items: items(200) }));
     await renderWithProviders(<HiveListScreen apiaryId={null} />);

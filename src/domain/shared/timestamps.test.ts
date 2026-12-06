@@ -1,7 +1,9 @@
 import {
+  calendarDateOf,
   calendarDateSchema,
   compareCalendarDates,
   compareTimestamps,
+  parseDisplayDate,
   timestampSchema,
 } from './timestamps';
 
@@ -51,4 +53,29 @@ describe('compareCalendarDates', () => {
     expect(compareCalendarDates('2026-01-10', '2026-01-10')).toBe(0);
     expect(compareCalendarDates('2026-02-01', '2026-01-31')).toBe(1);
   });
+});
+
+describe('calendarDateOf', () => {
+  it('anın yerel takvim gününü YYYY-MM-DD olarak verir', () => {
+    expect(calendarDateOf(new Date(2026, 4, 3, 12))).toBe('2026-05-03');
+    expect(calendarDateOf(new Date(2026, 11, 31, 23, 59))).toBe('2026-12-31');
+  });
+});
+
+describe('parseDisplayDate', () => {
+  it.each([
+    ['12.05.2025', '2025-05-12'],
+    [' 3.7.2026 ', '2026-07-03'],
+    ['01/02/2026', '2026-02-01'],
+    ['29.02.2024', '2024-02-29'],
+  ])('"%s" → %s', (text, date) => {
+    expect(parseDisplayDate(text)).toBe(date);
+  });
+
+  it.each(['', '2025-05-12', '12.05.25', '31.02.2026', '29.02.2026', '00.01.2026', '12.13.2026'])(
+    'tanınmayan ya da var olmayan tarih: %p',
+    (text) => {
+      expect(parseDisplayDate(text)).toBeNull();
+    },
+  );
 });
