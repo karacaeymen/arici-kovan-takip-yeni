@@ -35,6 +35,7 @@
   },
   "tabs": {
     "home": "Ana Sayfa",
+    "apiaries": "Arılıklar",
     "settings": "Ayarlar"
   },
   "settings": {
@@ -144,6 +145,260 @@
       "decrease": "{{label}} azalt",
       "increase": "{{label}} artır",
       "empty": "–"
+    }
+  },
+  "location": {
+    "consent": {
+      "title": "Arılığın konumu",
+      "body": "Konum, arılığının bölgesindeki hava durumunu ve don, fırtına gibi uyarıları göstermek için kullanılır.",
+      "once": "Konum yalnızca sen istediğinde bir kez alınır; arka planda izlenmez.",
+      "stored": "Konum arılık kaydınla birlikte hesabında saklanır. İstediğin zaman silebilir ya da değiştirebilirsin.",
+      "allow": "Konumumu kullan",
+      "openSettings": "Ayarlardan izin ver",
+      "blocked": "Konum izni daha önce kapatılmış. İzni telefonun ayarlarından açabilirsin.",
+      "manual": "Elle gireceğim"
+    },
+    "manual": {
+      "latitude": "Enlem",
+      "longitude": "Boylam",
+      "latitudeHint": "Ör. 39,9334",
+      "longitudeHint": "Ör. 32,8597",
+      "help": "Haritada arılığına uzun basınca çıkan iki sayıyı yazabilirsin: önce enlem, sonra boylam."
+    },
+    "errors": {
+      "required": "Bu alanı da doldur.",
+      "invalid": "Sayı olarak yaz, ör. 39,9334.",
+      "out_of_range_latitude": "Enlem -90 ile 90 arasında olmalı.",
+      "out_of_range_longitude": "Boylam -180 ile 180 arasında olmalı."
+    },
+    "failures": {
+      "permission_denied": "Konum izni verilmedi. Konumu elle girebilirsin.",
+      "services_disabled": "Telefonun konumu kapalı. Açıp tekrar dene ya da elle gir.",
+      "timeout": "Konum bulunamadı. Açık bir alanda tekrar dene ya da elle gir.",
+      "unavailable": "Konum alınamadı. Tekrar dene ya da elle gir."
+    },
+    "locating": "Konum alınıyor…"
+  },
+  "apiary": {
+    "list": {
+      "count": "{{count}} arılık",
+      "add": "Arılık ekle",
+      "emptyTitle": "Henüz arılığın yok",
+      "emptyMessage": "Önce bir arılık ekle, sonra kovanlarını içine yerleştir."
+    },
+    "card": {
+      "locationSaved": "Konum kayıtlı",
+      "noLocation": "Konum yok: hava uyarısı gelmez"
+    },
+    "create": {
+      "title": "Yeni arılık",
+      "save": "Arılığı kaydet"
+    },
+    "edit": {
+      "title": "Arılığı düzenle",
+      "save": "Değişiklikleri kaydet",
+      "action": "Düzenle"
+    },
+    "detail": {
+      "title": "Arılık",
+      "location": "Konum",
+      "climateProfile": "İklim bölgesi",
+      "notes": "Notlar",
+      "hives": "Kovanlar",
+      "hivesCount": "{{count}} kovan",
+      "hivesEmptyTitle": "Henüz kovan yok",
+      "hivesEmptyMessage": "Kovanları tek tek ya da numara aralığıyla toplu ekleyebilirsin.",
+      "addHive": "Kovan ekle",
+      "addHivesBulk": "Toplu ekle",
+      "notFoundTitle": "Arılık bulunamadı",
+      "notFoundMessage": "Silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+      "viewHives": "Kovanları gör"
+    },
+    "form": {
+      "name": "Arılık adı",
+      "namePlaceholder": "Ör. Yayla Arılığı",
+      "location": "Konum",
+      "notes": "Notlar",
+      "notesPlaceholder": "Ör. Kuzey yamacı, su kaynağına yakın",
+      "notesHint": "İsteğe bağlı"
+    },
+    "location": {
+      "none": "Konum yok: hava uyarısı gelmez",
+      "gps": "Konum telefondan alındı",
+      "coordinates": "{{latitude}}, {{longitude}}",
+      "add": "Konumu al",
+      "retake": "Yeniden al",
+      "fromPhone": "Telefondan al",
+      "manual": "Elle gir",
+      "clear": "Konumu kaldır"
+    },
+    "climate": {
+      "label": "İklim bölgesi",
+      "placeholder": "Seçilmedi",
+      "sheetTitle": "İklim bölgesi seç",
+      "none": "Seçme",
+      "unavailable": "Bölge listesi internet bağlantısı olunca yüklenir. Sonra da seçebilirsin.",
+      "hint": "Takvimdeki işler bölgene göre ayarlanır."
+    },
+    "errors": {
+      "name_required": "Bir ad yaz.",
+      "name_too_long": "Ad en fazla 100 karakter olabilir.",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "notes_required": "Notları kontrol et.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    }
+  },
+  "hive": {
+    "create": {
+      "title": "Yeni kovan",
+      "save": "Kovanı kaydet",
+      "apiary": "{{name}} arılığına eklenecek"
+    },
+    "bulk": {
+      "title": "Toplu kovan ekle",
+      "save": "Kovanları ekle",
+      "saveCount": "{{count}} kovanı ekle",
+      "intro": "{{name}} arılığına numara aralığıyla kovan ekle. Ad ve notları sonra tek tek yazabilirsin.",
+      "from": "İlk numara",
+      "to": "Son numara",
+      "summary": "{{count}} kovan eklenecek: {{from}}–{{to}}",
+      "hint": "Tek seferde en fazla {{max}} kovan."
+    },
+    "form": {
+      "number": "Kovan numarası",
+      "numberHint": "İşletmende her kovanın numarası farklıdır.",
+      "name": "Kovan adı",
+      "namePlaceholder": "Ör. Ana kovan",
+      "nameHint": "İsteğe bağlı",
+      "notes": "Notlar",
+      "notesPlaceholder": "Ör. Sakin koloni, 2025 oğulu",
+      "notesHint": "İsteğe bağlı"
+    },
+    "notFoundTitle": "Arılık bulunamadı",
+    "notFoundMessage": "Kovan eklenecek arılık silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+    "errors": {
+      "number_required": "Kovan numarasını yaz.",
+      "number_invalid": "Numara yalnızca rakamlardan oluşmalı.",
+      "number_out_of_range": "Numara 1 ile 99999 arasında olmalı.",
+      "number_taken": "Bu numara işletmende başka bir kovanda kullanılıyor.",
+      "name_too_long": "Ad en fazla 50 karakter olabilir.",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "range_order": "Son numara ilk numaradan küçük olamaz.",
+      "range_too_many": "Tek seferde en fazla {{max}} kovan eklenebilir.",
+      "range_taken": "Bu numaralar işletmende kullanılıyor: {{numbers}}",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "list": {
+      "title": "Kovanlar",
+      "count": "{{count}} kovan",
+      "add": "Kovan ekle",
+      "emptyTitle": "Henüz kovan yok",
+      "emptyMessage": "Arılığın sayfasından tek tek ya da toplu kovan ekleyebilirsin.",
+      "noMatchTitle": "Eşleşen kovan yok",
+      "noMatchMessage": "Aramayı ya da durum filtresini değiştir.",
+      "openHint": "Kraliçe bilgisini açar. Seçmek için basılı tut"
+    },
+    "card": {
+      "number": "No. {{number}}"
+    },
+    "status": {
+      "active": "Aktif",
+      "dead": "Öldü",
+      "sold": "Satıldı",
+      "merged": "Birleştirildi",
+      "all": "Tümü"
+    },
+    "filter": {
+      "search": "Kovan ara",
+      "searchPlaceholder": "Numara ya da ad",
+      "status": "Durum",
+      "chip": "{{label}} ({{count}})",
+      "select": "Seç"
+    },
+    "selection": {
+      "count": "{{count}} kovan seçildi",
+      "selectAll": "Tümünü seç",
+      "cancel": "Vazgeç",
+      "changeStatus": "Durumu değiştir",
+      "sheetTitle": "Seçilen kovanların durumu",
+      "failed": "Durum değiştirilemedi. Tekrar dene."
+    }
+  },
+  "queen": {
+    "title": "No. {{number}} kraliçesi",
+    "notFoundTitle": "Kovan bulunamadı",
+    "notFoundMessage": "Bu kovan silinmiş olabilir. Kovan listesine dön.",
+    "color": {
+      "white": "Beyaz",
+      "yellow": "Sarı",
+      "red": "Kırmızı",
+      "green": "Yeşil",
+      "blue": "Mavi"
+    },
+    "origin": {
+      "own_rearing": "Kendi üretimim",
+      "purchased": "Satın alındı",
+      "swarm": "Oğul",
+      "unknown": "Bilinmiyor"
+    },
+    "endReason": {
+      "replaced": "Değiştirildi",
+      "died": "Öldü",
+      "swarmed": "Oğul verdi",
+      "unknown": "Bilinmiyor"
+    },
+    "badge": {
+      "marked": "{{color}} işaretli, {{year}} doğumlu",
+      "unmarkedYear": "İşaretsiz, {{year}} doğumlu",
+      "unknown": "Doğum yılı bilinmiyor"
+    },
+    "summary": {
+      "born": "{{year}} doğumlu · {{color}}",
+      "bornUnknown": "Doğum yılı bilinmiyor",
+      "ageNew": "Bu yıl doğdu",
+      "age": "{{age}} yaşında",
+      "marked": "İşaretli",
+      "unmarked": "İşaretsiz",
+      "introduced": "Verildiği gün: {{date}}",
+      "period": "{{from}} – {{to}} · {{reason}}"
+    },
+    "current": {
+      "section": "Şu anki kraliçe",
+      "emptyTitle": "Kayıtlı kraliçe yok",
+      "emptyMessage": "Kovana kraliçe verdiysen ya da kovandaki kraliçeyi biliyorsan ekle.",
+      "add": "Kraliçe ekle",
+      "replace": "Kraliçe değiştir",
+      "end": "Kraliçe yok",
+      "endSheetTitle": "Kraliçeye ne oldu?",
+      "endFailed": "Kaydedilemedi. Tekrar dene."
+    },
+    "past": {
+      "section": "Önceki kraliçeler"
+    },
+    "form": {
+      "birthYear": "Doğum yılı",
+      "birthYearHint": "Bilmiyorsan boş bırak. Bu yıl doğanların rengi: {{color}}.",
+      "marked": "Sırtı boyalı mı?",
+      "markedYes": "İşaretli",
+      "markedNo": "İşaretsiz",
+      "origin": "Nereden geldi?",
+      "introducedOn": "Kovana verildiği gün",
+      "introducedOnHint": "GG.AA.YYYY",
+      "previousEndReason": "Önceki kraliçeye ne oldu?",
+      "notes": "Not (isteğe bağlı)",
+      "notesPlaceholder": "Ör. sakin, iyi yumurtluyor",
+      "save": "Kraliçeyi kaydet",
+      "cancel": "Vazgeç"
+    },
+    "errors": {
+      "birthYear_invalid": "Yılı dört haneyle yaz (ör. 2025).",
+      "birthYear_future": "Doğum yılı gelecekte olamaz.",
+      "birthYear_too_old": "Doğum yılı 2000'den önce olamaz.",
+      "introducedOn_invalid": "Tarihi GG.AA.YYYY düzeninde yaz (ör. 12.05.2026).",
+      "introducedOn_future": "Veriliş günü gelecekte olamaz.",
+      "introducedOn_before_current": "Şu anki kraliçenin verildiği günden önce olamaz.",
+      "notes_too_long": "Not çok uzun.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
     }
   }
 }

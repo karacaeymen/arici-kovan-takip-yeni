@@ -4,7 +4,7 @@
 >
 > Ekip: **Eymen** ve **Faruk**.
 >
-> Son güncelleme: 2026-11-21. Faruk, Dönem A'da ChatGPT'nin şeridini devraldı; T1.6 (senkron motoru) de Faruk'a verildi ve inceleme anlaşması eklendi (§2.4, §6). Önceki not (2026-10-29): Dönem A kodu Claude ve ChatGPT arasında paylaştırıldı. Önceki not (2026-10-24): İş bölümü "temeli Eymen atar, özellikleri sonra birlikte ekleriz" modeline çevrildi.
+> Son güncelleme: 2026-12-03. Eymen'in 2026-12-03 notuyla T4.1 → T2.1 → T2.2 Faruk'a geçti (Claude şeridinde başlanmamıştı); bu görevlerde `supabase/**` değişikliklerini de Faruk yapar. Önceki not (2026-11-21): Faruk, Dönem A'da ChatGPT'nin şeridini devraldı; T1.6 (senkron motoru) de Faruk'a verildi ve inceleme anlaşması eklendi (§2.4, §6). Önceki not (2026-10-29): Dönem A kodu Claude ve ChatGPT arasında paylaştırıldı. Önceki not (2026-10-24): İş bölümü "temeli Eymen atar, özellikleri sonra birlikte ekleriz" modeline çevrildi.
 
 ---
 
@@ -48,9 +48,9 @@ Dönem A'nın kodunu **Eymen** (Claude ile) ve **Faruk** paralel yazar. Ayrınt�
 | 15 | **T1.7** Kimlik doğrulama (telefon + OTP) | Faruk | ✅ (cihaz doğrulaması bekliyor) |
 | 16 | **T1.9** Ayarlar + senkron durum ekranı | Faruk | ✅ (cihaz doğrulaması bekliyor) |
 | 17 | **T1.8** Onboarding | Faruk | ✅ (cihaz doğrulaması bekliyor) |
-| 18 | **T4.1** Referans içerik servisi | Claude | |
-| 19 | **T2.1** Konum izni servisi *(T2.2 buna bağlı olduğu için Dönem A'ya alındı)* | Claude | |
-| 20 | **T2.2** Arılık yönetimi — **örnek özellik**: Dönem B'de her yeni özellik buna bakılarak yazılır | Claude | |
+| 18 | **T4.1** Referans içerik servisi | Faruk | 🔄 kod hazır, PR incelemesi bekliyor |
+| 19 | **T2.1** Konum izni servisi *(T2.2 buna bağlı olduğu için Dönem A'ya alındı)* | Faruk | 🔄 PR incelemesi bekliyor (Android doğrulandı, iOS bekliyor) |
+| 20 | **T2.2** Arılık yönetimi — **örnek özellik**: Dönem B'de her yeni özellik buna bakılarak yazılır | Faruk | 🔄 PR incelemesi bekliyor (Android doğrulandı, iOS bekliyor) |
 
 ### 2.2 Faruk'un kod dışı işleri
 
@@ -59,7 +59,7 @@ Dönem A'nın kodunu **Eymen** (Claude ile) ve **Faruk** paralel yazar. Ayrınt�
 | **Tasarım:** renk paleti, yazı tipleri, ikonlar, ana ekran taslakları ✅ (`docs/tasarim/`, sürüm 0.1) | T0.8'den önce | `src/theme/*`, bileşenler |
 | **Sesler:** dokunma, kaydetme, uyarı sesleri seçimi | Dönem B başı | TODO'da henüz görev yok; Dönem B'de eklenecek |
 | **Ekran taslakları:** arılık, kovan, denetim formu, takvim | Dönem B başı | Faz 2–4 ekranları |
-| **İçerik derleme:** iklim profilleri, nektar akışları, ilaç listesi (tablo olarak) | T4.2'den önce | `supabase/seed/reference/*` |
+| **İçerik derleme:** iklim profilleri, nektar akışları, ilaç listesi (tablo olarak) 🔄 ilk taslak `docs/icerik/` (2026-12-06; uzman onayı ve Enstitü kitapçıkları bekliyor) | T4.2'den önce | `supabase/seed/reference/*` |
 | **K5:** en az 12 kişilik beta arıcı grubu | T4.3'ten önce | Beta |
 | **Kod okuma:** Eymen'in PR'larını açıp okumak, anlamadığını sormak | Sürekli | Dönem B'ye hazırlık |
 

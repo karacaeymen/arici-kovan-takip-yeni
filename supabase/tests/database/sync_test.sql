@@ -4,11 +4,13 @@ begin;
 select plan(30);
 
 -- Tablolar ve fonksiyonlar
+-- public şemasında senkron tabloları ve (senkronlanmayan) referans içerik tabloları (T4.1) vardır.
 select tables_are(
   'public',
   array['businesses', 'apiaries', 'hives', 'queens', 'inspections',
-        'treatments', 'feedings', 'harvests', 'relocations', 'tasks'],
-  'Senkron tabloları mevcut'
+        'treatments', 'feedings', 'harvests', 'relocations', 'tasks',
+        'reference_tables', 'reference_items'],
+  'Senkron tabloları ve referans içerik tabloları mevcut'
 );
 select ok(
   (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid = c.relnamespace

@@ -106,10 +106,55 @@ export function createSyncedRepository<T extends SyncedRecord>(
       return write({ ...input, createdAt: now, updatedAt: now, deletedAt: null } as T, true);
     },
 
+    /**
+     * Birden çok kaydı **tek transaction'da** ekler ve kuyruğa alır: biri başarısız olursa
+     * hiçbiri eklenmez. Hepsi aynı zaman damgasını taşır.
+     */
+    createMany(inputs: NewRecord<T>[]): T[] {
+      const now = stamp();
+      const records = inputs.map(
+        (input) => ({ ...input, createdAt: now, updatedAt: now, deletedAt: null }) as T,
+      );
+      if (records.length === 0) return records;
+      db.transaction((tx) => {
+        for (const record of records) {
+          tx.insert(table)
+            .values(record as never)
+            .run();
+          enqueueChange(tx, tableName, record, record.updatedAt);
+        }
+      });
+      notifyLocalChange(db);
+      return records;
+    },
+
     /** Silinmemiş kaydın alanlarını değiştirir; `updatedAt` her zaman ileri gider. */
     update(id: string, changes: RecordChanges<T>): T {
       const current = requireActive(id);
       return write({ ...current, ...changes, id, updatedAt: stamp(current.updatedAt) }, false);
+    },
+
+    /**
+     * Birden çok kaydın aynı alanlarını **tek transaction'da** değiştirir (toplu işlemler).
+     * Kayıtlardan biri yoksa ya da silinmişse hiçbiri değişmez.
+     */
+    updateMany(ids: readonly string[], changes: RecordChanges<T>): T[] {
+      const records = ids.map((id) => {
+        const current = requireActive(id);
+        return { ...current, ...changes, id, updatedAt: stamp(current.updatedAt) } as T;
+      });
+      if (records.length === 0) return records;
+      db.transaction((tx) => {
+        for (const record of records) {
+          tx.update(table)
+            .set(record as never)
+            .where(eq(table.id, record.id))
+            .run();
+          enqueueChange(tx, tableName, record, record.updatedAt);
+        }
+      });
+      notifyLocalChange(db);
+      return records;
     },
 
     /** Kaydı siler: satır kalır, `deletedAt` dolar (diğer cihazlara da yayılsın diye). */
