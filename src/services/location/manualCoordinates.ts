@@ -1,3 +1,5 @@
+import { formatDecimal } from '../../lib/format';
+
 import { COORDINATE_DECIMALS, type Coordinates } from './LocationService';
 
 // Elle girilen konum (TODO.md T2.1): konum izni verilmezse ya da telefon konumu bulamazsa
@@ -52,5 +54,5 @@ export function parseManualCoordinates(
 
 /** Kayıtlı koordinatı forma geri yazmak için (düzenleme ekranı): Türkçe ondalık virgülle. */
 export function formatCoordinate(value: number | null): string {
-  return value === null ? '' : String(value).replace('.', ',');
+  return value === null ? '' : formatDecimal(value);
 }
