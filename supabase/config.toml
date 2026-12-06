@@ -291,10 +291,15 @@ max_frequency = "5s"
 # uri = "pg-functions://<database>/<schema>/<hook_name>"
 
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+# Yerelde açık: Supabase CLI açık bir SMS sağlayıcısı yoksa telefonla girişi tamamen kapatır
+# ("no SMS provider is enabled"), yukarıdaki test numarası da çalışmaz. Test numarasına SMS
+# gönderilmez; bu yüzden yerelde sahte değerler yeter. Değerler git'e girmeyen `supabase/.env.local`
+# dosyasından ya da ortam değişkenlerinden okunur (`.env.example`'daki SUPABASE_AUTH_SMS_TWILIO_*).
+# Gerçek Twilio anahtarı repoya yazılmaz; dev/prod'un SMS ayarı Supabase panelinden yapılır.
 [auth.sms.twilio]
-enabled = false
-account_sid = ""
-message_service_sid = ""
+enabled = true
+account_sid = "env(SUPABASE_AUTH_SMS_TWILIO_ACCOUNT_SID)"
+message_service_sid = "env(SUPABASE_AUTH_SMS_TWILIO_MESSAGE_SERVICE_SID)"
 # DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
 auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 
@@ -426,5 +431,10 @@ import_map = "./functions/deno.json"
 
 # Senkron yalnızca oturum açmış kullanıcıya açıktır; JWT imzasını Supabase ağ geçidi doğrular.
 [functions.sync]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
+# Referans içerik (T4.1): oturum açmış kullanıcıya açıktır; JWT imzasını Supabase ağ geçidi doğrular.
+[functions.reference-content]
 verify_jwt = true
 import_map = "./functions/deno.json"

@@ -5,7 +5,8 @@ import { normalizeOtpCode, normalizeTurkishMobile } from './phoneNumber';
 
 // Oturum yönetimi (TODO.md T1.7): kod gönderme, doğrulama, çıkış ve oturum durumu. Arayüz
 // durumu `getSnapshot`/`subscribe` ile okur (`useSession`); Supabase'i bilmez.
-// Oturum açılınca senkron başlar, kapanınca durur (T1.6).
+// Oturum açılınca senkron başlar, kapanınca durur (T1.6). Telefona en son hangi hesabın verisinin
+// indiği saklanır; başka bir hesapla giriş yapılırsa yerel veri, oturum açık sayılmadan önce silinir.
 
 /** `loading`: güvenli depodaki oturum henüz okunmadı. */
 export type SessionStatus = 'loading' | 'signedIn' | 'signedOut';
@@ -27,15 +28,47 @@ export interface AuthServiceDeps {
     currentState?: string | null;
     addEventListener(type: 'change', listener: (state: string) => void): { remove(): void };
   };
+  /** Telefondaki kullanıcı verisi ve hangi hesaba ait olduğu. */
+  localData: {
+    getOwner(): Promise<string | null>;
+    setOwner(userId: string): Promise<void>;
+    /** Önceki hesabın kayıtlarını, bekleyen değişikliklerini ve senkron imlecini siler. */
+    wipe(): void | Promise<void>;
+  };
 }
 
 /** Kullanıcı hatası olmayan, sunucu ayarı ya da beklenmeyen durumları Sentry'ye bildirir. */
 const REPORTED_KINDS = new Set(['unavailable', 'unknown']);
 
-export function createAuthService({ client, sync, appState }: AuthServiceDeps) {
+export function createAuthService({ client, sync, appState, localData }: AuthServiceDeps) {
   let snapshot: SessionSnapshot = { status: 'loading', user: null };
   const listeners = new Set<(snapshot: SessionSnapshot) => void>();
   let started = false;
+  /** En son istenen oturum değişikliği; eskisi yerel veri hazırlanırken geçersiz kalır. */
+  let latestChange = 0;
+  /** Bu çalıştırmada yerel verinin sahibi olduğu doğrulanan hesap. */
+  let confirmedOwner: string | null = null;
+  let pendingOwner: { userId: string; done: Promise<void> } | undefined;
+
+  /** Yerel veri başka hesaba aitse siler, sonra sahibi kaydeder. Aynı hesap için tek seferde çalışır. */
+  const claimLocalData = (userId: string): Promise<void> => {
+    if (confirmedOwner === userId) return Promise.resolve();
+    if (pendingOwner?.userId === userId) return pendingOwner.done;
+    const done = (async () => {
+      const owner = await localData.getOwner();
+      if (owner !== null && owner !== userId) await localData.wipe();
+      // Önce silme, sonra kayıt: silme yarıda kalırsa bir sonraki girişte yeniden denenir.
+      if (owner !== userId) await localData.setOwner(userId);
+      confirmedOwner = userId;
+    })();
+    const pending = { userId, done };
+    const clear = () => {
+      if (pendingOwner === pending) pendingOwner = undefined;
+    };
+    pendingOwner = pending;
+    done.then(clear, clear);
+    return done;
+  };
 
   const setUser = (user: AuthUser | null) => {
     const status: SessionStatus = user ? 'signedIn' : 'signedOut';
@@ -44,6 +77,25 @@ export function createAuthService({ client, sync, appState }: AuthServiceDeps) {
     listeners.forEach((listener) => listener(snapshot));
     if (user) sync.start();
     else sync.stop();
+  };
+
+  /**
+   * Oturum değişikliğini uygular. Giriş, yerel veri bu hesaba hazırlanana kadar bekletilir;
+   * hazırlık başarısız olursa oturum kapatılır ve hata fırlatılır (başka hesabın verisi gösterilmez).
+   */
+  const changeUser = async (user: AuthUser | null): Promise<void> => {
+    const change = ++latestChange;
+    if (!user) return setUser(null);
+    try {
+      await claimLocalData(user.id);
+    } catch (error) {
+      if (change === latestChange) {
+        setUser(null);
+        await client.signOut().catch(() => {});
+      }
+      throw error;
+    }
+    if (change === latestChange) setUser(user);
   };
 
   const withReporting = async <T>(operation: string, run: () => Promise<T>): Promise<T> => {
@@ -73,7 +125,11 @@ export function createAuthService({ client, sync, appState }: AuthServiceDeps) {
     start(): void {
       if (started) return;
       started = true;
-      client.onUserChange(setUser);
+      client.onUserChange((user) => {
+        changeUser(user).catch((error: unknown) =>
+          reportError(error, { layer: 'service', feature: 'auth', operation: 'claimLocalData' }),
+        );
+      });
       client.setAutoRefresh((appState.currentState ?? 'active') === 'active');
       appState.addEventListener('change', (state) => client.setAutoRefresh(state === 'active'));
     },
@@ -94,7 +150,7 @@ export function createAuthService({ client, sync, appState }: AuthServiceDeps) {
         const code = normalizeOtpCode(input);
         if (!code) throw new AuthRequestError('invalid_code', 'Kod 6 haneli olmalı');
         const user = await client.verifyCode(phone, code);
-        setUser(user);
+        await changeUser(user);
         return user;
       });
     },
@@ -102,7 +158,7 @@ export function createAuthService({ client, sync, appState }: AuthServiceDeps) {
     signOut(): Promise<void> {
       return withReporting('signOut', async () => {
         await client.signOut();
-        setUser(null);
+        await changeUser(null);
       });
     },
   };

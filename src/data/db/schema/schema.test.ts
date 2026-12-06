@@ -95,7 +95,7 @@ describe('yerel veritabanı şeması', () => {
       .all() as { name: string }[];
 
     expect(rows.map((r) => r.name).sort()).toEqual(
-      [...SYNC_TABLE_NAMES, 'outbox', 'sync_state'].sort(),
+      [...SYNC_TABLE_NAMES, 'outbox', 'sync_state', 'reference_cache'].sort(),
     );
   });
 

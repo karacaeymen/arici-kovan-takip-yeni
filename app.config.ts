@@ -38,7 +38,19 @@ export function createAppConfig(env: Record<string, string | undefined>): ExpoCo
     userInterfaceStyle: 'light',
     ios: { bundleIdentifier: appId, supportsTablet: false },
     android: { package: appId },
-    plugins: ['expo-router'],
+    plugins: [
+      'expo-router',
+      [
+        'expo-location',
+        {
+          // Yalnızca uygulama açıkken konum (T2.1); arka planda konum istenmez.
+          locationWhenInUsePermission:
+            'Arılığının konumunu kaydetmek ve o bölgenin hava durumunu göstermek için kullanılır.',
+          isIosBackgroundLocationEnabled: false,
+          isAndroidBackgroundLocationEnabled: false,
+        },
+      ],
+    ],
     experiments: { typedRoutes: true },
     extra: {
       appVariant: variant,
