@@ -22,6 +22,20 @@ describe('app.config', () => {
     expect(config.extra?.appVariant).toBe(variant);
   });
 
+  it('konum yalnızca uygulama açıkken istenir (T2.1)', () => {
+    const plugin = createAppConfig({}).plugins?.find(
+      (entry) => Array.isArray(entry) && entry[0] === 'expo-location',
+    );
+    expect(plugin).toEqual([
+      'expo-location',
+      expect.objectContaining({
+        locationWhenInUsePermission: expect.stringContaining('hava durumunu'),
+        isIosBackgroundLocationEnabled: false,
+        isAndroidBackgroundLocationEnabled: false,
+      }),
+    ]);
+  });
+
   it('EAS proje kimliği yalnızca verildiğinde eklenir', () => {
     expect(createAppConfig({}).extra?.eas).toBeUndefined();
     expect(createAppConfig({ EAS_PROJECT_ID: 'abc' }).extra?.eas).toEqual({ projectId: 'abc' });
