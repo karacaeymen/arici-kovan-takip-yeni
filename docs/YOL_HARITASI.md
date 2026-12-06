@@ -59,7 +59,7 @@ Dönem A'nın kodunu **Eymen** (Claude ile) ve **Faruk** paralel yazar. Ayrınt�
 | **Tasarım:** renk paleti, yazı tipleri, ikonlar, ana ekran taslakları ✅ (`docs/tasarim/`, sürüm 0.1) | T0.8'den önce | `src/theme/*`, bileşenler |
 | **Sesler:** dokunma, kaydetme, uyarı sesleri seçimi | Dönem B başı | TODO'da henüz görev yok; Dönem B'de eklenecek |
 | **Ekran taslakları:** arılık, kovan, denetim formu, takvim | Dönem B başı | Faz 2–4 ekranları |
-| **İçerik derleme:** iklim profilleri, nektar akışları, ilaç listesi (tablo olarak) | T4.2'den önce | `supabase/seed/reference/*` |
+| **İçerik derleme:** iklim profilleri, nektar akışları, ilaç listesi (tablo olarak) 🔄 ilk taslak `docs/icerik/` (2026-12-06; uzman onayı ve Enstitü kitapçıkları bekliyor) | T4.2'den önce | `supabase/seed/reference/*` |
 | **K5:** en az 12 kişilik beta arıcı grubu | T4.3'ten önce | Beta |
 | **Kod okuma:** Eymen'in PR'larını açıp okumak, anlamadığını sormak | Sürekli | Dönem B'ye hazırlık |
 
