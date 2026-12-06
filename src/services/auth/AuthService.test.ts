@@ -7,8 +7,12 @@ jest.mock('expo-secure-store', () => ({}));
 
 const PHONE = '+905321234567';
 const USER: AuthUser = { id: 'kullanici-1', phone: '905321234567' };
+const OTHER: AuthUser = { id: 'kullanici-2', phone: '905329876543' };
 
-function setup(currentState: string | null = 'active') {
+/** Bekleyen promise'lerin (güvenli depo okuması vb.) tamamlanmasını bekler. */
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+function setup(currentState: string | null = 'active', owner: string | null = USER.id) {
   let userListener: ((user: AuthUser | null) => void) | undefined;
   let appListener: ((state: string) => void) | undefined;
   const client = {
@@ -29,12 +33,30 @@ function setup(currentState: string | null = 'active') {
       return { remove: jest.fn() };
     }),
   };
-  const service = createAuthService({ client, sync, appState });
+  const events: string[] = [];
+  let storedOwner = owner;
+  const localData = {
+    getOwner: jest.fn(async () => storedOwner),
+    setOwner: jest.fn(async (userId: string) => {
+      events.push(`setOwner:${userId}`);
+      storedOwner = userId;
+    }),
+    wipe: jest.fn(() => {
+      events.push('wipe');
+    }),
+  };
+  sync.start.mockImplementation(() => events.push('sync.start'));
+  const service = createAuthService({ client, sync, appState, localData });
   return {
     client,
     sync,
+    localData,
+    events,
     service,
-    emitUser: (user: AuthUser | null) => userListener?.(user),
+    emitUser: async (user: AuthUser | null) => {
+      userListener?.(user);
+      await flush();
+    },
     setAppState: (state: string) => appListener?.(state),
   };
 }
@@ -48,39 +70,39 @@ describe('AuthService', () => {
   afterAll(() => setErrorReporter(undefined));
 
   describe('oturum durumu', () => {
-    it('depodaki oturum okunana kadar loading; sonra signedIn/signedOut', () => {
+    it('depodaki oturum okunana kadar loading; sonra signedIn/signedOut', async () => {
       const t = setup();
       expect(t.service.getSnapshot()).toEqual({ status: 'loading', user: null });
 
       t.service.start();
-      t.emitUser(USER);
+      await t.emitUser(USER);
       expect(t.service.getSnapshot()).toEqual({ status: 'signedIn', user: USER });
 
-      t.emitUser(null);
+      await t.emitUser(null);
       expect(t.service.getSnapshot()).toEqual({ status: 'signedOut', user: null });
     });
 
-    it('oturum açılınca senkronu başlatır, kapanınca durdurur', () => {
+    it('oturum açılınca senkronu başlatır, kapanınca durdurur', async () => {
       const t = setup();
       t.service.start();
 
-      t.emitUser(USER);
-      t.emitUser(USER); // belirteç yenilendi: aynı kullanıcı, tekrar başlatılmaz
-      t.emitUser(null);
+      await t.emitUser(USER);
+      await t.emitUser(USER); // belirteç yenilendi: aynı kullanıcı, tekrar başlatılmaz
+      await t.emitUser(null);
 
       expect(t.sync.start).toHaveBeenCalledTimes(1);
       expect(t.sync.stop).toHaveBeenCalledTimes(1);
     });
 
-    it('abonelere değişikliği bildirir; abonelik kaldırılabilir', () => {
+    it('abonelere değişikliği bildirir; abonelik kaldırılabilir', async () => {
       const t = setup();
       const listener = jest.fn();
       const unsubscribe = t.service.subscribe(listener);
       t.service.start();
 
-      t.emitUser(USER);
+      await t.emitUser(USER);
       unsubscribe();
-      t.emitUser(null);
+      await t.emitUser(null);
 
       expect(listener).toHaveBeenCalledTimes(1);
       expect(listener).toHaveBeenCalledWith({ status: 'signedIn', user: USER });
@@ -178,6 +200,124 @@ describe('AuthService', () => {
         kind: 'invalid_code',
       });
       expect(t.service.getSnapshot().status).toBe('loading');
+      expect(t.sync.start).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('hesap değişiminde yerel veri', () => {
+    it('aynı hesap yeniden girince yerel veri silinmez', async () => {
+      const t = setup('active', USER.id);
+      await t.service.verifyCode(PHONE, '123456');
+      await t.service.signOut();
+      await t.service.verifyCode(PHONE, '123456');
+
+      expect(t.localData.wipe).not.toHaveBeenCalled();
+      expect(t.localData.setOwner).not.toHaveBeenCalled();
+      expect(t.service.getSnapshot().status).toBe('signedIn');
+    });
+
+    it('sahibi bilinmeyen veride (ilk giriş, eski sürüm) silmeden sahibi kaydeder', async () => {
+      const t = setup('active', null);
+      await t.service.verifyCode(PHONE, '123456');
+
+      expect(t.localData.wipe).not.toHaveBeenCalled();
+      expect(t.events).toEqual([`setOwner:${USER.id}`, 'sync.start']);
+    });
+
+    it('başka hesap girince önce siler, sonra sahibi kaydeder, sonra oturumu açar', async () => {
+      const t = setup('active', OTHER.id);
+      const statuses: string[] = [];
+      t.service.subscribe((snapshot) => statuses.push(`${snapshot.status}:${t.events.join(',')}`));
+
+      await t.service.verifyCode(PHONE, '123456');
+
+      expect(t.events).toEqual(['wipe', `setOwner:${USER.id}`, 'sync.start']);
+      // Oturum açık sayıldığında silme ve kayıt bitmiştir (ekranlar eski veriyi görmez).
+      expect(statuses).toEqual([`signedIn:wipe,setOwner:${USER.id}`]);
+    });
+
+    it('depodaki oturum başka hesaba aitse açılışta da siler', async () => {
+      const t = setup('active', OTHER.id);
+      t.service.start();
+      await t.emitUser(USER);
+
+      expect(t.localData.wipe).toHaveBeenCalledTimes(1);
+      expect(t.service.getSnapshot()).toEqual({ status: 'signedIn', user: USER });
+    });
+
+    it('giriş ve oturum olayı aynı anda gelse de bir kez siler', async () => {
+      const t = setup('active', OTHER.id);
+      t.service.start();
+      t.client.verifyCode.mockImplementationOnce(async () => {
+        await t.emitUser(USER);
+        return USER;
+      });
+
+      await t.service.verifyCode(PHONE, '123456');
+      await t.emitUser(USER);
+
+      expect(t.localData.wipe).toHaveBeenCalledTimes(1);
+      expect(t.localData.setOwner).toHaveBeenCalledTimes(1);
+      expect(t.sync.start).toHaveBeenCalledTimes(1);
+    });
+
+    it('silme başarısız olursa oturum açılmaz, oturum kapatılır ve hata bildirilir', async () => {
+      const t = setup('active', OTHER.id);
+      const error = new Error('disk dolu');
+      t.localData.wipe.mockImplementationOnce(() => {
+        throw error;
+      });
+
+      await expect(t.service.verifyCode(PHONE, '123456')).rejects.toMatchObject({
+        kind: 'unknown',
+      });
+
+      expect(t.service.getSnapshot()).toEqual({ status: 'signedOut', user: null });
+      expect(t.client.signOut).toHaveBeenCalled();
+      expect(t.localData.setOwner).not.toHaveBeenCalled();
+      expect(t.sync.start).not.toHaveBeenCalled();
+      expect(reporter).toHaveBeenCalledWith(
+        error,
+        expect.objectContaining({ operation: 'verifyCode' }),
+      );
+
+      // Bir sonraki girişte silme yeniden denenir.
+      await t.service.verifyCode(PHONE, '123456');
+      expect(t.localData.wipe).toHaveBeenCalledTimes(2);
+      expect(t.service.getSnapshot().status).toBe('signedIn');
+    });
+
+    it("açılıştaki silme hatası Sentry'ye gider ve oturum kapanır", async () => {
+      const t = setup('active', OTHER.id);
+      t.localData.wipe.mockImplementationOnce(() => {
+        throw new Error('disk dolu');
+      });
+      t.service.start();
+      await t.emitUser(USER);
+
+      expect(t.service.getSnapshot().status).toBe('signedOut');
+      expect(t.client.signOut).toHaveBeenCalled();
+      expect(reporter).toHaveBeenCalledWith(expect.any(Error), {
+        layer: 'service',
+        feature: 'auth',
+        operation: 'claimLocalData',
+      });
+    });
+
+    it('hazırlık sürerken oturum kapanırsa eski giriş uygulanmaz', async () => {
+      const t = setup('active', OTHER.id);
+      let release: () => void = () => {};
+      t.localData.getOwner.mockImplementationOnce(
+        () => new Promise<string | null>((resolve) => (release = () => resolve(OTHER.id))),
+      );
+      t.service.start();
+      await t.emitUser(USER);
+      await t.emitUser(null);
+
+      release();
+      await flush();
+
+      expect(t.service.getSnapshot()).toEqual({ status: 'signedOut', user: null });
       expect(t.sync.start).not.toHaveBeenCalled();
     });
   });

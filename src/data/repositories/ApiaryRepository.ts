@@ -16,6 +16,8 @@ export function createApiaryRepository(db: LocalDatabase, clock: RepositoryClock
     /** İşletmenin arılıkları, ada göre. */
     watchByBusiness: (businessId: string) =>
       base.query(eq(apiaries.businessId, businessId), [asc(apiaries.name)]),
+    /** Tek arılığın canlı sorgusu (detay ve düzenleme ekranı); silinmişse boş döner. */
+    watchById: (id: string) => base.query(eq(apiaries.id, id)),
     listByBusiness: (businessId: string) =>
       base.query(eq(apiaries.businessId, businessId), [asc(apiaries.name)]).all(),
   };
