@@ -63,6 +63,11 @@ describe('ApiaryDetailScreen', () => {
 
     expect(screen.getByText('12 kovan')).toBeOnTheScreen();
     expect(screen.queryByText('Henüz kovan yok')).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'Kovanları gör' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/hives',
+      params: { apiaryId: IDS.apiary },
+    });
     await fireEvent.press(screen.getByRole('button', { name: 'Kovan ekle' }));
     expect(mockRouter.push).toHaveBeenCalledWith({
       pathname: '/hives/new',

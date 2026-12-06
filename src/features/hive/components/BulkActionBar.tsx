@@ -1,0 +1,81 @@
+import { StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { BottomSheet } from '../../../components/ui/BottomSheet/BottomSheet';
+import { Button } from '../../../components/ui/Button/Button';
+import { t } from '../../../i18n';
+import { colors, spacing, typography } from '../../../theme';
+
+// Toplu işlem çubuğu (TODO.md T2.4): seçim modunda listenin altında durur. Şimdilik tek eylem
+// "Durumu değiştir"; taşıma (T2.6) ve etiket basma (T2.7) ileride buraya eklenir.
+
+export type BulkHiveStatus = 'active' | 'dead' | 'sold' | 'merged';
+
+export interface BulkActionBarProps {
+  selectedCount: number;
+  statuses: readonly BulkHiveStatus[];
+  failed: boolean;
+  sheetVisible: boolean;
+  onSelectAll: () => void;
+  onCancel: () => void;
+  onOpenStatus: () => void;
+  onCloseStatus: () => void;
+  onChooseStatus: (status: BulkHiveStatus) => void;
+}
+
+export function BulkActionBar(props: BulkActionBarProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.bar, { paddingBottom: insets.bottom + spacing.md }]}>
+      <View style={styles.header}>
+        <Text accessibilityLiveRegion="polite" style={styles.count}>
+          {t('hive.selection.count', { count: props.selectedCount })}
+        </Text>
+        <Button variant="text" label={t('hive.selection.selectAll')} onPress={props.onSelectAll} />
+      </View>
+      {props.failed ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {t('hive.selection.failed')}
+        </Text>
+      ) : null}
+      <Button
+        icon="swap-horizontal"
+        label={t('hive.selection.changeStatus')}
+        onPress={props.onOpenStatus}
+        disabled={props.selectedCount === 0}
+      />
+      <Button variant="secondary" label={t('hive.selection.cancel')} onPress={props.onCancel} />
+      <BottomSheet
+        visible={props.sheetVisible}
+        onClose={props.onCloseStatus}
+        title={t('hive.selection.sheetTitle')}
+      >
+        <View style={styles.options}>
+          {props.statuses.map((status) => (
+            <Button
+              key={status}
+              variant="secondary"
+              label={t(`hive.status.${status}`)}
+              onPress={() => props.onChooseStatus(status)}
+            />
+          ))}
+        </View>
+      </BottomSheet>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    gap: spacing.sm,
+    paddingHorizontal: spacing.screen,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  count: { ...typography.bodyStrong, color: colors.text },
+  error: { ...typography.captionStrong, color: colors.danger },
+  options: { gap: spacing.sm },
+});
