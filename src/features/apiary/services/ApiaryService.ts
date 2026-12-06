@@ -1,5 +1,6 @@
 import type { ApiaryRepository } from '../../../data/repositories/ApiaryRepository';
 import type { BusinessRepository } from '../../../data/repositories/BusinessRepository';
+import type { HiveRepository } from '../../../data/repositories/HiveRepository';
 import { type Apiary, apiarySchema } from '../../../domain/entities/apiary';
 import type { Clock } from '../../../lib/clock';
 import { withServiceErrors } from '../../../lib/observability/withServiceErrors';
@@ -94,6 +95,7 @@ function locationFields(
 export interface ApiaryServiceDeps {
   apiaries: Pick<ApiaryRepository, 'create' | 'update' | 'watchByBusiness' | 'watchById'>;
   businesses: Pick<BusinessRepository, 'watchByOwner'>;
+  hives: Pick<HiveRepository, 'watchByApiary'>;
   createId: () => string;
   clock: Clock;
 }
@@ -140,6 +142,8 @@ export function createApiaryService(deps: ApiaryServiceDeps) {
     watchApiaries: (businessId: string) => deps.apiaries.watchByBusiness(businessId),
     /** Tek arılık (silinmişse boş liste). */
     watchApiary: (id: string) => deps.apiaries.watchById(id),
+    /** Arılıktaki kovanlar, numaraya göre (T2.3). */
+    watchHives: (apiaryId: string) => deps.hives.watchByApiary(apiaryId),
   };
 
   const commands = withServiceErrors(

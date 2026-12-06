@@ -37,6 +37,7 @@ function setup() {
   mockService = createApiaryService({
     apiaries: repos.apiaries,
     businesses: repos.businesses,
+    hives: repos.hives,
     clock,
     createId: () => IDS.apiary,
   });

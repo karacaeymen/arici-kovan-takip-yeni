@@ -7,16 +7,17 @@ import { EmptyState } from '../../../components/ui/EmptyState/EmptyState';
 import { t } from '../../../i18n';
 import { colors, spacing, typography } from '../../../theme';
 import { ApiaryInfo } from '../components/ApiaryInfo';
-import { useApiary } from '../hooks/useApiaries';
+import { useApiary, useApiaryHiveCount } from '../hooks/useApiaries';
 import { useClimateProfiles } from '../hooks/useClimateProfiles';
 
 export const apiaryDetailTitle = () => t('apiary.detail.title');
 
-/** Arılık detayı (TODO.md T2.2): konum, iklim bölgesi, notlar; kovan listesi T2.3–T2.4'te. */
+/** Arılık detayı (TODO.md T2.2): konum, iklim bölgesi, notlar; kovan sayısı ve ekleme (T2.3). */
 export function ApiaryDetailScreen({ id }: { id: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { loaded, apiary } = useApiary(id);
+  const hives = useApiaryHiveCount(id);
   const climate = useClimateProfiles();
 
   if (!loaded) return <View style={styles.screen} />;
@@ -50,11 +51,30 @@ export function ApiaryDetailScreen({ id }: { id: string }) {
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('apiary.detail.hives')}
         </Text>
-        <EmptyState
-          icon="beehive-outline"
-          title={t('apiary.detail.hivesEmptyTitle')}
-          message={t('apiary.detail.hivesEmptyMessage')}
-        />
+        {hives.count > 0 ? (
+          <Text style={styles.hiveCount}>
+            {t('apiary.detail.hivesCount', { count: hives.count })}
+          </Text>
+        ) : hives.loaded ? (
+          <EmptyState
+            icon="beehive-outline"
+            title={t('apiary.detail.hivesEmptyTitle')}
+            message={t('apiary.detail.hivesEmptyMessage')}
+          />
+        ) : null}
+        <View style={styles.hiveActions}>
+          <Button
+            icon="plus"
+            label={t('apiary.detail.addHive')}
+            onPress={() => router.push({ pathname: '/hives/new', params: { apiaryId: id } })}
+          />
+          <Button
+            variant="secondary"
+            icon="plus-box-multiple-outline"
+            label={t('apiary.detail.addHivesBulk')}
+            onPress={() => router.push({ pathname: '/hives/bulk-new', params: { apiaryId: id } })}
+          />
+        </View>
       </ScrollView>
       <View style={[styles.dock, { paddingBottom: insets.bottom + spacing.md }]}>
         <Button
@@ -73,6 +93,8 @@ const styles = StyleSheet.create({
   center: { justifyContent: 'center' },
   content: { padding: spacing.screen, gap: spacing.sm },
   sectionTitle: { ...typography.label, color: colors.textMuted, marginTop: spacing.lg },
+  hiveCount: { ...typography.number, color: colors.text },
+  hiveActions: { gap: spacing.sm, marginTop: spacing.sm },
   dock: {
     paddingHorizontal: spacing.screen,
     paddingTop: spacing.md,

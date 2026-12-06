@@ -12,7 +12,7 @@ import {
   EMPTY_APIARY_FORM,
 } from '../services/ApiaryService';
 
-import { useApiaries, useApiary } from './useApiaries';
+import { useApiaries, useApiary, useApiaryHiveCount } from './useApiaries';
 
 // Gerçek `expo-sqlite` telefondadır; yalnızca "tablo değişti" bildirimi taklit edilir.
 type ChangeListener = (event: { tableName: string }) => void;
@@ -46,6 +46,7 @@ function setup({ withBusiness = true } = {}) {
   mockService = createApiaryService({
     apiaries: repos.apiaries,
     businesses: repos.businesses,
+    hives: repos.hives,
     clock,
     createId: () => ids.shift() ?? IDS.record,
   });
@@ -97,5 +98,34 @@ describe('useApiary', () => {
     });
     await waitFor(() => expect(result.current.apiary).toBeNull());
     expect(result.current.loaded).toBe(true);
+  });
+});
+
+describe('useApiaryHiveCount', () => {
+  beforeEach(() => mockListeners.clear());
+
+  it('arılıktaki kovanları sayar ve canlı yenilenir', async () => {
+    const repos = setup();
+    const hive = (id: string, apiaryId: string, number: number) => ({
+      id,
+      businessId: IDS.business,
+      apiaryId,
+      number,
+      name: null,
+      status: 'active' as const,
+      notes: null,
+    });
+    repos.hives.create(hive(IDS.hive, IDS.apiary, 1));
+    repos.hives.create(hive(IDS.record, IDS.apiary2, 2));
+    const { result } = await renderHook(() => useApiaryHiveCount(IDS.apiary));
+
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.count).toBe(1);
+
+    await act(async () => {
+      repos.hives.create(hive(IDS.session, IDS.apiary, 3));
+      mockListeners.forEach((listener) => listener({ tableName: 'hives' }));
+    });
+    await waitFor(() => expect(result.current.count).toBe(2));
   });
 });
