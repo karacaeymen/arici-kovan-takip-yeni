@@ -6,6 +6,7 @@ import { createFeedingRepository } from './FeedingRepository';
 import { createHarvestRepository } from './HarvestRepository';
 import { createHiveRepository } from './HiveRepository';
 import { createInspectionRepository } from './InspectionRepository';
+import { createLocalDataRepository } from './LocalDataRepository';
 import { createOutboxRepository } from './OutboxRepository';
 import { createQueenRepository } from './QueenRepository';
 import { createReferenceCacheRepository } from './ReferenceCacheRepository';
@@ -33,6 +34,7 @@ export function createRepositories(db: LocalDatabase, clock: RepositoryClock) {
     tasks: createTaskRepository(db, clock),
     outbox: createOutboxRepository(db),
     syncState: createSyncStateRepository(db),
+    localData: createLocalDataRepository(db),
     referenceCache: createReferenceCacheRepository(db),
   };
 }
@@ -47,6 +49,7 @@ export function getRepositories(clock: RepositoryClock): Repositories {
   return repositories;
 }
 
+export type { LocalDataRepository } from './LocalDataRepository';
 export type { OutboxChange, OutboxRepository } from './OutboxRepository';
 export type { CachedReferenceItem, ReferenceCacheRepository } from './ReferenceCacheRepository';
 export type { SyncState, SyncStateRepository } from './SyncStateRepository';
