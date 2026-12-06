@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../../../i18n';
 import { formatCalendarDate } from '../../../lib/format';
-import { colors, spacing, typography } from '../../../theme';
+import { colors, radius, shadows, spacing, typography } from '../../../theme';
 
 import { QueenBadge, type QueenBadgeColor } from './QueenBadge';
 
@@ -64,7 +64,11 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
+    ...shadows.card,
   },
   texts: { flex: 1, gap: 2 },
   title: { ...typography.bodyStrong, color: colors.text },

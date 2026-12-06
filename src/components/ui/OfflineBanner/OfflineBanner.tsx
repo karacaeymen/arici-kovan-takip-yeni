@@ -23,10 +23,10 @@ export interface OfflineBannerProps {
 }
 
 const TONE = {
-  neutral: { background: colors.surfaceAlt, icon: colors.text },
-  info: { background: colors.infoBackground, icon: colors.info },
-  warning: { background: colors.warningBackground, icon: colors.warning },
-  danger: { background: colors.dangerBackground, icon: colors.danger },
+  neutral: { background: colors.surfaceAlt, icon: colors.text, edge: colors.border },
+  info: { background: colors.infoBackground, icon: colors.info, edge: colors.info },
+  warning: { background: colors.warningBackground, icon: colors.warning, edge: colors.warning },
+  danger: { background: colors.dangerBackground, icon: colors.danger, edge: colors.danger },
 } as const;
 
 export function OfflineBanner({
@@ -48,7 +48,7 @@ export function OfflineBanner({
       disabled={!onPress}
       style={({ pressed }) => [
         styles.banner,
-        { backgroundColor: TONE[tone].background },
+        { backgroundColor: TONE[tone].background, borderBottomColor: TONE[tone].edge },
         pressed && styles.pressed,
       ]}
     >
@@ -70,17 +70,16 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingHorizontal: spacing.screen,
     paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomWidth: 2,
   },
   pressed: { opacity: 0.9 },
   texts: { flex: 1, gap: 2 },
-  message: { ...typography.captionStrong, color: colors.text },
-  detail: { ...typography.caption, color: colors.text },
+  message: { ...typography.captionStrong, color: colors.onPrimarySoft },
+  detail: { ...typography.caption, color: colors.onPrimarySoft },
   action: {
     ...typography.captionStrong,
     fontFamily: typography.button.fontFamily,
-    color: colors.secondary,
+    color: colors.onPrimarySoft,
     textDecorationLine: 'underline',
   },
 });

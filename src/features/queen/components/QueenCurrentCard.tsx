@@ -1,7 +1,8 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { BottomSheet } from '../../../components/ui/BottomSheet/BottomSheet';
-import { Button } from '../../../components/ui/Button/Button';
+import { Button, type IconName } from '../../../components/ui/Button/Button';
 import { Card } from '../../../components/ui/Card/Card';
 import { EmptyState } from '../../../components/ui/EmptyState/EmptyState';
 import { t } from '../../../i18n';
@@ -11,7 +12,8 @@ import { colors, spacing, typography } from '../../../theme';
 import { QueenBadge } from './QueenBadge';
 import { type QueenEndReasonValue, queenBornText, type QueenItemData } from './QueenHistoryItem';
 
-// Şu anki kraliçe kartı (TODO.md T2.5): büyük disk, yaş, kaynak ve işaret; "Kraliçe değiştir"
+// Şu anki kraliçe kartı (TODO.md T2.5; tasarım v2): büyük disk ve yaş, altında ikonlu satırlar
+// (işaret, kaynak, veriliş günü); "Kraliçe değiştir"
 // ve "Kraliçe yok" (öldü / oğul verdi) eylemleri. Kraliçe yoksa boş durum ve "Kraliçe ekle".
 
 /** Kraliçe yenisi verilmeden kapatılırken seçilebilen nedenler. */
@@ -44,15 +46,23 @@ export function QueenCurrentCard(props: QueenCurrentCardProps) {
   }
 
   const { queen } = current;
-  const details = [
+  const age =
     current.ageYears === null
       ? null
       : current.ageYears === 0
         ? t('queen.summary.ageNew')
-        : t('queen.summary.age', { age: current.ageYears }),
-    t(`queen.origin.${queen.origin}`),
-    queen.isMarked ? t('queen.summary.marked') : t('queen.summary.unmarked'),
-  ].filter((part): part is string => part !== null);
+        : t('queen.summary.age', { age: current.ageYears });
+  const facts: { icon: IconName; text: string }[] = [
+    {
+      icon: queen.isMarked ? 'check-decagram-outline' : 'decagram-outline',
+      text: queen.isMarked ? t('queen.summary.marked') : t('queen.summary.unmarked'),
+    },
+    { icon: 'shopping-outline', text: t(`queen.origin.${queen.origin}`) },
+    {
+      icon: 'calendar-check-outline',
+      text: t('queen.summary.introduced', { date: formatCalendarDate(queen.introducedOn) }),
+    },
+  ];
 
   return (
     <View style={styles.container}>
@@ -65,17 +75,26 @@ export function QueenCurrentCard(props: QueenCurrentCardProps) {
             birthYear={queen.birthYear}
           />
           <View style={styles.texts}>
-            <Text style={styles.title}>{queenBornText(current)}</Text>
-            <Text style={styles.detail}>{details.join(' · ')}</Text>
-            <Text style={styles.detail}>
-              {t('queen.summary.introduced', { date: formatCalendarDate(queen.introducedOn) })}
-            </Text>
+            <Text style={styles.title}>{age ?? queenBornText(current)}</Text>
+            {age ? <Text style={styles.detail}>{queenBornText(current)}</Text> : null}
           </View>
         </View>
+        <View style={styles.divider} />
+        {facts.map((fact) => (
+          <View key={fact.icon} style={styles.fact}>
+            <MaterialCommunityIcons name={fact.icon} size={22} color={colors.secondary} />
+            <Text style={styles.factText}>{fact.text}</Text>
+          </View>
+        ))}
         {queen.notes ? <Text style={styles.notes}>{queen.notes}</Text> : null}
       </Card>
-      <Button icon="crown-outline" label={t('queen.current.replace')} onPress={props.onAdd} />
-      <Button variant="secondary" label={t('queen.current.end')} onPress={props.onOpenEnd} />
+      <Button icon="swap-horizontal" label={t('queen.current.replace')} onPress={props.onAdd} />
+      <Button
+        variant="danger"
+        icon="close-circle-outline"
+        label={t('queen.current.end')}
+        onPress={props.onOpenEnd}
+      />
       <BottomSheet
         visible={props.endSheetVisible}
         onClose={props.onCloseEnd}
@@ -100,11 +119,14 @@ export function QueenCurrentCard(props: QueenCurrentCardProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: spacing.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  container: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   texts: { flex: 1, gap: 2 },
-  title: { ...typography.bodyStrong, color: colors.text },
-  detail: { ...typography.caption, color: colors.textMuted },
+  title: { ...typography.subtitle, color: colors.text },
+  detail: { ...typography.body, color: colors.textMuted },
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  factText: { ...typography.body, flex: 1, color: colors.text },
   notes: { ...typography.body, color: colors.text, marginTop: spacing.sm },
   error: { ...typography.captionStrong, color: colors.danger },
 });

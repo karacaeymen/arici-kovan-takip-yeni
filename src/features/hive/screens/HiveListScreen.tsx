@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../../components/ui/Button/Button';
 import { EmptyState } from '../../../components/ui/EmptyState/EmptyState';
 import { t } from '../../../i18n';
-import { colors, radius, spacing } from '../../../theme';
+import { colors, spacing } from '../../../theme';
 import { BulkActionBar, type BulkHiveStatus } from '../components/BulkActionBar';
 import { HiveCard } from '../components/HiveCard';
 import { HiveFilterBar, type HiveStatusFilterValue } from '../components/HiveFilterBar';
@@ -82,27 +82,20 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
           />
         }
         ListEmptyComponent={empty}
-        renderItem={({ item, index }) => (
-          <View
-            style={[
-              styles.item,
-              index === 0 && styles.first,
-              index === list.items.length - 1 && styles.last,
-            ]}
-          >
-            <HiveCard
-              id={item.hive.id}
-              number={item.hive.number}
-              name={item.hive.name}
-              status={item.hive.status}
-              apiaryName={item.apiaryName}
-              selecting={selection.selecting}
-              selected={selected.has(item.hive.id)}
-              onToggle={selection.toggle}
-              onOpen={open}
-              onLongPress={selection.start}
-            />
-          </View>
+        ItemSeparatorComponent={Gap}
+        renderItem={({ item }) => (
+          <HiveCard
+            id={item.hive.id}
+            number={item.hive.number}
+            name={item.hive.name}
+            status={item.hive.status}
+            apiaryName={item.apiaryName}
+            selecting={selection.selecting}
+            selected={selected.has(item.hive.id)}
+            onToggle={selection.toggle}
+            onOpen={open}
+            onLongPress={selection.start}
+          />
         )}
       />
       {selection.selecting ? (
@@ -126,12 +119,13 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
   );
 }
 
+const Gap = () => <View style={styles.gap} />;
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.screen },
-  item: { borderWidth: 1, borderTopWidth: 0, borderColor: colors.border, overflow: 'hidden' },
-  first: { borderTopWidth: 1, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
-  last: { borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
+  // Kovanlar ayrı kartlar (tasarım v2).
+  gap: { height: spacing.md },
   dock: {
     paddingHorizontal: spacing.screen,
     paddingTop: spacing.md,

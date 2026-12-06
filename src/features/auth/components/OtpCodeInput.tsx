@@ -82,11 +82,11 @@ export function OtpCodeInput({
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
-  label: { ...typography.captionStrong, color: colors.text },
+  label: { ...typography.bodyStrong, color: colors.text },
   boxes: { flexDirection: 'row', gap: spacing.sm },
   box: {
     flex: 1,
-    minHeight: CONTROL_HEIGHT + spacing.sm,
+    minHeight: CONTROL_HEIGHT,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: CONTROL_BORDER,

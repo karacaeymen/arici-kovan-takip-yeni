@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../../../i18n';
 import type { IconName } from '../../../components/ui/Button/Button';
-import { colors, CONTROL_BORDER, radius, spacing, typography } from '../../../theme';
+import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '../../../theme';
 import { SyncBanner } from '../components/SyncBanner';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 
@@ -20,16 +20,14 @@ const TABS: Record<Tab, { title: () => string; icon: IconName }> = {
   settings: { title: () => t('tabs.settings'), icon: 'cog-outline' },
 };
 
-/** Sekme ikonu: etkin sekmede bal sarısı hap içinde (docs/tasarim "sekme çubuğu"). */
+/** Sekme ikonu. Etkin sekmenin bütün alanı açık bal zeminlidir (tasarım v2, `tabsScreenOptions`). */
 function TabIcon({ name, focused }: { name: IconName; focused: boolean }) {
   return (
-    <View style={[styles.pill, focused && styles.pillActive]}>
-      <MaterialCommunityIcons
-        name={name}
-        size={26}
-        color={focused ? colors.onPrimary : colors.textMuted}
-      />
-    </View>
+    <MaterialCommunityIcons
+      name={name}
+      size={26}
+      color={focused ? colors.onPrimarySoft : colors.textMuted}
+    />
   );
 }
 
@@ -47,11 +45,24 @@ export function tabOptions(tab: Tab) {
 
 /** Bütün sekmelerin ortak ayarı: senkron şeritli başlık ve tasarımdaki sekme çubuğu. */
 export const tabsScreenOptions = {
-  tabBarActiveTintColor: colors.text,
+  tabBarActiveTintColor: colors.onPrimarySoft,
   tabBarInactiveTintColor: colors.textMuted,
+  tabBarActiveBackgroundColor: colors.primarySoft,
   tabBarLabelStyle: typography.label,
-  tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-  tabBarItemStyle: { paddingVertical: spacing.xs },
+  tabBarStyle: {
+    backgroundColor: colors.surface,
+    borderTopColor: colors.border,
+    borderTopWidth: 2,
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.sm,
+  },
+  tabBarItemStyle: {
+    minHeight: MIN_TOUCH_SIZE,
+    marginHorizontal: spacing.xs,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.md,
+    overflow: 'hidden' as const,
+  },
   sceneStyle: { backgroundColor: colors.background },
   header: ({ options }: { options: { title?: string } }) => (
     <TabsHeader title={options.title ?? ''} />
@@ -85,21 +96,7 @@ export function TabsHeader({ title }: TabsHeaderProps) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
+  container: { backgroundColor: colors.background },
   titleBar: { paddingHorizontal: spacing.screen, paddingVertical: spacing.md },
   title: { ...typography.title, color: colors.text },
-  pill: {
-    width: 60,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    borderWidth: CONTROL_BORDER,
-    borderColor: 'transparent',
-  },
-  pillActive: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
 });

@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import {
   AuthRequestError,
   type AuthErrorKind,
-  formatPhoneNumber,
   getAuthService,
   OTP_CODE_LENGTH,
   RESEND_COOLDOWN_SECONDS,
@@ -17,7 +16,7 @@ const toKind = (error: unknown): AuthErrorKind =>
  * için geri sayım buradan başlar. Doğrulama başarılı olunca oturum açılır ve yönlendirmeyi
  * oturum kapısı (`SessionGate`) yapar.
  */
-export function useOtpVerify(phone: string) {
+export function useOtpVerify(email: string) {
   const [code, setCode] = useState('');
   const [error, setError] = useState<AuthErrorKind | null>(null);
   const [verifying, setVerifying] = useState(false);
@@ -43,7 +42,7 @@ export function useOtpVerify(phone: string) {
     setVerifying(true);
     setError(null);
     try {
-      await getAuthService().verifyCode(phone, value);
+      await getAuthService().verifyCode(email, value);
       return true;
     } catch (e) {
       setError(toKind(e));
@@ -60,7 +59,7 @@ export function useOtpVerify(phone: string) {
     setError(null);
     setResent(false);
     try {
-      await getAuthService().requestCode(phone);
+      await getAuthService().requestCode(email);
       setResent(true);
       setSecondsLeft(RESEND_COOLDOWN_SECONDS);
     } catch (e) {
@@ -71,7 +70,6 @@ export function useOtpVerify(phone: string) {
   };
 
   return {
-    displayPhone: formatPhoneNumber(phone),
     codeLength: OTP_CODE_LENGTH,
     code,
     changeCode,

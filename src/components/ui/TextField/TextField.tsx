@@ -1,6 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { type KeyboardTypeOptions, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  type KeyboardTypeOptions,
+  StyleSheet,
+  Text,
+  TextInput,
+  type TextInputProps,
+  View,
+} from 'react-native';
 
 import {
   colors,
@@ -10,9 +17,10 @@ import {
   spacing,
   typography,
 } from '../../../theme';
+import type { IconName } from '../Button/Button';
 
-// Saha yazı alanı (TODO.md T0.8, T2.1): etiket, 60 dp yazı alanı (odaktayken bal halkası),
-// isteğe bağlı açıklama satırı ve ikonlu hata.
+// Saha yazı alanı (TODO.md T0.8, T2.1; tasarım v2): etiket, 56 dp yazı alanı (odaktayken bal
+// halkası), isteğe bağlı soldaki ikon (ör. e-posta, arama), açıklama satırı ve ikonlu hata.
 
 export interface TextFieldProps {
   label: string;
@@ -27,6 +35,12 @@ export interface TextFieldProps {
   maxLength?: number;
   keyboardType?: KeyboardTypeOptions;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
+  /** Telefonun otomatik doldurması için (ör. `email`). */
+  autoComplete?: TextInputProps['autoComplete'];
+  /** iOS otomatik doldurma türü (ör. `emailAddress`). */
+  textContentType?: TextInputProps['textContentType'];
+  /** Kutunun solundaki ikon (ör. `email-outline`). */
+  icon?: IconName;
 }
 
 export function TextField({
@@ -41,12 +55,20 @@ export function TextField({
   maxLength,
   keyboardType,
   autoCapitalize = 'sentences',
+  autoComplete,
+  textContentType,
+  icon,
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.ring, focused && !error && styles.ringFocused]}>
+        {icon ? (
+          <View pointerEvents="none" style={styles.icon}>
+            <MaterialCommunityIcons name={icon} size={24} color={colors.textMuted} />
+          </View>
+        ) : null}
         <TextInput
           accessibilityLabel={label}
           accessibilityHint={hint}
@@ -60,11 +82,14 @@ export function TextField({
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
           keyboardType={keyboardType}
+          autoComplete={autoComplete}
+          textContentType={textContentType}
           returnKeyType="done"
           editable={editable}
           maxLength={maxLength}
           style={[
             styles.input,
+            icon ? styles.inputWithIcon : null,
             focused && styles.inputFocused,
             error ? styles.inputError : null,
             !editable && styles.inputDisabled,
@@ -87,10 +112,18 @@ export function TextField({
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
-  label: { ...typography.captionStrong, color: colors.text },
+  label: { ...typography.bodyStrong, color: colors.text },
   // Odak halkası: kutunun dışında 3 dp bal sarısı çerçeve.
   ring: { borderWidth: 3, borderColor: 'transparent', borderRadius: radius.md + 3, margin: -3 },
   ringFocused: { borderColor: colors.primary },
+  icon: {
+    position: 'absolute',
+    left: spacing.lg,
+    top: 0,
+    bottom: 0,
+    zIndex: 1,
+    justifyContent: 'center',
+  },
   input: {
     ...typography.body,
     minHeight: CONTROL_HEIGHT,
@@ -101,6 +134,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     color: colors.text,
   },
+  inputWithIcon: { paddingLeft: 48 },
   inputFocused: { borderColor: colors.text },
   inputError: { borderColor: colors.danger, borderWidth: 3 },
   inputDisabled: {

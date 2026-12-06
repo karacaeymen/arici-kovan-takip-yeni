@@ -6,7 +6,7 @@ import { AppText } from './AppText';
 describe('AppText', () => {
   it('metni gövde yazısıyla, ana renkte gösterir', async () => {
     await renderWithProviders(<AppText>Kovan 7</AppText>);
-    expect(screen.getByText('Kovan 7')).toHaveStyle({ fontSize: 18, color: colors.text });
+    expect(screen.getByText('Kovan 7')).toHaveStyle({ fontSize: 17, color: colors.text });
   });
 
   it('başlık olarak işaretlenebilir; tür, renk ve hizalama değişir', async () => {

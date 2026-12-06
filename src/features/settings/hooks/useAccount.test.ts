@@ -12,15 +12,15 @@ jest.mock('@/services/auth', () =>
 describe('useAccount', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('giriş yapılan numarayı okunur biçimde verir', async () => {
+  it('giriş yapılan e-posta adresini verir', async () => {
     const { result } = await renderHook(() => useAccount());
-    expect(result.current.phone).toBe('+90 532 123 45 67');
+    expect(result.current.email).toBe('ali@ornek.com');
   });
 
-  it('oturum yoksa numara boştur', async () => {
+  it('oturum yoksa adres boştur', async () => {
     mockAuth.setSnapshot({ status: 'signedOut', user: null });
     const { result } = await renderHook(() => useAccount());
-    expect(result.current.phone).toBeNull();
+    expect(result.current.email).toBeNull();
     mockAuth.setSnapshot({ status: 'signedIn', user: TEST_USER });
   });
 

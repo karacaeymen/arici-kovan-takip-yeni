@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { EmptyState } from '../../../components/ui/EmptyState/EmptyState';
 import { t } from '../../../i18n';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { colors, spacing, typography } from '../../../theme';
 import { QueenCurrentCard } from '../components/QueenCurrentCard';
 import { QueenForm } from '../components/QueenForm';
 import { QueenHistoryItem } from '../components/QueenHistoryItem';
@@ -89,14 +89,8 @@ export function QueenHistoryScreen({ hiveId }: { hiveId: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { justifyContent: 'center' },
-  content: { padding: spacing.screen, gap: spacing.sm },
-  section: { ...typography.label, color: colors.textMuted, marginTop: spacing.lg },
-  list: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-    gap: 1,
-    backgroundColor: colors.border,
-  },
+  content: { padding: spacing.screen, gap: spacing.md },
+  section: { ...typography.heading, color: colors.text, marginTop: spacing.md },
+  // Önceki kraliçeler ayrı kartlar (tasarım v2).
+  list: { gap: spacing.sm },
 });

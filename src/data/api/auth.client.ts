@@ -2,25 +2,25 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 import { getSupabaseClient } from '../supabase/client';
 
-// Supabase Auth istemcisi: telefon + SMS koduyla giriş (TODO.md T1.7). Supabase'e özgü hata
+// Supabase Auth istemcisi: e-posta + e-postayla gelen kodla giriş (TODO.md T1.7). Supabase'e özgü hata
 // biçimleri burada uygulamanın anladığı türlere çevrilir; üst katmanlar Supabase'i bilmez.
 
 export interface AuthUser {
   id: string;
-  /** Supabase'in sakladığı biçimde, `+` olmadan (ör. `905321234567`). */
-  phone: string | null;
+  /** Giriş yapılan e-posta adresi (küçük harfle). */
+  email: string | null;
 }
 
 /**
- * - `invalid_phone`: numara geçersiz.
+ * - `invalid_email`: e-posta adresi geçersiz.
  * - `invalid_code`: kod yanlış ya da süresi geçmiş.
  * - `rate_limited`: çok sık istek; biraz sonra tekrar denenmeli.
  * - `network`: sunucuya ulaşılamadı.
- * - `unavailable`: SMS ile giriş sunucuda kapalı ya da SMS gönderilemedi.
+ * - `unavailable`: e-postayla giriş sunucuda kapalı ya da e-posta gönderilemedi.
  * - `unknown`: diğer.
  */
 export type AuthErrorKind =
-  'invalid_phone' | 'invalid_code' | 'rate_limited' | 'network' | 'unavailable' | 'unknown';
+  'invalid_email' | 'invalid_code' | 'rate_limited' | 'network' | 'unavailable' | 'unknown';
 
 export class AuthRequestError extends Error {
   constructor(
@@ -44,13 +44,15 @@ type SupabaseAuth = Pick<
 >;
 
 const KIND_BY_CODE: Record<string, AuthErrorKind> = {
-  validation_failed: 'invalid_phone',
+  validation_failed: 'invalid_email',
+  email_address_invalid: 'invalid_email',
   otp_expired: 'invalid_code',
   invalid_credentials: 'invalid_code',
-  over_sms_send_rate_limit: 'rate_limited',
+  over_email_send_rate_limit: 'rate_limited',
   over_request_rate_limit: 'rate_limited',
-  sms_send_failed: 'unavailable',
-  phone_provider_disabled: 'unavailable',
+  email_provider_disabled: 'unavailable',
+  // Supabase'in kendi deneme e-posta sunucusu yalnızca proje ekibine gönderir.
+  email_address_not_authorized: 'unavailable',
   provider_disabled: 'unavailable',
   signup_disabled: 'unavailable',
   otp_disabled: 'unavailable',
@@ -75,19 +77,19 @@ export function toAuthError(error: unknown): AuthRequestError {
   return new AuthRequestError(kind, text, errorCode);
 }
 
-const toUser = (user: User): AuthUser => ({ id: user.id, phone: user.phone ?? null });
+const toUser = (user: User): AuthUser => ({ id: user.id, email: user.email ?? null });
 
 export function createAuthClient(auth: SupabaseAuth) {
   return {
-    /** Numaraya SMS ile giriş kodu gönderir (`phone`: `+905…` biçiminde). Hesap yoksa açılır. */
-    async sendCode(phone: string): Promise<void> {
-      const { error } = await auth.signInWithOtp({ phone, options: { channel: 'sms' } });
+    /** Adrese e-postayla giriş kodu gönderir. Hesap yoksa açılır. */
+    async sendCode(email: string): Promise<void> {
+      const { error } = await auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
       if (error) throw toAuthError(error);
     },
 
     /** Kodu doğrular; başarılıysa oturum açılır ve güvenli depoya yazılır. */
-    async verifyCode(phone: string, code: string): Promise<AuthUser> {
-      const { data, error } = await auth.verifyOtp({ phone, token: code, type: 'sms' });
+    async verifyCode(email: string, code: string): Promise<AuthUser> {
+      const { data, error } = await auth.verifyOtp({ email, token: code, type: 'email' });
       if (error) throw toAuthError(error);
       if (!data.user) throw new AuthRequestError('unknown', 'Doğrulama yanıtında kullanıcı yok');
       return toUser(data.user);

@@ -1,7 +1,7 @@
 import { type AuthClient, AuthRequestError, type AuthUser } from '../../data/api/auth.client';
 import { reportError } from '../../lib/observability/report';
 
-import { normalizeOtpCode, normalizeTurkishMobile } from './phoneNumber';
+import { normalizeEmail, normalizeOtpCode } from './loginInput';
 
 // Oturum yönetimi (TODO.md T1.7): kod gönderme, doğrulama, çıkış ve oturum durumu. Arayüz
 // durumu `getSnapshot`/`subscribe` ile okur (`useSession`); Supabase'i bilmez.
@@ -134,22 +134,22 @@ export function createAuthService({ client, sync, appState, localData }: AuthSer
       appState.addEventListener('change', (state) => client.setAutoRefresh(state === 'active'));
     },
 
-    /** Numarayı doğrular ve SMS kodu gönderir. Kodu doğrularken kullanılacak numarayı döndürür. */
+    /** Adresi doğrular ve e-postayla kod gönderir. Kodu doğrularken kullanılacak adresi döndürür. */
     requestCode(input: string): Promise<string> {
       return withReporting('requestCode', async () => {
-        const phone = normalizeTurkishMobile(input);
-        if (!phone) throw new AuthRequestError('invalid_phone', 'Geçersiz telefon numarası');
-        await client.sendCode(phone);
-        return phone;
+        const email = normalizeEmail(input);
+        if (!email) throw new AuthRequestError('invalid_email', 'Geçersiz e-posta adresi');
+        await client.sendCode(email);
+        return email;
       });
     },
 
     /** Kodu doğrular ve oturumu açar. */
-    verifyCode(phone: string, input: string): Promise<AuthUser> {
+    verifyCode(email: string, input: string): Promise<AuthUser> {
       return withReporting('verifyCode', async () => {
         const code = normalizeOtpCode(input);
         if (!code) throw new AuthRequestError('invalid_code', 'Kod 6 haneli olmalı');
-        const user = await client.verifyCode(phone, code);
+        const user = await client.verifyCode(email, code);
         await changeUser(user);
         return user;
       });

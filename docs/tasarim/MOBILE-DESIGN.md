@@ -6,6 +6,18 @@ Tasarım kararlarının kalıcı kaydı. Arayüzle ilgili her işten önce okunu
 - Prototip ve bütün değerler: `docs/tasarim/prototip.html` (değerler dosyanın başındaki `:root` bloğunda; tarayıcıda açılır)
 - Durum: sürüm 0.1, Faruk onayladı (2026-11-24). Değerler `src/theme/*` dosyalarına, ortak bileşenler `src/components/ui/*`'a işlendi (T0.8).
 
+## Tasarım v2 (2026-12-07, Eymen)
+
+Google Stitch'te yeniden tasarlandı (7 ekran: giriş, kod, Ana Sayfa, Arılıklar, kovan listesi, kraliçe, Ayarlar; brif `TASARIM_BRIFI_v2.md`). Aşağıdaki "Tasarım sistemi (özet)" tablosu 0.1'in kaydıdır; geçerli değerler `src/theme/*` ve bu bölümdedir.
+
+| Konu | v2 kararı |
+|---|---|
+| Renkler | Bal `#F2A900` (üstünde `#211B11`, 8,5:1), açık bal `#FFEEDA` (plaka, etkin sekme, logo), kestane `#785923` (ikonlar), zemin `#FFF8F3`, kart `#FFFFFF`, kenar `#D6C4AC`, giriş kenarı `#847560`. Durum: yeşil `#2E6B3E`, turuncu `#8F4700` (Stitch'in `#B85D00`'ı açık bal zeminde 4,5:1 için koyulaştırıldı), kırmızı `#BA1A1A`, mavi `#00668A` |
+| Yazı | Başlıklar PT Serif 700 (Stitch "PT Serif Caption" istedi; kalın kesimi olmadığı için aynı ailenin kalın serifi), gövde ve etiketler PT Sans 400/700. Ekran başlığı 28/36, bölüm başlığı 24/32, kart başlığı 22/28, gövde 17/26, düğme 17/24 |
+| Ölçü | Kontroller 56 dp, 2 dp kenar; köşe 16 kontroller, 24 kart; kartlarda çok hafif gölge |
+| Düzen | Giriş ekranları: üstte logo, ortada beyaz kart. Listeler: ayrı kartlar (grup kutusu yok). Ayarlar satırları ayrı kartlar; senkron sorunu turuncu kenarlı. Kovan kartı: açık bal "plaka" içinde numara, her durumda yazılı durum etiketi. Kraliçe: 88 dp disk, ikonlu bilgi satırları. Durum çipleri iki sütunlu ızgara. Tehlikeli düğme beyaz zeminli kırmızı çerçeveli. Yığın ekranlarında 56 dp kenarlıklı geri düğmesi |
+| Bilerek uyulmayanlar | "Arılık ekle" gibi ana eylemler başparmak için altta kaldı (Stitch üstte koymuştu). Kraliçe renkleri uluslararası standartta kaldı (Stitch mavi için marka mavisini kullanmıştı). Ana Sayfa'daki özet kartları, hava ve görevler henüz veri olmadığı için yapılmadı; kovan kartındaki kraliçe satırı listeye kraliçe verisi eklenince gelecek. Takvim sekmesi ekranı olmadığı için eklenmedi |
+
 ## Uygulama okuması
 
 Türk arıcılar için çevrimdışı saha aracı. Kullanıcı orta yaş ve üstü; güneşte, çoğu zaman tek elle kullanıyor. Dil sıcak ama ciddi ("saha ekipmanı"). Expo / React Native.

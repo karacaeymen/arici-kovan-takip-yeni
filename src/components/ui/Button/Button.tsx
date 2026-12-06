@@ -8,15 +8,16 @@ import {
   CONTROL_HEIGHT,
   MIN_TOUCH_SIZE,
   radius,
+  shadows,
   spacing,
   typography,
 } from '../../../theme';
 
-// Saha düğmesi (TODO.md T0.8; docs/tasarim). 60 dp yükseklik, kalın yazı.
-// - primary: bal sarısı zemin, koyu yazı, koyu bal kenarlık (ekranın ana eylemi)
-// - secondary: beyaz zemin, belirgin kenarlık
-// - danger: kırmızı zemin (geri alınamaz eylem)
-// - text: kestane, altı çizili yazı (ikincil eylem); `destructive` ile kırmızı
+// Saha düğmesi (TODO.md T0.8; tasarım v2). 56 dp yükseklik, kalın yazı, 16 köşe.
+// - primary: bal sarısı zemin, koyu yazı (ekranın ana eylemi)
+// - secondary: beyaz zemin, açık kenarlık
+// - danger: beyaz zemin, kırmızı kenarlık ve yazı (çıkış, kraliçe yok gibi geri alınması zor eylem)
+// - text: zeminsiz koyu yazı (ikincil eylem, ör. "E-postayı değiştir"); `destructive` ile kırmızı
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -35,8 +36,8 @@ export interface ButtonProps {
 const LABEL_COLOR = {
   primary: colors.onPrimary,
   secondary: colors.text,
-  danger: colors.onDanger,
-  text: colors.secondary,
+  danger: colors.danger,
+  text: colors.text,
 } as const;
 
 export function Button({
@@ -71,15 +72,11 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={isText ? colors.secondary : colors.text} />
+        <ActivityIndicator color={variant === 'danger' ? colors.danger : colors.text} />
       ) : (
         <>
           {icon ? <MaterialCommunityIcons name={icon} size={24} color={labelColor} /> : null}
-          <Text
-            style={[styles.label, { color: labelColor }, isText && !inactive && styles.underline]}
-          >
-            {label}
-          </Text>
+          <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
         </>
       )}
     </Pressable>
@@ -91,8 +88,8 @@ const styles = StyleSheet.create({
     minHeight: CONTROL_HEIGHT,
     minWidth: MIN_TOUCH_SIZE,
     flexDirection: 'row',
-    gap: 10,
-    paddingHorizontal: spacing.screen,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
@@ -100,16 +97,15 @@ const styles = StyleSheet.create({
     borderWidth: CONTROL_BORDER,
     borderColor: 'transparent',
   },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
-  primaryPressed: { backgroundColor: colors.primaryPressed },
-  secondary: { backgroundColor: colors.surface, borderColor: colors.borderStrong },
-  secondaryPressed: { backgroundColor: colors.surfaceAlt, borderColor: colors.text },
-  danger: { backgroundColor: colors.danger, borderColor: colors.danger },
-  dangerPressed: { backgroundColor: colors.dangerPressed, borderColor: colors.dangerPressed },
+  primary: { backgroundColor: colors.primary, borderColor: colors.primaryBorder, ...shadows.card },
+  primaryPressed: { backgroundColor: colors.primaryPressed, borderColor: colors.primaryPressed },
+  secondary: { backgroundColor: colors.surface, borderColor: colors.border },
+  secondaryPressed: { backgroundColor: colors.surfaceAlt, borderColor: colors.borderStrong },
+  danger: { backgroundColor: colors.surface, borderColor: colors.danger },
+  dangerPressed: { backgroundColor: colors.dangerBackground },
   text: { minHeight: MIN_TOUCH_SIZE, paddingHorizontal: spacing.md },
   textPressed: { backgroundColor: colors.surfaceAlt },
   disabled: { backgroundColor: colors.disabledBackground, borderColor: 'transparent' },
   textDisabled: { backgroundColor: 'transparent' },
   label: { ...typography.button, textAlign: 'center' },
-  underline: { textDecorationLine: 'underline' },
 });

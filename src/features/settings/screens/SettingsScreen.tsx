@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Button } from '../../../components/ui/Button/Button';
 import { ListItem } from '../../../components/ui/ListItem/ListItem';
 import { t } from '../../../i18n';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { colors, spacing, typography } from '../../../theme';
 import { SettingsMenuItem } from '../components/SettingsMenuItem';
 import { useAccount } from '../hooks/useAccount';
 import { useSyncStatus } from '../hooks/useSyncStatus';
@@ -26,15 +27,17 @@ export function SettingsScreen() {
     sync.pendingCount > 0
       ? `${t(`sync.status.${sync.status}`)} · ${t('sync.banner.pendingCount', { count: sync.pendingCount })}`
       : t(`sync.status.${sync.status}`);
+  const syncHealthy = sync.status === 'idle' || sync.status === 'syncing';
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.section}>
         <SettingsMenuItem
-          icon="sync"
+          icon={syncHealthy ? 'sync' : 'sync-alert'}
           title={t('settings.syncStatus')}
           subtitle={syncSubtitle}
           onPress={() => router.push('/settings/sync-status')}
+          tone={syncHealthy ? 'default' : 'warning'}
         />
       </View>
 
@@ -42,15 +45,20 @@ export function SettingsScreen() {
         {t('settings.account')}
       </Text>
       <View style={styles.section}>
-        {account.phone ? (
-          <ListItem icon="cellphone" title={t('settings.signedInAs')} subtitle={account.phone} />
+        {account.email ? (
+          <ListItem
+            icon="email-outline"
+            title={t('settings.signedInAs')}
+            subtitle={account.email}
+            variant="card"
+          />
         ) : null}
-        <SettingsMenuItem
+        <Button
+          variant="danger"
           icon="logout"
-          title={t('settings.signOut')}
+          label={t('settings.signOut')}
           onPress={confirmSignOut}
           disabled={account.signingOut}
-          destructive
         />
       </View>
       {account.failed ? (
@@ -64,15 +72,9 @@ export function SettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.screen, gap: spacing.sm },
-  // Liste grubu: beyaz zemin, ince kenar, yuvarlak köşe (docs/tasarim "group").
-  section: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-    backgroundColor: colors.surface,
-  },
-  sectionTitle: { ...typography.label, color: colors.textMuted, marginTop: spacing.lg },
+  content: { padding: spacing.screen, gap: spacing.md },
+  // Satırlar ayrı kartlar (tasarım v2).
+  section: { gap: spacing.sm },
+  sectionTitle: { ...typography.heading, color: colors.text, marginTop: spacing.md },
   error: { ...typography.captionStrong, color: colors.danger },
 });
