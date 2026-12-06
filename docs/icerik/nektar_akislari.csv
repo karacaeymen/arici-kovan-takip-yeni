@@ -1,0 +1,27 @@
+code,bitki_tr,bitki_latince,kaynak_turu,profil_code_veya_il,baslangic_ayi,bitis_ayi,onem,bal_tipi,kaynak,durum
+ayicegi_trakya,Ayçiçeği,Helianthus annuus,nektar,trakya,7,7,yuksek,ayçiçeği balı,SIRALI;AU-CAPAR,kaynakta_dogrulandi
+ayicegi_guney_marmara,Ayçiçeği,Helianthus annuus,nektar,il:İstanbul;il:Çanakkale;il:Bursa;il:Balıkesir;il:Yalova,7,7,,ayçiçeği balı,SIRALI,kaynakta_dogrulandi
+kolza_trakya,Kolza,Brassica napus,nektar,trakya,,,,kolza balı,SIRALI,kaynakta_dogrulandi
+kestane_guney_marmara,Kestane,Castanea sativa,nektar,il:İstanbul;il:Çanakkale;il:Bursa;il:Balıkesir;il:Yalova,6,7,yuksek,kestane balı,SIRALI;AU-CAPAR,kaynakta_dogrulandi
+kestane_karadeniz,Kestane,Castanea sativa,nektar,karadeniz_bati;karadeniz_dogu,6,7,yuksek,kestane balı,SIRALI;AU-CAPAR,kaynakta_dogrulandi
+kestane_ege_akdeniz,Kestane,Castanea sativa,nektar,ege;akdeniz,6,7,,kestane balı,SIRALI,uzman_onayi_gerekli
+ihlamur,Ihlamur,Tilia spp.,nektar,trakya;il:Sakarya;il:Çanakkale;il:Zonguldak;il:İzmir;il:Hatay,6,7,yuksek,ıhlamur balı,SIRALI;AU-CAPAR,kaynakta_dogrulandi
+akasya,Akasya,Robinia pseudoacacia,nektar,marmara;trakya;karadeniz_bati;karadeniz_dogu,,,yuksek,akasya balı,AU-CAPAR,uzman_onayi_gerekli
+puren,Püren,,nektar,il:İstanbul;il:Giresun;il:Trabzon;il:Rize;il:Antalya,8,10,,püren balı,SIRALI,kaynakta_dogrulandi
+deve_dikeni,Deve dikeni,,nektar,il:Edirne;il:İstanbul;il:Bolu;il:Samsun;il:Giresun;il:Kars;il:Zonguldak;il:Kastamonu;il:Trabzon;il:Rize;il:Eskişehir;il:Sivas;il:Erzurum;il:Ağrı;il:Muğla;il:Isparta;il:Niğde,6,10,yuksek,,SIRALI,kaynakta_dogrulandi
+adacayi,Adaçayı,Salvia spp.,nektar,il:Kırklareli;il:Kocaeli;il:Zonguldak;il:Sinop;il:Ordu;il:Trabzon;il:Erzurum;il:Kars;il:Hatay,,,,adaçayı balı,SIRALI,kaynakta_dogrulandi
+kekik,Kekik,,nektar,il:Ankara;il:Çankırı;il:Kastamonu;il:Bolu;il:Amasya;il:Trabzon;il:Kütahya,5,8,,kekik balı,SIRALI,kaynakta_dogrulandi
+narenciye_portakal,Portakal (narenciye),Citrus sinensis,nektar,il:Antalya;il:Mersin;il:Adana;il:Hatay,4,4,yuksek,narenciye (portakal) balı,SIRALI;AU-CAPAR,kaynakta_dogrulandi
+limon,Limon,Citrus limon,nektar,akdeniz,,,,limon balı,SIRALI,kaynakta_dogrulandi
+okaliptus,Okaliptüs,Eucalyptus spp.,nektar,il:Mersin;il:Adana;il:İstanbul;il:İzmir;il:Antalya;il:Hatay,4,5,yuksek,okaliptüs balı,SIRALI;AU-CAPAR,kaynakta_dogrulandi
+cam_salgi,Çam (çam pamuklu biti salgısı),Pinus spp.,salgi,il:Muğla;il:Aydın;il:İzmir;il:Denizli;il:Balıkesir;il:Antalya;il:İstanbul,8,11,yuksek,çam balı,SIRALI;AU-CAPAR,kaynakta_dogrulandi
+pamuk,Pamuk,Gossypium spp.,nektar,ege;akdeniz;guneydogu_anadolu,7,8,,pamuk balı,SIRALI,kaynakta_dogrulandi
+anason,Anason,Pimpinella anisum,nektar,il:Burdur;il:Denizli;il:Antalya,7,8,,,SIRALI,kaynakta_dogrulandi
+hayit,Hayıt,Vitex agnus-castus,nektar,il:Adana,,,,hayıt balı,SIRALI,uzman_onayi_gerekli
+kir_yoncasi,Kır yoncası,,nektar,ic_anadolu,4,8,yuksek,,SIRALI,uzman_onayi_gerekli
+kir_cicekleri,Kır çiçekleri (karışık),,nektar,ic_anadolu;dogu_anadolu,,,yuksek,,AU-CAPAR,uzman_onayi_gerekli
+taflan,Taflan (karayemiş),Prunus laurocerasus,polen,karadeniz_bati;karadeniz_dogu,3,3,yuksek,,SIRALI,kaynakta_dogrulandi
+orman_gulu,Orman gülü,Rhododendron spp.,nektar,il:Kocaeli;il:Bolu;il:Kastamonu;il:Zonguldak;il:Ordu;il:Giresun;il:Trabzon;il:Rize,5,6,,deli bal (zehirli),SIRALI,kaynakta_dogrulandi
+ballibaba_beyaz,Beyaz ballıbaba,Lamium album,polen,il:Giresun;il:Gümüşhane;il:Bayburt;il:Kars;il:Kayseri;il:Erzurum;il:Bitlis;il:Ağrı;il:Mersin;il:Hakkâri,5,8,,,SIRALI,kaynakta_dogrulandi
+geven,Geven,Astragalus spp.,nektar,il:Van;il:Hakkâri;il:Şanlıurfa;il:Diyarbakır,,6,,geven balı,SIRALI,uzman_onayi_gerekli
+nane,Nane,Mentha spp.,nektar,il:Zonguldak;il:Sinop;il:Amasya;il:Tokat;il:Gümüşhane;il:Rize;il:Ağrı;il:Kars,,,,nane balı,SIRALI,kaynakta_dogrulandi
