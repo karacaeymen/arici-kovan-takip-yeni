@@ -84,4 +84,30 @@ describe('HiveRepository', () => {
     const { repo } = setupRepository({ create: createHiveRepository });
     expect(repo.createMany([])).toEqual([]);
   });
+
+  it('toplu güncellemede hepsini tek seferde değiştirir ve kuyruğa alır', () => {
+    const { db, repo } = setupRepository({ create: createHiveRepository });
+    repo.createMany([hive(IDS.hive, IDS.apiary, 1), hive(IDS.record, IDS.apiary, 2)]);
+    const outbox = createOutboxRepository(db);
+    const before = outbox.count();
+    const listener = jest.fn();
+    const unsubscribe = outbox.onLocalChange(listener);
+
+    const updated = repo.updateMany([IDS.hive, IDS.record], { status: 'dead' });
+    unsubscribe();
+
+    expect(updated.map((h) => h.status)).toEqual(['dead', 'dead']);
+    expect(repo.listByApiary(IDS.apiary).map((h) => h.status)).toEqual(['dead', 'dead']);
+    expect(updated[0]?.updatedAt).not.toBe(updated[0]?.createdAt);
+    expect(outbox.count()).toBe(before);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it('toplu güncellemede kayıtlardan biri yoksa hiçbirini değiştirmez', () => {
+    const { repo } = setupRepository({ create: createHiveRepository });
+    repo.create(hive(IDS.hive, IDS.apiary, 1));
+
+    expect(() => repo.updateMany([IDS.hive, IDS.record], { status: 'sold' })).toThrow();
+    expect(repo.getById(IDS.hive)?.status).toBe('active');
+  });
 });

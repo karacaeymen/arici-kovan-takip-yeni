@@ -33,6 +33,7 @@ describe('useHiveApiary', () => {
     mockService = createHiveService({
       hives: repos.hives,
       apiaries: repos.apiaries,
+      businesses: repos.businesses,
       clock,
       createId: () => IDS.hive,
     });

@@ -15,6 +15,7 @@ export function getHiveService(): HiveService {
     service = createHiveService({
       hives: repositories.hives,
       apiaries: repositories.apiaries,
+      businesses: repositories.businesses,
       createId: randomUUID,
       clock: systemClock,
     });
@@ -32,6 +33,14 @@ export {
   type HiveSaveResult,
   type HiveService,
 } from './HiveService';
+export {
+  countHivesByStatus,
+  DEFAULT_HIVE_FILTER,
+  filterHives,
+  HIVE_STATUS_FILTERS,
+  type HiveFilter,
+  type HiveStatusFilter,
+} from '../../../domain/hive/hive-filter';
 export {
   BULK_HIVE_MAX,
   type HiveNumberError,

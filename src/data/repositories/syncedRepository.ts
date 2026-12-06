@@ -134,6 +134,29 @@ export function createSyncedRepository<T extends SyncedRecord>(
       return write({ ...current, ...changes, id, updatedAt: stamp(current.updatedAt) }, false);
     },
 
+    /**
+     * Birden çok kaydın aynı alanlarını **tek transaction'da** değiştirir (toplu işlemler).
+     * Kayıtlardan biri yoksa ya da silinmişse hiçbiri değişmez.
+     */
+    updateMany(ids: readonly string[], changes: RecordChanges<T>): T[] {
+      const records = ids.map((id) => {
+        const current = requireActive(id);
+        return { ...current, ...changes, id, updatedAt: stamp(current.updatedAt) } as T;
+      });
+      if (records.length === 0) return records;
+      db.transaction((tx) => {
+        for (const record of records) {
+          tx.update(table)
+            .set(record as never)
+            .where(eq(table.id, record.id))
+            .run();
+          enqueueChange(tx, tableName, record, record.updatedAt);
+        }
+      });
+      notifyLocalChange(db);
+      return records;
+    },
+
     /** Kaydı siler: satır kalır, `deletedAt` dolar (diğer cihazlara da yayılsın diye). */
     remove(id: string): T {
       const current = requireActive(id);

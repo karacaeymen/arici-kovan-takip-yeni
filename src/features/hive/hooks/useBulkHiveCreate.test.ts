@@ -28,6 +28,7 @@ function setup(existing: number[] = []) {
   mockService = createHiveService({
     hives: repos.hives,
     apiaries: repos.apiaries,
+    businesses: repos.businesses,
     clock,
     createId: () => `00000000-0000-4000-8000-${String(++next).padStart(12, '0')}`,
   });

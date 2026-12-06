@@ -211,7 +211,8 @@
       "addHive": "Kovan ekle",
       "addHivesBulk": "Toplu ekle",
       "notFoundTitle": "Arılık bulunamadı",
-      "notFoundMessage": "Silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+      "notFoundMessage": "Silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+      "viewHives": "Kovanları gör"
     },
     "form": {
       "name": "Arılık adı",
@@ -286,6 +287,41 @@
       "range_too_many": "Tek seferde en fazla {{max}} kovan eklenebilir.",
       "range_taken": "Bu numaralar işletmende kullanılıyor: {{numbers}}",
       "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "list": {
+      "title": "Kovanlar",
+      "count": "{{count}} kovan",
+      "add": "Kovan ekle",
+      "emptyTitle": "Henüz kovan yok",
+      "emptyMessage": "Arılığın sayfasından tek tek ya da toplu kovan ekleyebilirsin.",
+      "noMatchTitle": "Eşleşen kovan yok",
+      "noMatchMessage": "Aramayı ya da durum filtresini değiştir.",
+      "selectHint": "Seçmek için basılı tut"
+    },
+    "card": {
+      "number": "No. {{number}}"
+    },
+    "status": {
+      "active": "Aktif",
+      "dead": "Öldü",
+      "sold": "Satıldı",
+      "merged": "Birleştirildi",
+      "all": "Tümü"
+    },
+    "filter": {
+      "search": "Kovan ara",
+      "searchPlaceholder": "Numara ya da ad",
+      "status": "Durum",
+      "chip": "{{label}} ({{count}})",
+      "select": "Seç"
+    },
+    "selection": {
+      "count": "{{count}} kovan seçildi",
+      "selectAll": "Tümünü seç",
+      "cancel": "Vazgeç",
+      "changeStatus": "Durumu değiştir",
+      "sheetTitle": "Seçilen kovanların durumu",
+      "failed": "Durum değiştirilemedi. Tekrar dene."
     }
   }
 }

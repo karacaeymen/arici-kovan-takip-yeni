@@ -52,9 +52,17 @@ export function ApiaryDetailScreen({ id }: { id: string }) {
           {t('apiary.detail.hives')}
         </Text>
         {hives.count > 0 ? (
-          <Text style={styles.hiveCount}>
-            {t('apiary.detail.hivesCount', { count: hives.count })}
-          </Text>
+          <View style={styles.hiveSummary}>
+            <Text style={styles.hiveCount}>
+              {t('apiary.detail.hivesCount', { count: hives.count })}
+            </Text>
+            <Button
+              variant="text"
+              icon="format-list-bulleted"
+              label={t('apiary.detail.viewHives')}
+              onPress={() => router.push({ pathname: '/hives', params: { apiaryId: id } })}
+            />
+          </View>
         ) : hives.loaded ? (
           <EmptyState
             icon="beehive-outline"
@@ -93,6 +101,7 @@ const styles = StyleSheet.create({
   center: { justifyContent: 'center' },
   content: { padding: spacing.screen, gap: spacing.sm },
   sectionTitle: { ...typography.label, color: colors.textMuted, marginTop: spacing.lg },
+  hiveSummary: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   hiveCount: { ...typography.number, color: colors.text },
   hiveActions: { gap: spacing.sm, marginTop: spacing.sm },
   dock: {

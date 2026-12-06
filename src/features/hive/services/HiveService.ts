@@ -1,7 +1,13 @@
 import type { ApiaryRepository } from '../../../data/repositories/ApiaryRepository';
+import type { BusinessRepository } from '../../../data/repositories/BusinessRepository';
 import type { HiveRepository } from '../../../data/repositories/HiveRepository';
 import type { Apiary } from '../../../domain/entities/apiary';
-import { type Hive, hiveSchema } from '../../../domain/entities/hive';
+import {
+  type Hive,
+  hiveSchema,
+  type HiveStatus,
+  hiveStatusSchema,
+} from '../../../domain/entities/hive';
 import {
   type HiveNumberError,
   type HiveRangeErrors,
@@ -12,7 +18,7 @@ import {
 import type { Clock } from '../../../lib/clock';
 import { withServiceErrors } from '../../../lib/observability/withServiceErrors';
 
-// Kovan oluşturma (TODO.md T2.3): tekli ve toplu ekleme. Arılık örneğinin (T2.2) düzenini izler:
+// Kovanlar (TODO.md T2.3–T2.4): tekli ve toplu ekleme, liste ve toplu durum değişikliği. Arılık örneğinin (T2.2) düzenini izler:
 // form değerleri burada domain şemasıyla doğrulanır, ekran yalnızca hata türünü gösterir.
 // Numara işletme içinde benzersizdir (silinmiş kovanların numarası yeniden kullanılabilir).
 
@@ -43,8 +49,12 @@ export type HiveApiary = Pick<Apiary, 'id' | 'businessId'>;
 export const EMPTY_HIVE_FORM: HiveFormValues = { number: '', name: '', notes: '' };
 
 export interface HiveServiceDeps {
-  hives: Pick<HiveRepository, 'create' | 'createMany' | 'listByBusiness'>;
-  apiaries: Pick<ApiaryRepository, 'watchById'>;
+  hives: Pick<
+    HiveRepository,
+    'create' | 'createMany' | 'updateMany' | 'listByBusiness' | 'watchByBusiness'
+  >;
+  apiaries: Pick<ApiaryRepository, 'watchById' | 'watchByBusiness'>;
+  businesses: Pick<BusinessRepository, 'watchByOwner'>;
   createId: () => string;
   clock: Clock;
 }
@@ -87,6 +97,12 @@ export function createHiveService(deps: HiveServiceDeps) {
   const queries = {
     /** Kovanların ekleneceği arılık (silinmişse boş liste). */
     watchApiary: (id: string) => deps.apiaries.watchById(id),
+    /** Kullanıcının işletmesi (T2.4 liste bunun kovanlarını gösterir). */
+    watchBusinesses: (ownerId: string) => deps.businesses.watchByOwner(ownerId),
+    /** İşletmenin tüm kovanları, numaraya göre. */
+    watchHives: (businessId: string) => deps.hives.watchByBusiness(businessId),
+    /** İşletmenin arılıkları (kartlarda arılık adı için). */
+    watchApiaries: (businessId: string) => deps.apiaries.watchByBusiness(businessId),
   };
 
   const commands = withServiceErrors(
@@ -127,6 +143,11 @@ export function createHiveService(deps: HiveServiceDeps) {
           return toNew(parsed.data);
         });
         return { ok: true, hives: deps.hives.createMany(records) };
+      },
+
+      /** Seçilen kovanların durumunu tek transaction'da değiştirir (T2.4 toplu işlem). */
+      setStatus(ids: readonly string[], status: HiveStatus): Hive[] {
+        return deps.hives.updateMany(ids, { status: hiveStatusSchema.parse(status) });
       },
     },
     { feature: 'hive' },

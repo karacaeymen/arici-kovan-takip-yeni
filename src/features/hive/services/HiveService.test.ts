@@ -17,6 +17,7 @@ function setup() {
   const service = createHiveService({
     hives: repos.hives,
     apiaries: repos.apiaries,
+    businesses: repos.businesses,
     clock,
     createId: () => `00000000-0000-4000-8000-${String(++next).padStart(12, '0')}`,
   });
@@ -116,5 +117,26 @@ describe('HiveService.createRange', () => {
       ok: false,
       errors: { from: 'required' },
     });
+  });
+});
+
+describe('HiveService.setStatus', () => {
+  it('seçilen kovanların durumunu birlikte değiştirir', () => {
+    const { repos, service } = setup();
+    const result = service.createRange(APIARY, { from: '1', to: '3' });
+    const ids = result.ok ? result.hives.slice(0, 2).map((h) => h.id) : [];
+
+    service.setStatus(ids, 'dead');
+
+    expect(repos.hives.listByApiary(IDS.apiary).map((h) => h.status)).toEqual([
+      'dead',
+      'dead',
+      'active',
+    ]);
+  });
+
+  it('geçersiz durumu reddeder', () => {
+    const { service } = setup();
+    expect(() => service.setStatus([], 'kayıp' as never)).toThrow();
   });
 });
