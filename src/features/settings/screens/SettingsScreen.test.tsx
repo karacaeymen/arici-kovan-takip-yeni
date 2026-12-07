@@ -18,7 +18,7 @@ const mockUseAccount = jest.mocked(useAccount);
 
 function account(overrides: Partial<ReturnType<typeof useAccount>> = {}) {
   return {
-    phone: '+90 532 123 45 67',
+    email: 'ali@ornek.com',
     signOut: jest.fn(async () => {}),
     signingOut: false,
     failed: false,
@@ -44,9 +44,9 @@ describe('SettingsScreen', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/settings/sync-status');
   });
 
-  it('giriş yapılan numarayı gösterir', async () => {
+  it('giriş yapılan e-posta adresini gösterir', async () => {
     await renderWithProviders(<SettingsScreen />);
-    expect(screen.getByText('+90 532 123 45 67')).toBeOnTheScreen();
+    expect(screen.getByText('ali@ornek.com')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Senkron durumu, Kayıtlar güncel' })).toBeTruthy();
   });
 
@@ -66,13 +66,13 @@ describe('SettingsScreen', () => {
     alert.mockRestore();
   });
 
-  it('çıkış başarısızsa uyarı gösterir; numara yoksa göstermez', async () => {
-    mockUseAccount.mockReturnValue(account({ failed: true, phone: null }));
+  it('çıkış başarısızsa uyarı gösterir; adres yoksa göstermez', async () => {
+    mockUseAccount.mockReturnValue(account({ failed: true, email: null }));
     await renderWithProviders(<SettingsScreen />);
 
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Çıkış yapılamadı. İnternet bağlantını kontrol edip tekrar dene.',
     );
-    expect(screen.queryByText('Giriş yapılan numara')).toBeNull();
+    expect(screen.queryByText('Giriş yapılan e-posta')).toBeNull();
   });
 });

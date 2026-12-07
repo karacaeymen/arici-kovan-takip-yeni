@@ -4,32 +4,46 @@
     "retry": "Tekrar dene",
     "cancel": "Vazgeç",
     "continue": "Devam",
-    "close": "Kapat"
+    "close": "Kapat",
+    "back": "Geri"
+  },
+  "dictation": {
+    "start": "Sesle yaz",
+    "stop": "Dinlemeyi bitir",
+    "listening": "Dinliyorum… Konuş, bitince durur.",
+    "issues": {
+      "permission_denied": "Mikrofon izni yok. Telefon ayarlarından izin verebilirsin.",
+      "unavailable": "Bu telefonda Türkçe sesle yazma kullanılamıyor.",
+      "no_speech": "Ses duyulmadı. Mikrofona basıp tekrar konuş.",
+      "network": "Sesle yazma için internet gerekiyor. Yazarak devam edebilirsin.",
+      "failed": "Sesle yazma olmadı. Tekrar dene ya da yazarak devam et."
+    }
   },
   "auth": {
     "login": {
-      "title": "Telefonla giriş",
-      "subtitle": "Telefonuna SMS ile 6 haneli bir kod göndereceğiz.",
-      "phoneLabel": "Cep telefonu numarası",
-      "phonePlaceholder": "5XX XXX XX XX",
+      "title": "E-postayla giriş",
+      "subtitle": "E-posta adresine 6 haneli bir giriş kodu göndereceğiz.",
+      "emailLabel": "E-posta adresi",
+      "emailPlaceholder": "ornek@eposta.com",
       "submit": "Kod gönder"
     },
     "otp": {
       "title": "Kodu gir",
-      "subtitle": "{{phone}} numarasına gönderilen 6 haneli kodu yaz.",
+      "subtitle": "{{email}} adresine gönderilen 6 haneli kodu yaz.",
+      "spamHint": "E-posta gelmediyse gereksiz (spam) klasörüne de bak.",
       "codeLabel": "Doğrulama kodu",
       "submit": "Doğrula",
       "resend": "Kodu tekrar gönder",
       "resendIn": "{{seconds}} sn sonra tekrar gönderebilirsin",
       "resent": "Yeni kod gönderildi.",
-      "changePhone": "Numarayı değiştir"
+      "changeEmail": "E-posta adresini değiştir"
     },
     "errors": {
-      "invalid_phone": "Geçerli bir cep telefonu numarası yaz (5XX XXX XX XX).",
+      "invalid_email": "Geçerli bir e-posta adresi yaz (ör. ornek@eposta.com).",
       "invalid_code": "Kod yanlış ya da süresi dolmuş. Tekrar dene ya da yeni kod iste.",
       "rate_limited": "Çok sık deneme yapıldı. Biraz bekleyip tekrar dene.",
       "network": "İnternet bağlantısı yok. Bağlanınca tekrar dene.",
-      "unavailable": "SMS ile giriş şu an kullanılamıyor. Daha sonra tekrar dene.",
+      "unavailable": "E-postayla giriş şu an kullanılamıyor. Daha sonra tekrar dene.",
       "unknown": "Bir şeyler ters gitti. Tekrar dene."
     }
   },
@@ -40,7 +54,7 @@
   },
   "settings": {
     "account": "Hesap",
-    "signedInAs": "Giriş yapılan numara",
+    "signedInAs": "Giriş yapılan e-posta",
     "syncStatus": "Senkron durumu",
     "signOut": "Çıkış yap",
     "signOutConfirmTitle": "Çıkış yapılsın mı?",

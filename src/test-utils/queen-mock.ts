@@ -5,6 +5,7 @@ import type { QueenSummary } from '../features/queen/services';
 
 import { IDS } from './domain-fixtures';
 import { createHive } from './hive-mock';
+import { createDictationView } from './dictation-mock';
 
 // Kraliçe ekranı ve bileşen testleri (T2.5) için örnek kraliçe ve hook sonuçlarının sahteleri.
 
@@ -81,6 +82,7 @@ export function createQueenFormView(overrides: Partial<QueenFormView> = {}): Que
     setOrigin: jest.fn(),
     setIntroducedOn: jest.fn(),
     setNotes: jest.fn(),
+    dictation: createDictationView(),
     setPreviousEndReason: jest.fn(),
     submit: jest.fn(() => false),
     ...overrides,

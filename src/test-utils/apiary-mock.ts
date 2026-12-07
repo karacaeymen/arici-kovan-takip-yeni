@@ -2,6 +2,7 @@ import type { Apiary } from '../domain/entities/apiary';
 import type { ApiaryFormView } from '../features/apiary/hooks/useApiaryForm';
 
 import { IDS } from './domain-fixtures';
+import { createDictationView } from './dictation-mock';
 
 // Arılık ekranı ve bileşen testleri (T2.2) için örnek arılık ve `useApiaryForm` sonucunun sahtesi.
 
@@ -30,6 +31,7 @@ export function createApiaryFormView(overrides: Partial<ApiaryFormView> = {}): A
     ready: true,
     setName: jest.fn(),
     setNotes: jest.fn(),
+    dictation: createDictationView(),
     setClimateProfile: jest.fn(),
     location: {
       value: { kind: 'none' },

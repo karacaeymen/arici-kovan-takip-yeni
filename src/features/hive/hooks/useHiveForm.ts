@@ -8,6 +8,7 @@ import {
   type HiveFormErrors,
   type HiveFormValues,
 } from '../services';
+import { useNoteDictation } from './useNoteDictation';
 
 // Tek kovan ekleme formu (TODO.md T2.3). Doğrulama serviste; hook değerleri ve hata türlerini tutar.
 
@@ -62,6 +63,9 @@ export function useHiveForm(apiary: Apiary | null) {
     }
   };
 
+  const setNotes = (notes: string) => change({ notes });
+  const dictation = useNoteDictation(values.notes, setNotes);
+
   return {
     values,
     errors,
@@ -70,7 +74,9 @@ export function useHiveForm(apiary: Apiary | null) {
     ready: apiary !== null,
     setNumber: (number: string) => change({ number }),
     setName: (name: string) => change({ name }),
-    setNotes: (notes: string) => change({ notes }),
+    setNotes,
+    /** Not alanına sesle yazma (mikrofon düğmesi). */
+    dictation,
     submit,
   };
 }

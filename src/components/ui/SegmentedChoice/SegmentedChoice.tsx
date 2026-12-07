@@ -96,7 +96,7 @@ export function SegmentedChoice<T extends string>({
 
 const styles = StyleSheet.create({
   container: { gap: spacing.sm },
-  label: { ...typography.captionStrong, color: colors.text },
+  label: { ...typography.bodyStrong, color: colors.text },
   rows: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
   option: {
@@ -108,15 +108,15 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.md,
     borderWidth: CONTROL_BORDER,
-    borderColor: colors.borderStrong,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  pressed: { backgroundColor: colors.surfaceAlt, borderColor: colors.text },
+  pressed: { backgroundColor: colors.surfaceAlt, borderColor: colors.borderStrong },
   selected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
   selectedPressed: { backgroundColor: colors.primaryPressed, borderColor: colors.primaryBorder },
   disabled: { backgroundColor: colors.disabledBackground, borderColor: colors.border },
   check: { position: 'absolute', top: 3, right: 4 },
-  text: { ...typography.captionStrong, fontSize: 17, color: colors.text, textAlign: 'center' },
-  selectedText: { fontFamily: typography.button.fontFamily, color: colors.onPrimary },
+  text: { ...typography.button, color: colors.text, textAlign: 'center' },
+  selectedText: { color: colors.onPrimary },
   disabledText: { color: colors.textDisabled },
 });

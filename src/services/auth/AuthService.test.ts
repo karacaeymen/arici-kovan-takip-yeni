@@ -5,9 +5,9 @@ import { createAuthService } from './AuthService';
 
 jest.mock('expo-secure-store', () => ({}));
 
-const PHONE = '+905321234567';
-const USER: AuthUser = { id: 'kullanici-1', phone: '905321234567' };
-const OTHER: AuthUser = { id: 'kullanici-2', phone: '905329876543' };
+const EMAIL = 'ali@ornek.com';
+const USER: AuthUser = { id: 'kullanici-1', email: EMAIL };
+const OTHER: AuthUser = { id: 'kullanici-2', email: 'veli@ornek.com' };
 
 /** Bekleyen promise'lerin (güvenli depo okuması vb.) tamamlanmasını bekler. */
 const flush = () => new Promise((resolve) => setImmediate(resolve));
@@ -129,16 +129,16 @@ describe('AuthService', () => {
   });
 
   describe('requestCode', () => {
-    it('numarayı +90 biçimine çevirip kod gönderir', async () => {
+    it('adresi boşluksuz ve küçük harfle kullanıp kod gönderir', async () => {
       const t = setup();
-      await expect(t.service.requestCode('0532 123 45 67')).resolves.toBe(PHONE);
-      expect(t.client.sendCode).toHaveBeenCalledWith(PHONE);
+      await expect(t.service.requestCode('  Ali@Ornek.com ')).resolves.toBe(EMAIL);
+      expect(t.client.sendCode).toHaveBeenCalledWith(EMAIL);
     });
 
-    it('geçersiz numarada sunucuya gitmez, bildirmez', async () => {
+    it('geçersiz adreste sunucuya gitmez, bildirmez', async () => {
       const t = setup();
-      await expect(t.service.requestCode('212 123')).rejects.toMatchObject({
-        kind: 'invalid_phone',
+      await expect(t.service.requestCode('ali@ornek')).rejects.toMatchObject({
+        kind: 'invalid_email',
       });
       expect(t.client.sendCode).not.toHaveBeenCalled();
       expect(reporter).not.toHaveBeenCalled();
@@ -148,13 +148,13 @@ describe('AuthService', () => {
       const t = setup();
       t.client.sendCode
         .mockRejectedValueOnce(new AuthRequestError('rate_limited', 'çok sık'))
-        .mockRejectedValueOnce(new AuthRequestError('unavailable', 'SMS kapalı'));
+        .mockRejectedValueOnce(new AuthRequestError('unavailable', 'e-posta kapalı'));
 
-      await expect(t.service.requestCode('5321234567')).rejects.toMatchObject({
+      await expect(t.service.requestCode(EMAIL)).rejects.toMatchObject({
         kind: 'rate_limited',
       });
       expect(reporter).not.toHaveBeenCalled();
-      await expect(t.service.requestCode('5321234567')).rejects.toMatchObject({
+      await expect(t.service.requestCode(EMAIL)).rejects.toMatchObject({
         kind: 'unavailable',
       });
       expect(reporter).toHaveBeenCalledWith(expect.any(AuthRequestError), {
@@ -169,7 +169,7 @@ describe('AuthService', () => {
       const error = new Error('bozuk');
       t.client.sendCode.mockRejectedValueOnce(error);
 
-      await expect(t.service.requestCode('5321234567')).rejects.toMatchObject({ kind: 'unknown' });
+      await expect(t.service.requestCode(EMAIL)).rejects.toMatchObject({ kind: 'unknown' });
       expect(reporter).toHaveBeenCalledWith(error, expect.objectContaining({ feature: 'auth' }));
     });
   });
@@ -177,16 +177,16 @@ describe('AuthService', () => {
   describe('verifyCode', () => {
     it('kodu doğrular, oturumu açar ve senkronu başlatır', async () => {
       const t = setup();
-      await expect(t.service.verifyCode(PHONE, '123 456')).resolves.toEqual(USER);
+      await expect(t.service.verifyCode(EMAIL, '123 456')).resolves.toEqual(USER);
 
-      expect(t.client.verifyCode).toHaveBeenCalledWith(PHONE, '123456');
+      expect(t.client.verifyCode).toHaveBeenCalledWith(EMAIL, '123456');
       expect(t.service.getSnapshot().status).toBe('signedIn');
       expect(t.sync.start).toHaveBeenCalledTimes(1);
     });
 
     it('6 haneli olmayan kodu sunucuya göndermez', async () => {
       const t = setup();
-      await expect(t.service.verifyCode(PHONE, '123')).rejects.toMatchObject({
+      await expect(t.service.verifyCode(EMAIL, '123')).rejects.toMatchObject({
         kind: 'invalid_code',
       });
       expect(t.client.verifyCode).not.toHaveBeenCalled();
@@ -196,7 +196,7 @@ describe('AuthService', () => {
       const t = setup();
       t.client.verifyCode.mockRejectedValueOnce(new AuthRequestError('invalid_code', 'yanlış'));
 
-      await expect(t.service.verifyCode(PHONE, '000000')).rejects.toMatchObject({
+      await expect(t.service.verifyCode(EMAIL, '000000')).rejects.toMatchObject({
         kind: 'invalid_code',
       });
       expect(t.service.getSnapshot().status).toBe('loading');
@@ -207,9 +207,9 @@ describe('AuthService', () => {
   describe('hesap değişiminde yerel veri', () => {
     it('aynı hesap yeniden girince yerel veri silinmez', async () => {
       const t = setup('active', USER.id);
-      await t.service.verifyCode(PHONE, '123456');
+      await t.service.verifyCode(EMAIL, '123456');
       await t.service.signOut();
-      await t.service.verifyCode(PHONE, '123456');
+      await t.service.verifyCode(EMAIL, '123456');
 
       expect(t.localData.wipe).not.toHaveBeenCalled();
       expect(t.localData.setOwner).not.toHaveBeenCalled();
@@ -218,7 +218,7 @@ describe('AuthService', () => {
 
     it('sahibi bilinmeyen veride (ilk giriş, eski sürüm) silmeden sahibi kaydeder', async () => {
       const t = setup('active', null);
-      await t.service.verifyCode(PHONE, '123456');
+      await t.service.verifyCode(EMAIL, '123456');
 
       expect(t.localData.wipe).not.toHaveBeenCalled();
       expect(t.events).toEqual([`setOwner:${USER.id}`, 'sync.start']);
@@ -229,7 +229,7 @@ describe('AuthService', () => {
       const statuses: string[] = [];
       t.service.subscribe((snapshot) => statuses.push(`${snapshot.status}:${t.events.join(',')}`));
 
-      await t.service.verifyCode(PHONE, '123456');
+      await t.service.verifyCode(EMAIL, '123456');
 
       expect(t.events).toEqual(['wipe', `setOwner:${USER.id}`, 'sync.start']);
       // Oturum açık sayıldığında silme ve kayıt bitmiştir (ekranlar eski veriyi görmez).
@@ -253,7 +253,7 @@ describe('AuthService', () => {
         return USER;
       });
 
-      await t.service.verifyCode(PHONE, '123456');
+      await t.service.verifyCode(EMAIL, '123456');
       await t.emitUser(USER);
 
       expect(t.localData.wipe).toHaveBeenCalledTimes(1);
@@ -268,7 +268,7 @@ describe('AuthService', () => {
         throw error;
       });
 
-      await expect(t.service.verifyCode(PHONE, '123456')).rejects.toMatchObject({
+      await expect(t.service.verifyCode(EMAIL, '123456')).rejects.toMatchObject({
         kind: 'unknown',
       });
 
@@ -282,7 +282,7 @@ describe('AuthService', () => {
       );
 
       // Bir sonraki girişte silme yeniden denenir.
-      await t.service.verifyCode(PHONE, '123456');
+      await t.service.verifyCode(EMAIL, '123456');
       expect(t.localData.wipe).toHaveBeenCalledTimes(2);
       expect(t.service.getSnapshot().status).toBe('signedIn');
     });
@@ -324,7 +324,7 @@ describe('AuthService', () => {
 
   it('signOut oturumu kapatır ve senkronu durdurur', async () => {
     const t = setup();
-    await t.service.verifyCode(PHONE, '123456');
+    await t.service.verifyCode(EMAIL, '123456');
 
     await t.service.signOut();
 

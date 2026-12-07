@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Hive } from '../../../domain/entities/hive';
 import type { QueenEndReason, QueenOrigin } from '../../../domain/entities/queen';
 import { getQueenService, type QueenFormErrors, type QueenFormValues } from '../services';
+import { useNoteDictation } from './useNoteDictation';
 
 // Kraliçe ekleme / değiştirme formu (TODO.md T2.5). Doğrulama serviste; hook değerleri, hata
 // türlerini ve formun açık olup olmadığını tutar. Her açılışta form boş başlar (tarih bugün).
@@ -51,6 +52,9 @@ export function useQueenForm(hive: Hive | null) {
     }
   };
 
+  const setNotes = (notes: string) => change({ notes });
+  const dictation = useNoteDictation(values.notes, setNotes);
+
   return {
     open,
     values,
@@ -64,7 +68,9 @@ export function useQueenForm(hive: Hive | null) {
     setMarked: (isMarked: boolean) => change({ isMarked }),
     setOrigin: (origin: QueenOrigin) => change({ origin }),
     setIntroducedOn: (introducedOn: string) => change({ introducedOn }),
-    setNotes: (notes: string) => change({ notes }),
+    setNotes,
+    /** Not alanına sesle yazma (mikrofon düğmesi). */
+    dictation,
     setPreviousEndReason: (previousEndReason: QueenEndReason) => change({ previousEndReason }),
     submit,
   };

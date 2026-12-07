@@ -2,6 +2,10 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../../components/ui/Button/Button';
+import {
+  dictationFieldProps,
+  type FieldDictation,
+} from '../../../components/ui/TextField/dictation';
 import { TextField } from '../../../components/ui/TextField/TextField';
 import { t } from '../../../i18n';
 import { colors, spacing, typography } from '../../../theme';
@@ -24,6 +28,8 @@ export interface ApiaryFormProps {
   ready: boolean;
   setName: (name: string) => void;
   setNotes: (notes: string) => void;
+  /** Not alanına sesle yazma; yoksa mikrofon gösterilmez. */
+  dictation?: FieldDictation;
   setClimateProfile: (code: string | null) => void;
   location: Omit<ApiaryLocationFieldProps, 'latitudeError' | 'longitudeError'>;
   climateOptions: ClimateOption[];
@@ -62,7 +68,7 @@ export function ApiaryForm(props: ApiaryFormProps) {
         <TextField
           label={t('apiary.form.notes')}
           placeholder={t('apiary.form.notesPlaceholder')}
-          hint={t('apiary.form.notesHint')}
+          {...dictationFieldProps(props.dictation, t('apiary.form.notesHint'))}
           value={values.notes}
           onChangeText={props.setNotes}
           error={errors.notes ? t(`apiary.errors.notes_${errors.notes}`) : null}

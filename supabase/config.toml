@@ -244,6 +244,19 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# Uygulamaya e-postayla gelen 6 haneli kodla girilir (T1.7). Yeni kullanıcıya "confirmation",
+# kayıtlı kullanıcıya "magic_link" şablonu gider; ikisi de kodu ({{ .Token }}) gösterir.
+# Yalnızca yerel ortamı etkiler: yerelde e-postalar gönderilmez, http://127.0.0.1:54324
+# adresindeki deneme kutusunda (Mailpit) görünür. dev/prod'da şablonlar ve e-posta sunucusu
+# (SMTP) Supabase panelinden ayarlanır (Authentication → Emails).
+[auth.email.template.confirmation]
+subject = "Arıcı Kovan Takip giriş kodun"
+content_path = "./supabase/templates/login-code.html"
+
+[auth.email.template.magic_link]
+subject = "Arıcı Kovan Takip giriş kodun"
+content_path = "./supabase/templates/login-code.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"
@@ -257,9 +270,8 @@ otp_expiry = 3600
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
-# Uygulamaya telefonla kayıt olunur (T1.7). Yalnızca yerel ortamı etkiler; dev/prod'da panelden
-# (Authentication → Sign In / Providers → Phone) açılır.
-enable_signup = true
+# Telefonla giriş kullanılmıyor; giriş e-postayla yapılır (T1.7, 2026-12-07 kararı).
+enable_signup = false
 # If enabled, users need to confirm their phone number before signing in.
 enable_confirmations = false
 # Template for sending OTP to users
@@ -269,9 +281,8 @@ max_frequency = "5s"
 
 # Use pre-defined map of phone number to OTP for testing.
 # Keys are the phone number with country code and without the + prefix.
-# Yerelde SMS göndermeden giriş denemek için test numarası (uygulamada +90 555 000 00 01, kod 123456).
-[auth.sms.test_otp]
-905550000001 = "123456"
+# [auth.sms.test_otp]
+# 4152127777 = "123456"
 
 # Configure logged in session timeouts.
 # [auth.sessions]
@@ -291,15 +302,10 @@ max_frequency = "5s"
 # uri = "pg-functions://<database>/<schema>/<hook_name>"
 
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
-# Yerelde açık: Supabase CLI açık bir SMS sağlayıcısı yoksa telefonla girişi tamamen kapatır
-# ("no SMS provider is enabled"), yukarıdaki test numarası da çalışmaz. Test numarasına SMS
-# gönderilmez; bu yüzden yerelde sahte değerler yeter. Değerler git'e girmeyen `supabase/.env.local`
-# dosyasından ya da ortam değişkenlerinden okunur (`.env.example`'daki SUPABASE_AUTH_SMS_TWILIO_*).
-# Gerçek Twilio anahtarı repoya yazılmaz; dev/prod'un SMS ayarı Supabase panelinden yapılır.
 [auth.sms.twilio]
-enabled = true
-account_sid = "env(SUPABASE_AUTH_SMS_TWILIO_ACCOUNT_SID)"
-message_service_sid = "env(SUPABASE_AUTH_SMS_TWILIO_MESSAGE_SERVICE_SID)"
+enabled = false
+account_sid = ""
+message_service_sid = ""
 # DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
 auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 

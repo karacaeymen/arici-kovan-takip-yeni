@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import { AuthRequestError } from '@/data/api/auth.client';
-import { createAuthServiceMock, TEST_PHONE } from '@/test-utils/auth-mock';
+import { createAuthServiceMock, TEST_EMAIL } from '@/test-utils/auth-mock';
 
 import { useOtpVerify } from './useOtpVerify';
 
@@ -17,12 +17,11 @@ describe('useOtpVerify', () => {
   });
   afterEach(() => jest.useRealTimers());
 
-  const setup = () => renderHook(() => useOtpVerify(TEST_PHONE));
+  const setup = () => renderHook(() => useOtpVerify(TEST_EMAIL));
 
-  it('numarayı okunur biçimde verir; tekrar gönderme için 60 sn sayar', async () => {
+  it('tekrar gönderme için 60 sn sayar', async () => {
     const { result } = await setup();
 
-    expect(result.current.displayPhone).toBe('+90 532 123 45 67');
     expect(result.current.codeLength).toBe(6);
     expect(result.current.secondsLeft).toBe(60);
 
@@ -43,7 +42,7 @@ describe('useOtpVerify', () => {
     });
 
     expect(ok).toBe(true);
-    expect(mockAuth.service.verifyCode).toHaveBeenCalledWith(TEST_PHONE, '123456');
+    expect(mockAuth.service.verifyCode).toHaveBeenCalledWith(TEST_EMAIL, '123456');
   });
 
   it('yanlış kodda hatayı verir ve kutuyu temizler', async () => {
@@ -71,7 +70,7 @@ describe('useOtpVerify', () => {
     await act(async () => jest.advanceTimersByTime(61_000));
     await act(async () => result.current.resend());
 
-    expect(mockAuth.service.requestCode).toHaveBeenCalledWith(TEST_PHONE);
+    expect(mockAuth.service.requestCode).toHaveBeenCalledWith(TEST_EMAIL);
     expect(result.current.resent).toBe(true);
     expect(result.current.secondsLeft).toBe(60);
   });

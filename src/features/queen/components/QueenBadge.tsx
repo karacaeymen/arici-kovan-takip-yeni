@@ -74,9 +74,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  large: { width: 48, height: 48 },
+  // Büyük disk (tasarım v2): kraliçe ekranında yılın okunacağı kadar iri.
+  large: { width: 88, height: 88 },
   none: { borderStyle: 'dashed', borderColor: colors.borderStrong, backgroundColor: 'transparent' },
   text: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 18, fontVariant: ['tabular-nums'] },
-  largeText: { fontSize: 19, lineHeight: 22 },
+  largeText: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 },
   noneText: { color: colors.textMuted },
 });

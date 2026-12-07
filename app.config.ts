@@ -50,6 +50,16 @@ export function createAppConfig(env: Record<string, string | undefined>): ExpoCo
           isAndroidBackgroundLocationEnabled: false,
         },
       ],
+      [
+        'expo-speech-recognition',
+        {
+          // Sesli not: not alanındaki mikrofon. Ses kaydedilmez, yalnızca yazıya çevrilir.
+          microphonePermission: 'Notlarını sesle yazabilmen için mikrofon kullanılır.',
+          speechRecognitionPermission:
+            'Söylediklerini nota yazıya çevirmek için konuşma tanıma kullanılır.',
+          androidSpeechServicePackages: ['com.google.android.googlequicksearchbox'],
+        },
+      ],
     ],
     experiments: { typedRoutes: true },
     extra: {

@@ -56,7 +56,7 @@ describe('SegmentedChoice', () => {
     expect(onChange).toHaveBeenLastCalledWith('seen');
   });
 
-  it('devre dışıyken seçilemez; seçenekler 60 dp', async () => {
+  it('devre dışıyken seçilemez; seçenekler 56 dp', async () => {
     const onChange = jest.fn();
     await renderWithProviders(
       <SegmentedChoice label="Durum" options={OPTIONS} value={null} onChange={onChange} disabled />,
@@ -64,6 +64,6 @@ describe('SegmentedChoice', () => {
     const radio = screen.getByRole('radio', { name: 'Görülmedi' });
     await fireEvent.press(radio);
     expect(onChange).not.toHaveBeenCalled();
-    expect(radio).toHaveStyle({ minHeight: 60 });
+    expect(radio).toHaveStyle({ minHeight: 56 });
   });
 });

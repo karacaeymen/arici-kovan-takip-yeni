@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '../../../components/ui/Button/Button';
 import { Chip } from '../../../components/ui/Chip/Chip';
@@ -6,7 +6,8 @@ import { TextField } from '../../../components/ui/TextField/TextField';
 import { t } from '../../../i18n';
 import { colors, spacing, typography } from '../../../theme';
 
-// Kovan listesinin üstü (TODO.md T2.4): arama kutusu, durum çipleri (sayılarıyla), toplam ve
+// Kovan listesinin üstü (TODO.md T2.4; tasarım v2): arama kutusu, iki sütunlu durum çipleri
+// (sayılarıyla), toplam ve
 // "Seç" düğmesi. Filtreleme hook'ta saf domain fonksiyonuyla yapılır; bu bileşen yalnızca gösterir.
 
 export type HiveStatusFilterValue = 'active' | 'all' | 'dead' | 'sold' | 'merged';
@@ -34,13 +35,9 @@ export function HiveFilterBar(props: HiveFilterBarProps) {
         value={props.query}
         onChangeText={props.onQueryChange}
         autoCapitalize="none"
+        icon="magnify"
       />
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chips}
-        accessibilityLabel={t('hive.filter.status')}
-      >
+      <View style={styles.chips} accessibilityLabel={t('hive.filter.status')}>
         {props.statuses
           // Boş durumları gizle; seçili olan ve "Aktif"/"Tümü" her zaman görünür.
           .filter(
@@ -51,17 +48,18 @@ export function HiveFilterBar(props: HiveFilterBarProps) {
               status === 'all',
           )
           .map((status) => (
-            <Chip
-              key={status}
-              label={t('hive.filter.chip', {
-                label: t(`hive.status.${status}`),
-                count: props.counts[status],
-              })}
-              selected={props.status === status}
-              onPress={() => props.onStatusChange(status)}
-            />
+            <View key={status} style={styles.chip}>
+              <Chip
+                label={t('hive.filter.chip', {
+                  label: t(`hive.status.${status}`),
+                  count: props.counts[status],
+                })}
+                selected={props.status === status}
+                onPress={() => props.onStatusChange(status)}
+              />
+            </View>
           ))}
-      </ScrollView>
+      </View>
       <View style={styles.footer}>
         <Text style={styles.count}>{t('hive.list.count', { count: props.shown })}</Text>
         {props.canSelect && props.shown > 0 ? (
@@ -79,7 +77,9 @@ export function HiveFilterBar(props: HiveFilterBarProps) {
 
 const styles = StyleSheet.create({
   container: { gap: spacing.md, marginBottom: spacing.md },
-  chips: { gap: spacing.sm },
+  // İki sütunlu çip ızgarası (tasarım v2): eldivenle geniş dokunma alanı.
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: { flexBasis: '47%', flexGrow: 1 },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   count: { ...typography.caption, color: colors.textMuted },
 });

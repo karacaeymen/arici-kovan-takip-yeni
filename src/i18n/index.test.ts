@@ -21,7 +21,7 @@ describe('t', () => {
 
   it('her giriş hatasının bir mesajı vardır', () => {
     const kinds: AuthErrorKind[] = [
-      'invalid_phone',
+      'invalid_email',
       'invalid_code',
       'rate_limited',
       'network',

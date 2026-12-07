@@ -6,6 +6,7 @@ import { hiveBulkCreateTitle } from '@/features/hive/screens/HiveBulkCreateScree
 import { hiveCreateTitle } from '@/features/hive/screens/HiveCreateScreen';
 import { hiveListTitle } from '@/features/hive/screens/HiveListScreen';
 import { queenHistoryTitle } from '@/features/queen/screens/QueenHistoryScreen';
+import { stackScreenOptions } from '@/features/settings/screens/StackHeader';
 import { reportScreenError } from '@/lib/observability/report';
 
 const onError = reportScreenError('hive');
@@ -17,7 +18,7 @@ export function ErrorBoundary(props: ErrorBoundaryProps) {
 export default function HivesLayout() {
   return (
     <SessionGate require="signedIn">
-      <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+      <Stack screenOptions={stackScreenOptions}>
         <Stack.Screen name="index" options={{ title: hiveListTitle() }} />
         <Stack.Screen name="new" options={{ title: hiveCreateTitle() }} />
         <Stack.Screen name="bulk-new" options={{ title: hiveBulkCreateTitle() }} />

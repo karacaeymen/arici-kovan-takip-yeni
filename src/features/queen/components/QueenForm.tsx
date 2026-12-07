@@ -3,6 +3,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../../components/ui/Button/Button';
 import { SegmentedChoice } from '../../../components/ui/SegmentedChoice/SegmentedChoice';
+import {
+  dictationFieldProps,
+  type FieldDictation,
+} from '../../../components/ui/TextField/dictation';
 import { TextField } from '../../../components/ui/TextField/TextField';
 import { t } from '../../../i18n';
 import { colors, spacing, typography } from '../../../theme';
@@ -41,6 +45,8 @@ export interface QueenFormProps {
   setOrigin: (value: QueenOriginValue) => void;
   setIntroducedOn: (value: string) => void;
   setNotes: (value: string) => void;
+  /** Not alanına sesle yazma; yoksa mikrofon gösterilmez. */
+  dictation?: FieldDictation;
   setPreviousEndReason: (value: QueenEndReasonValue) => void;
   onSubmit: () => void;
   onCancel: () => void;
@@ -101,6 +107,7 @@ export function QueenForm(props: QueenFormProps) {
         <TextField
           label={t('queen.form.notes')}
           placeholder={t('queen.form.notesPlaceholder')}
+          {...dictationFieldProps(props.dictation)}
           value={values.notes}
           onChangeText={props.setNotes}
           error={errors.notes ? t(`queen.errors.notes_${errors.notes}`) : null}

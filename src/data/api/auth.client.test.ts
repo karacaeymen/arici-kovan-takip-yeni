@@ -4,8 +4,8 @@ import { AuthRequestError, createAuthClient, toAuthError } from './auth.client';
 
 jest.mock('expo-secure-store', () => ({}));
 
-const PHONE = '+905321234567';
-const USER = { id: 'kullanici-1', phone: '905321234567' };
+const EMAIL = 'ali@ornek.com';
+const USER = { id: 'kullanici-1', email: EMAIL };
 
 function fakeAuth() {
   let listener: ((event: string, session: unknown) => void) | undefined;
@@ -31,33 +31,36 @@ function fakeAuth() {
 }
 
 describe('auth istemcisi', () => {
-  it('SMS kodunu numaraya gönderir', async () => {
+  it('giriş kodunu e-postaya gönderir', async () => {
     const { auth, client } = fakeAuth();
-    await client.sendCode(PHONE);
-    expect(auth.signInWithOtp).toHaveBeenCalledWith({ phone: PHONE, options: { channel: 'sms' } });
+    await client.sendCode(EMAIL);
+    expect(auth.signInWithOtp).toHaveBeenCalledWith({
+      email: EMAIL,
+      options: { shouldCreateUser: true },
+    });
   });
 
   it('kodu doğrular ve kullanıcıyı döndürür', async () => {
     const { auth, client } = fakeAuth();
-    await expect(client.verifyCode(PHONE, '123456')).resolves.toEqual(USER);
-    expect(auth.verifyOtp).toHaveBeenCalledWith({ phone: PHONE, token: '123456', type: 'sms' });
+    await expect(client.verifyCode(EMAIL, '123456')).resolves.toEqual(USER);
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ email: EMAIL, token: '123456', type: 'email' });
   });
 
   it('yanıtta kullanıcı yoksa unknown verir', async () => {
     const { auth, client } = fakeAuth();
     auth.verifyOtp.mockResolvedValueOnce({ data: { user: null }, error: null });
-    await expect(client.verifyCode(PHONE, '123456')).rejects.toMatchObject({ kind: 'unknown' });
+    await expect(client.verifyCode(EMAIL, '123456')).rejects.toMatchObject({ kind: 'unknown' });
   });
 
   it('Supabase hatasını çevirip fırlatır', async () => {
     const { auth, client } = fakeAuth();
     auth.signInWithOtp.mockResolvedValueOnce({
       data: {},
-      error: new AuthApiError('Too many', 429, 'over_sms_send_rate_limit'),
+      error: new AuthApiError('Too many', 429, 'over_email_send_rate_limit'),
     });
     auth.signOut.mockResolvedValueOnce({ error: new AuthRetryableFetchError('fetch failed', 0) });
 
-    await expect(client.sendCode(PHONE)).rejects.toMatchObject({ kind: 'rate_limited' });
+    await expect(client.sendCode(EMAIL)).rejects.toMatchObject({ kind: 'rate_limited' });
     await expect(client.signOut()).rejects.toMatchObject({ kind: 'network' });
   });
 
@@ -74,12 +77,12 @@ describe('auth istemcisi', () => {
     expect(unsubscribe).toHaveBeenCalled();
   });
 
-  it('telefonsuz kullanıcının numarası null olur', () => {
+  it('e-postasız kullanıcının adresi null olur', () => {
     const { client, emit } = fakeAuth();
     const listener = jest.fn();
     client.onUserChange(listener);
     emit({ user: { id: 'x' } });
-    expect(listener).toHaveBeenCalledWith({ id: 'x', phone: null });
+    expect(listener).toHaveBeenCalledWith({ id: 'x', email: null });
   });
 
   it('belirteç yenilemeyi açıp kapatır', () => {
@@ -93,13 +96,14 @@ describe('auth istemcisi', () => {
 
 describe('toAuthError', () => {
   it.each([
-    ['validation_failed', 'invalid_phone'],
+    ['validation_failed', 'invalid_email'],
+    ['email_address_invalid', 'invalid_email'],
     ['otp_expired', 'invalid_code'],
     ['invalid_credentials', 'invalid_code'],
-    ['over_sms_send_rate_limit', 'rate_limited'],
+    ['over_email_send_rate_limit', 'rate_limited'],
     ['over_request_rate_limit', 'rate_limited'],
-    ['sms_send_failed', 'unavailable'],
-    ['phone_provider_disabled', 'unavailable'],
+    ['email_provider_disabled', 'unavailable'],
+    ['email_address_not_authorized', 'unavailable'],
     ['signup_disabled', 'unavailable'],
     ['unexpected_failure', 'unknown'],
   ])('%s → %s', (code, kind) => {

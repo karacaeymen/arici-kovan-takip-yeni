@@ -32,7 +32,7 @@ describe('OfflineBanner', () => {
     expect(screen.getByRole('alert', { name: 'Güncelleme gerekli' })).toHaveStyle({
       backgroundColor: colors.dangerBackground,
     });
-    expect(screen.getByText('Güncelleme gerekli')).toHaveStyle({ color: colors.text });
+    expect(screen.getByText('Güncelleme gerekli')).toHaveStyle({ color: colors.onPrimarySoft });
     expect(screen.getByTestId('icon-cellphone-arrow-down')).toBeOnTheScreen();
   });
 });

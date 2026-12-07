@@ -20,7 +20,9 @@ describe('QueenCurrentCard', () => {
     await renderWithProviders(<QueenCurrentCard {...p} />);
 
     expect(screen.getByText('2025 doğumlu · Mavi')).toBeOnTheScreen();
-    expect(screen.getByText('1 yaşında · Satın alındı · İşaretli')).toBeOnTheScreen();
+    expect(screen.getByText('1 yaşında')).toBeOnTheScreen();
+    expect(screen.getByText('Satın alındı')).toBeOnTheScreen();
+    expect(screen.getByText('İşaretli')).toBeOnTheScreen();
     expect(screen.getByText('Verildiği gün: 12.05.2026')).toBeOnTheScreen();
     expect(screen.getByText('sakin')).toBeOnTheScreen();
     expect(screen.getByRole('image', { name: 'Mavi işaretli, 2025 doğumlu' })).toBeOnTheScreen();
@@ -44,7 +46,9 @@ describe('QueenCurrentCard', () => {
         })}
       />,
     );
-    expect(screen.getByText('Bu yıl doğdu · Kendi üretimim · İşaretsiz')).toBeOnTheScreen();
+    expect(screen.getByText('Bu yıl doğdu')).toBeOnTheScreen();
+    expect(screen.getByText('Kendi üretimim')).toBeOnTheScreen();
+    expect(screen.getByText('İşaretsiz')).toBeOnTheScreen();
   });
 
   it('alt sayfada kraliçeye ne olduğu seçilir ("Değiştirildi" seçeneği yoktur)', async () => {

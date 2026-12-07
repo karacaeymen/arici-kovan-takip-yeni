@@ -3,9 +3,10 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../../../i18n';
-import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '../../../theme';
+import { colors, CONTROL_BORDER, radius, shadows, spacing, typography } from '../../../theme';
 
-// Kovan listesindeki satır (TODO.md T2.4): büyük numara, ad, arılık ve durum. `memo`'ludur:
+// Kovan listesindeki kart (TODO.md T2.4; tasarım v2): açık bal "plaka" içinde büyük numara, durum
+// etiketi (her durumda yazılı), ad ve arılık. `memo`'ludur:
 // 200 kovanlık listede yalnızca değişen satır yeniden çizilir. Bu yüzden eylemler kovan
 // kimliğiyle çağrılır ve ekran aynı fonksiyonu tüm satırlara verir.
 
@@ -42,58 +43,84 @@ export const HiveCard = memo(function HiveCard(props: HiveCardProps) {
       accessibilityHint={selecting ? undefined : t('hive.list.openHint')}
       onPress={() => (selecting ? props.onToggle(id) : props.onOpen(id))}
       onLongPress={() => props.onLongPress(id)}
-      style={({ pressed }) => [styles.row, selected && styles.selected, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, selected && styles.selected, pressed && styles.pressed]}
     >
-      {selecting ? (
-        <MaterialCommunityIcons
-          name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'}
-          size={28}
-          color={selected ? colors.secondary : colors.borderStrong}
-        />
-      ) : null}
-      <Text style={styles.number}>{number}</Text>
-      <View style={styles.main}>
-        {props.name ? (
-          <Text style={styles.name} numberOfLines={1}>
-            {props.name}
-          </Text>
+      <View style={styles.top}>
+        {selecting ? (
+          <MaterialCommunityIcons
+            name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'}
+            size={28}
+            color={selected ? colors.secondary : colors.borderStrong}
+          />
         ) : null}
-        {props.apiaryName ? (
-          <Text style={styles.apiary} numberOfLines={1}>
-            {props.apiaryName}
-          </Text>
-        ) : null}
-      </View>
-      {status === 'active' ? null : (
-        <View style={styles.tag}>
-          <Text style={styles.tagText}>{statusLabel}</Text>
+        <View style={styles.plate}>
+          <Text style={styles.number}>{number}</Text>
         </View>
-      )}
+        <View style={styles.spacer} />
+        <View style={[styles.tag, TAG[status]]}>
+          <Text style={[styles.tagText, TAG_TEXT[status]]}>{statusLabel}</Text>
+        </View>
+        {selecting ? null : (
+          <MaterialCommunityIcons name="chevron-right" size={26} color={colors.textMuted} />
+        )}
+      </View>
+      {props.name ? (
+        <Text style={styles.name} numberOfLines={1}>
+          {props.name}
+        </Text>
+      ) : null}
+      {props.apiaryName ? (
+        <Text style={styles.apiary} numberOfLines={1}>
+          {props.apiaryName}
+        </Text>
+      ) : null}
     </Pressable>
   );
 });
 
+/** Durum etiketi: aktif yeşil, öldü kırmızı tonlu, diğerleri nötr (renk + yazı birlikte). */
+const TAG = {
+  active: { backgroundColor: colors.success },
+  dead: { backgroundColor: colors.dangerBackground },
+  sold: { backgroundColor: colors.surfaceAlt },
+  merged: { backgroundColor: colors.surfaceAlt },
+} as const;
+const TAG_TEXT = {
+  active: { color: colors.onSecondary },
+  dead: { color: colors.dangerPressed },
+  sold: { color: colors.textMuted },
+  merged: { color: colors.textMuted },
+} as const;
+
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: MIN_TOUCH_SIZE + spacing.md,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.lg,
+  card: {
+    gap: spacing.sm,
+    padding: spacing.screen,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
+    ...shadows.card,
   },
-  selected: { backgroundColor: colors.primarySoft },
+  selected: {
+    borderWidth: CONTROL_BORDER,
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+  },
   pressed: { backgroundColor: colors.surfaceAlt },
-  number: { ...typography.number, color: colors.text, minWidth: 96 },
-  main: { flex: 1, gap: 2 },
-  name: { ...typography.bodyStrong, color: colors.text },
-  apiary: { ...typography.caption, color: colors.textMuted },
-  tag: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceAlt,
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  spacer: { flex: 1 },
+  plate: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.primarySoft,
   },
-  tagText: { ...typography.label, color: colors.textMuted },
+  number: { ...typography.number, color: colors.onPrimarySoft },
+  name: { ...typography.subtitle, color: colors.text },
+  apiary: { ...typography.body, color: colors.textMuted },
+  tag: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.full },
+  tagText: { ...typography.label },
 });

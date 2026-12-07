@@ -1,11 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, spacing, typography } from '../../../theme';
+import { colors, CONTROL_BORDER, radius, shadows, spacing, typography } from '../../../theme';
 import type { IconName } from '../Button/Button';
 
-// Liste satırı (TODO.md T0.8): solda isteğe bağlı ikon, başlık ve açıklama; sağda değer ya da ok.
-// `onPress` verilirse satır düğmedir; en az 64 dp yükseklik.
+// Liste satırı (TODO.md T0.8; tasarım v2): solda isteğe bağlı ikon, başlık ve açıklama; sağda
+// değer ya da ok. `onPress` verilirse satır düğmedir; en az 64 dp yükseklik.
+// - `row`: grup içindeki satır (alt çizgili)
+// - `card`: tek başına duran yuvarlak kart satır (Ayarlar); `tone="warning"` turuncu kenarlı
 
 export interface ListItemProps {
   title: string;
@@ -16,6 +18,8 @@ export interface ListItemProps {
   onPress?: () => void;
   destructive?: boolean;
   disabled?: boolean;
+  variant?: 'row' | 'card';
+  tone?: 'default' | 'warning';
 }
 
 export function ListItem({
@@ -26,10 +30,23 @@ export function ListItem({
   onPress,
   destructive,
   disabled,
+  variant = 'row',
+  tone = 'default',
 }: ListItemProps) {
   const label = [title, subtitle, value].filter(Boolean).join(', ');
   const titleColor = disabled ? colors.textDisabled : destructive ? colors.danger : colors.text;
-  const iconColor = disabled ? colors.textDisabled : destructive ? colors.danger : colors.textMuted;
+  const iconColor = disabled
+    ? colors.textDisabled
+    : destructive
+      ? colors.danger
+      : tone === 'warning'
+        ? colors.warning
+        : colors.secondary;
+  const rowStyle = [
+    styles.row,
+    variant === 'card' && styles.card,
+    variant === 'card' && tone === 'warning' && styles.cardWarning,
+  ];
 
   const content = (
     <>
@@ -58,7 +75,7 @@ export function ListItem({
 
   if (!onPress) {
     return (
-      <View accessible accessibilityLabel={label} style={styles.row}>
+      <View accessible accessibilityLabel={label} style={rowStyle}>
         {content}
       </View>
     );
@@ -70,7 +87,7 @@ export function ListItem({
       accessibilityState={{ disabled: disabled === true }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
     >
       {content}
     </Pressable>
@@ -89,11 +106,26 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  card: {
+    paddingVertical: 14,
+    borderWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+    borderBottomColor: colors.border,
+    borderRadius: radius.lg,
+    ...shadows.card,
+  },
+  cardWarning: {
+    borderWidth: CONTROL_BORDER,
+    borderBottomWidth: CONTROL_BORDER,
+    borderColor: colors.warning,
+    borderBottomColor: colors.warning,
+  },
   pressed: { backgroundColor: colors.surfaceAlt },
   icon: { width: 28, alignItems: 'center' },
   texts: { flex: 1, gap: 2 },
   title: { ...typography.bodyStrong, lineHeight: 24 },
-  subtitle: { ...typography.caption, color: colors.textMuted },
+  subtitle: { ...typography.body, color: colors.textMuted },
   disabledText: { color: colors.textDisabled },
   value: { ...typography.caption, maxWidth: '46%', textAlign: 'right', color: colors.textMuted },
 });

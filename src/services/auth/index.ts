@@ -39,5 +39,4 @@ export function getAuthService(): AuthService {
 export { AuthRequestError } from '../../data/api/auth.client';
 export type { AuthErrorKind, AuthUser } from '../../data/api/auth.client';
 export type { AuthService, SessionSnapshot, SessionStatus } from './AuthService';
-export { formatPhoneNumber } from '../../lib/format';
-export { OTP_CODE_LENGTH, RESEND_COOLDOWN_SECONDS } from './phoneNumber';
+export { OTP_CODE_LENGTH, RESEND_COOLDOWN_SECONDS } from './loginInput';

@@ -1,8 +1,8 @@
 import { useState, useSyncExternalStore } from 'react';
 
-import { formatPhoneNumber, getAuthService } from '../../../services/auth';
+import { getAuthService } from '../../../services/auth';
 
-/** Ayarlardaki hesap bölümü: giriş yapılan numara ve çıkış. */
+/** Ayarlardaki hesap bölümü: giriş yapılan e-posta adresi ve çıkış. */
 export function useAccount() {
   const service = getAuthService();
   const { user } = useSyncExternalStore(service.subscribe, service.getSnapshot);
@@ -24,7 +24,7 @@ export function useAccount() {
   };
 
   return {
-    phone: user?.phone ? formatPhoneNumber(`+${user.phone}`) : null,
+    email: user?.email ?? null,
     signOut,
     signingOut,
     failed,

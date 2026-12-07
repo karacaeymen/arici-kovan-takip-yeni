@@ -3,11 +3,11 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../../../i18n';
-import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '../../../theme';
+import { colors, CONTROL_BORDER, radius, shadows, spacing, typography } from '../../../theme';
 
-// Arılık listesindeki satır (TODO.md T2.2; docs/tasarim "Arılıklar"): büyük ad ve konum
-// durumu (ikon + yazı). Konum yoksa uyarı renginde: o arılık için hava uyarısı gelmez.
-// Kovan sayısı ve son ziyaret T2.3 ve T3.x'te eklenecek.
+// Arılık listesindeki kart (TODO.md T2.2; tasarım v2 "Arılıklar"): büyük ad ve konum durumu
+// (ikon + yazı). Konum yoksa kart turuncu kenarlı ve uyarı şeritli: o arılık için hava uyarısı
+// gelmez. Kovan sayısı ve son ziyaret T2.3 ve T3.x'te eklenecek.
 
 export interface ApiaryCardProps {
   name: string;
@@ -26,47 +26,55 @@ export const ApiaryCard = memo(function ApiaryCard({
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${tag}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.card,
+        !hasLocation && styles.cardWarning,
+        pressed && styles.pressed,
+      ]}
     >
-      <View style={styles.main}>
+      <View style={styles.top}>
         <Text style={styles.title}>{name}</Text>
-        <View style={[styles.tag, hasLocation ? styles.tagMuted : styles.tagWarning]}>
-          <MaterialCommunityIcons
-            name={hasLocation ? 'map-marker-outline' : 'map-marker-off-outline'}
-            size={18}
-            color={hasLocation ? colors.textMuted : colors.warning}
-          />
-          <Text style={[styles.tagText, !hasLocation && styles.tagTextWarning]}>{tag}</Text>
-        </View>
+        <MaterialCommunityIcons name="chevron-right" size={26} color={colors.textMuted} />
       </View>
-      <MaterialCommunityIcons name="chevron-right" size={28} color={colors.textMuted} />
+      {hasLocation ? (
+        <View style={styles.line}>
+          <MaterialCommunityIcons name="map-marker-outline" size={20} color={colors.success} />
+          <Text style={styles.ok}>{tag}</Text>
+        </View>
+      ) : (
+        <View style={styles.warning}>
+          <MaterialCommunityIcons name="alert-outline" size={20} color={colors.warning} />
+          <Text style={styles.warningText}>{tag}</Text>
+        </View>
+      )}
     </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: MIN_TOUCH_SIZE + spacing.xl,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+  card: {
+    gap: spacing.sm,
+    padding: spacing.screen,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
+    ...shadows.card,
   },
+  cardWarning: { borderWidth: CONTROL_BORDER, borderColor: colors.warning },
   pressed: { backgroundColor: colors.surfaceAlt },
-  main: { flex: 1, gap: spacing.xs, alignItems: 'flex-start' },
-  title: { ...typography.subtitle, color: colors.text },
-  tag: {
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  title: { ...typography.subtitle, flex: 1, color: colors.text },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  ok: { ...typography.bodyStrong, color: colors.success },
+  warning: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.sm,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.warningBackground,
   },
-  tagMuted: { backgroundColor: colors.surfaceAlt },
-  tagWarning: { backgroundColor: colors.warningBackground },
-  tagText: { ...typography.label, color: colors.textMuted },
-  tagTextWarning: { color: colors.warning },
+  warningText: { ...typography.bodyStrong, flex: 1, color: colors.onPrimarySoft },
 });

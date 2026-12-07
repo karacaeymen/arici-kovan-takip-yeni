@@ -21,13 +21,13 @@ describe('HiveCard', () => {
     expect((HiveCard as unknown as { $$typeof: symbol }).$$typeof).toBe(Symbol.for('react.memo'));
   });
 
-  it('numara ve adı gösterir; aktif kovanda durum etiketi yoktur; basılı tutunca seçimi açar', async () => {
+  it('numara, ad ve durum etiketini gösterir; basılı tutunca seçimi açar', async () => {
     const p = props();
     await renderWithProviders(<HiveCard {...p} />);
 
     expect(screen.getByText('No. 12')).toBeOnTheScreen();
     expect(screen.getByText('Ana kovan')).toBeOnTheScreen();
-    expect(screen.queryByText('Aktif')).toBeNull();
+    expect(screen.getByText('Aktif')).toBeOnTheScreen();
     await fireEvent(screen.getByRole('button', { name: 'No. 12, Ana kovan' }), 'longPress');
     expect(p.onLongPress).toHaveBeenCalledWith('k1');
   });
