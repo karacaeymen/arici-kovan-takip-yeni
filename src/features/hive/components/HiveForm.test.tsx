@@ -1,3 +1,4 @@
+import { createDictationView } from '@/test-utils/dictation-mock';
 import { createHiveFormView } from '@/test-utils/hive-mock';
 import { fireEvent, renderWithProviders, screen } from '@/test-utils/render';
 
@@ -54,5 +55,18 @@ describe('HiveForm', () => {
   it('hazır değilken kaydet kapalıdır', async () => {
     await render({ ready: false }).view;
     expect(screen.getByRole('button', { name: 'Kovanı kaydet' })).toBeDisabled();
+  });
+
+  it('sesle yazma varsa not alanında mikrofon gösterir', async () => {
+    const dictation = createDictationView({ available: true });
+    await render({ dictation }).view;
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Sesle yaz' }));
+    expect(dictation.toggle).toHaveBeenCalled();
+  });
+
+  it('sesle yazma yoksa mikrofon göstermez', async () => {
+    await render().view;
+    expect(screen.queryByRole('button', { name: 'Sesle yaz' })).toBeNull();
   });
 });

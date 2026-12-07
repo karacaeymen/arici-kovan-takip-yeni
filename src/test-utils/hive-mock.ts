@@ -5,6 +5,7 @@ import type { HiveSelectionView } from '../features/hive/hooks/useHiveSelection'
 import type { HiveFormView } from '../features/hive/hooks/useHiveForm';
 
 import { IDS } from './domain-fixtures';
+import { createDictationView } from './dictation-mock';
 
 // Kovan ekranı ve bileşen testleri (T2.3) için örnek kovan ve hook sonuçlarının sahteleri.
 
@@ -33,6 +34,7 @@ export function createHiveFormView(overrides: Partial<HiveFormView> = {}): HiveF
     setNumber: jest.fn(),
     setName: jest.fn(),
     setNotes: jest.fn(),
+    dictation: createDictationView(),
     submit: jest.fn(() => null),
     ...overrides,
   };

@@ -2,6 +2,10 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../../components/ui/Button/Button';
+import {
+  dictationFieldProps,
+  type FieldDictation,
+} from '../../../components/ui/TextField/dictation';
 import { TextField } from '../../../components/ui/TextField/TextField';
 import { t } from '../../../i18n';
 import { colors, spacing, typography } from '../../../theme';
@@ -23,6 +27,8 @@ export interface HiveFormProps {
   setNumber: (number: string) => void;
   setName: (name: string) => void;
   setNotes: (notes: string) => void;
+  /** Not alanına sesle yazma; yoksa mikrofon gösterilmez. */
+  dictation?: FieldDictation;
   submitLabel: string;
   onSubmit: () => void;
 }
@@ -61,7 +67,7 @@ export function HiveForm(props: HiveFormProps) {
         <TextField
           label={t('hive.form.notes')}
           placeholder={t('hive.form.notesPlaceholder')}
-          hint={t('hive.form.notesHint')}
+          {...dictationFieldProps(props.dictation, t('hive.form.notesHint'))}
           value={values.notes}
           onChangeText={props.setNotes}
           error={errors.notes ? t(`hive.errors.notes_${errors.notes}`) : null}

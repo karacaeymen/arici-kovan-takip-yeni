@@ -7,6 +7,18 @@
     "close": "Kapat",
     "back": "Geri"
   },
+  "dictation": {
+    "start": "Sesle yaz",
+    "stop": "Dinlemeyi bitir",
+    "listening": "Dinliyorum… Konuş, bitince durur.",
+    "issues": {
+      "permission_denied": "Mikrofon izni yok. Telefon ayarlarından izin verebilirsin.",
+      "unavailable": "Bu telefonda Türkçe sesle yazma kullanılamıyor.",
+      "no_speech": "Ses duyulmadı. Mikrofona basıp tekrar konuş.",
+      "network": "Sesle yazma için internet gerekiyor. Yazarak devam edebilirsin.",
+      "failed": "Sesle yazma olmadı. Tekrar dene ya da yazarak devam et."
+    }
+  },
   "auth": {
     "login": {
       "title": "E-postayla giriş",

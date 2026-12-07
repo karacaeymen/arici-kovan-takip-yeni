@@ -18,9 +18,12 @@ import {
   typography,
 } from '../../../theme';
 import type { IconName } from '../Button/Button';
+import { FIELD_ACTION_WIDTH, FieldAction, type TextFieldAction } from './FieldAction';
+import { FieldMessage } from './FieldMessage';
 
 // Saha yazı alanı (TODO.md T0.8, T2.1; tasarım v2): etiket, 56 dp yazı alanı (odaktayken bal
-// halkası), isteğe bağlı soldaki ikon (ör. e-posta, arama), açıklama satırı ve ikonlu hata.
+// halkası), isteğe bağlı soldaki ikon (ör. e-posta, arama), sağdaki ikon düğmesi (ör. sesli not),
+// açıklama satırı ve ikonlu hata.
 
 export interface TextFieldProps {
   label: string;
@@ -41,6 +44,8 @@ export interface TextFieldProps {
   textContentType?: TextInputProps['textContentType'];
   /** Kutunun solundaki ikon (ör. `email-outline`). */
   icon?: IconName;
+  /** Kutunun sağındaki ikon düğmesi (ör. sesli not mikrofonu). */
+  action?: TextFieldAction;
 }
 
 export function TextField({
@@ -58,6 +63,7 @@ export function TextField({
   autoComplete,
   textContentType,
   icon,
+  action,
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   return (
@@ -90,22 +96,15 @@ export function TextField({
           style={[
             styles.input,
             icon ? styles.inputWithIcon : null,
+            action ? styles.inputWithAction : null,
             focused && styles.inputFocused,
             error ? styles.inputError : null,
             !editable && styles.inputDisabled,
           ]}
         />
+        {action ? <FieldAction {...action} /> : null}
       </View>
-      {error ? (
-        <View style={styles.errorRow}>
-          <MaterialCommunityIcons name="alert-circle-outline" size={22} color={colors.danger} />
-          <Text accessibilityRole="alert" style={styles.error}>
-            {error}
-          </Text>
-        </View>
-      ) : hint ? (
-        <Text style={styles.hint}>{hint}</Text>
-      ) : null}
+      <FieldMessage error={error} hint={hint} />
     </View>
   );
 }
@@ -135,6 +134,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   inputWithIcon: { paddingLeft: 48 },
+  inputWithAction: { paddingRight: FIELD_ACTION_WIDTH },
   inputFocused: { borderColor: colors.text },
   inputError: { borderColor: colors.danger, borderWidth: 3 },
   inputDisabled: {
@@ -142,7 +142,4 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     color: colors.textDisabled,
   },
-  hint: { ...typography.caption, color: colors.textMuted },
-  errorRow: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  error: { ...typography.captionStrong, flex: 1, color: colors.danger },
 });

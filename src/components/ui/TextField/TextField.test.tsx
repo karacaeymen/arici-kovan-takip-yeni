@@ -36,4 +36,20 @@ describe('TextField', () => {
     );
     expect(screen.getByLabelText('Ad')).toHaveProp('editable', false);
   });
+
+  it('sağdaki ikon düğmesine basılır ve etkinliği bildirilir', async () => {
+    const onPress = jest.fn();
+    await renderWithProviders(
+      <TextField
+        label="Notlar"
+        value=""
+        onChangeText={jest.fn()}
+        action={{ icon: 'microphone', label: 'Sesle yaz', onPress, active: true }}
+      />,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Sesle yaz' }));
+    expect(onPress).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Sesle yaz' })).toBeSelected();
+  });
 });

@@ -11,6 +11,7 @@ import {
 } from '../services';
 
 import { useLocationPermission } from './useLocationPermission';
+import { useNoteDictation } from './useNoteDictation';
 
 // Arılık ekleme ve düzenleme formu (TODO.md T2.2). İki ekran aynı formu ve bu hook'u kullanır.
 // Doğrulama serviste (domain şeması); hook yalnızca değerleri ve hata türlerini tutar.
@@ -101,6 +102,9 @@ export function useApiaryForm(target: ApiaryFormTarget) {
     }
   };
 
+  const setNotes = (notes: string) => change({ notes }, ['notes']);
+  const dictation = useNoteDictation(values.notes, setNotes);
+
   return {
     values,
     errors,
@@ -108,7 +112,9 @@ export function useApiaryForm(target: ApiaryFormTarget) {
     failed,
     ready: target.mode === 'create' ? target.businessId !== null : target.apiary !== null,
     setName: (name: string) => change({ name }, ['name']),
-    setNotes: (notes: string) => change({ notes }, ['notes']),
+    setNotes,
+    /** Not alanına sesle yazma (mikrofon düğmesi). */
+    dictation,
     setClimateProfile: (climateProfileCode: string | null) => change({ climateProfileCode }, []),
     location: {
       value: values.location,
