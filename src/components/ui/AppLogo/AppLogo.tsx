@@ -15,7 +15,7 @@ export function AppLogo() {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        <MaterialCommunityIcons name="beehive-outline" size={36} color={colors.onPrimarySoft} />
+        <MaterialCommunityIcons name="beehive-outline" size={36} color={colors.onHoneySoft} />
       </View>
       <Text style={styles.name}>{t('app.name')}</Text>
     </View>
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 2,
     borderColor: colors.border,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.honeySoft,
     ...shadows.card,
   },
   name: {

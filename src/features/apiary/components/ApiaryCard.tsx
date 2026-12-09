@@ -3,20 +3,12 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../../../i18n';
-import {
-  colors,
-  CONTROL_BORDER,
-  PRESS_SCALE,
-  radius,
-  shadows,
-  spacing,
-  typography,
-} from '../../../theme';
+import { colors, PRESS_SCALE, radius, spacing, typography } from '../../../theme';
 
-// Arılık listesindeki kart (TODO.md T2.2; tasarım v2 "Arılıklar"): büyük ad ve konum durumu
-// (ikon + yazı). Konum yoksa kart turuncu kenarlı ve uyarı şeritli: o arılık için hava uyarısı
-// gelmez. Uyarılı kartın kenarı kalın olduğu için iç boşluğu o kadar azaltılır; böylece iki
-// kartın yazıları aynı hizada kalır. Kovan sayısı ve son ziyaret T2.3 ve T3.x'te eklenecek.
+// Arılık listesindeki kart (TODO.md T2.2; tasarım v3 "Zeytinlik"): solda bal rengi plaka, ortada
+// büyük ad ve altında konum durumu. Konum yoksa kart aynı kalır, alt satır turuncu nokta ve
+// yazıyla uyarır: o arılık için hava uyarısı gelmez. Plakaya kovan sayısı T2.3/T3.x'te gelecek;
+// o zamana kadar plakada kovan simgesi durur.
 
 export interface ApiaryCardProps {
   name: string;
@@ -35,62 +27,62 @@ export const ApiaryCard = memo(function ApiaryCard({
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${tag}`}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        !hasLocation && styles.cardWarning,
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
-      <View style={styles.top}>
-        <Text style={styles.title}>{name}</Text>
-        <MaterialCommunityIcons name="chevron-right" size={26} color={colors.textMuted} />
+      <View style={styles.plate}>
+        <MaterialCommunityIcons name="beehive-outline" size={26} color={colors.onHoneySoft} />
       </View>
-      {hasLocation ? (
-        <View style={styles.line}>
-          <MaterialCommunityIcons name="map-marker-outline" size={20} color={colors.success} />
-          <Text style={styles.ok}>{tag}</Text>
-        </View>
-      ) : (
-        <View style={styles.warning}>
-          <MaterialCommunityIcons name="alert-outline" size={20} color={colors.warning} />
-          <Text style={styles.warningText}>{tag}</Text>
-        </View>
-      )}
+      <View style={styles.body}>
+        <Text style={styles.title}>{name}</Text>
+        {hasLocation ? (
+          <View style={styles.line}>
+            <MaterialCommunityIcons name="map-marker-outline" size={18} color={colors.textMuted} />
+            <Text style={styles.muted}>{tag}</Text>
+          </View>
+        ) : (
+          <View style={styles.line}>
+            <View style={styles.dot} />
+            <Text style={styles.warning}>{tag}</Text>
+          </View>
+        )}
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textMuted} />
     </Pressable>
   );
 });
 
-const CARD_BORDER = 1;
+const PLATE_SIZE = 48;
+const DOT_SIZE = 8;
 
 const styles = StyleSheet.create({
   card: {
-    gap: spacing.sm,
-    padding: spacing.screen,
-    borderRadius: radius.lg,
-    borderWidth: CARD_BORDER,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    ...shadows.card,
-  },
-  cardWarning: {
-    borderWidth: CONTROL_BORDER,
-    borderColor: colors.warning,
-    padding: spacing.screen - (CONTROL_BORDER - CARD_BORDER),
-  },
-  pressed: { backgroundColor: colors.surfaceAlt, transform: [{ scale: PRESS_SCALE }] },
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  title: { ...typography.subtitle, flex: 1, color: colors.text },
-  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  ok: { ...typography.bodyStrong, color: colors.success },
-  warning: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    // Kartın köşesiyle uyumlu (iç köşe = dış köşe − iç boşluk; 24 − 20 ≈ küçük köşe).
-    borderRadius: radius.sm,
-    backgroundColor: colors.warningBackground,
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  warningText: { ...typography.bodyStrong, flex: 1, color: colors.onPrimarySoft },
+  pressed: { backgroundColor: colors.surfaceAlt, transform: [{ scale: PRESS_SCALE }] },
+  plate: {
+    width: PLATE_SIZE,
+    height: PLATE_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.plate,
+    backgroundColor: colors.honeySoft,
+  },
+  body: { flex: 1, gap: 2 },
+  title: { ...typography.subtitle, color: colors.text },
+  line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  muted: { ...typography.caption, flex: 1, color: colors.textMuted },
+  dot: {
+    width: DOT_SIZE,
+    height: DOT_SIZE,
+    borderRadius: DOT_SIZE / 2,
+    backgroundColor: colors.warning,
+  },
+  warning: { ...typography.captionStrong, flex: 1, color: colors.warning },
 });

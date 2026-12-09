@@ -1,5 +1,5 @@
 import { renderWithProviders, screen } from '@/test-utils/render';
-import { colors } from '@/theme';
+import { colors, typography } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -16,7 +16,7 @@ describe('AppText', () => {
       </AppText>,
     );
     expect(screen.getByRole('header', { name: 'Uyarı' })).toHaveStyle({
-      fontSize: 28,
+      fontSize: typography.title.fontSize,
       color: colors.danger,
       textAlign: 'center',
     });
