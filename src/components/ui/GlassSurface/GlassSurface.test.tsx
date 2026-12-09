@@ -18,7 +18,7 @@ describe('GlassSurface', () => {
     expect(screen.getByText('Arılıklar')).toBeOnTheScreen();
   });
 
-  it('Android’de bulanıklık yerine neredeyse opak düz renk kullanır', async () => {
+  it('Android’de bulanıklık hedefi yokken neredeyse opak düz renk kullanır', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
     await renderWithProviders(
       <GlassSurface tone="header" testID="cam">

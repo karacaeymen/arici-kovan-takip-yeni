@@ -1,12 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../../../i18n';
 import type { IconName } from '../../../components/ui/Button/Button';
 import { GlassSurface } from '../../../components/ui/GlassSurface/GlassSurface';
+import { GlassTarget, GlassTargetProvider } from '../../../components/ui/GlassSurface/GlassTarget';
 import { colors, spacing, typography } from '../../../theme';
 import { GlassTabBar } from '../components/GlassTabBar';
 import { SyncBanner } from '../components/SyncBanner';
@@ -51,6 +53,25 @@ export function tabOptions(tab: Tab) {
 
 /** Yüzen cam sekme çubuğu (`<Tabs tabBar={renderTabBar}>`). */
 export const renderTabBar = (props: BottomTabBarProps) => <GlassTabBar {...props} />;
+
+/** Sekmeleri saran cam sağlayıcısı: Android'de başlık ve çubuk odaktaki ekranı bulanıklaştırır. */
+export const TabsGlass = GlassTargetProvider;
+
+function TabScene({ children }: { children: ReactNode }) {
+  return <GlassTarget focused={useIsFocused()}>{children}</GlassTarget>;
+}
+
+/** Her sekme ekranını bulanıklık hedefine sarar (`<Tabs screenLayout={renderTabScene}>`). */
+export const renderTabScene = ({ children }: { children: ReactNode }) => (
+  <TabScene>{children}</TabScene>
+);
+
+/** `<Tabs {...tabsProps}>`: cam başlık, ekran sarmalayıcısı ve yüzen çubuk bir arada. */
+export const tabsProps = () => ({
+  screenOptions: tabsScreenOptions,
+  screenLayout: renderTabScene,
+  tabBar: renderTabBar,
+});
 
 /** Bütün sekmelerin ortak ayarı: senkron şeritli cam başlık, içeriğin üstünde. */
 export const tabsScreenOptions = {
