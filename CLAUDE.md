@@ -52,6 +52,14 @@ Route 30 · backend `index.ts` 25 · backend `*.route.ts` 80 · Screen/Component
 - Gizli değerler yalnızca `.env.local` / EAS secrets'ta; repoda yalnızca değersiz `.env.example`.
 - Satır sonları LF (`.gitattributes`).
 
+## Tasarım skill'leri
+`.claude/skills/` altında iki dış skill var: `emil-design-eng` ve `make-interfaces-feel-better` (bkz. `.claude/skills/README.md`). İkisi de web için yazılmıştır; bu projede yalnızca cilalama ve inceleme için kullanılır ve aşağıdaki kurallar onlardan önce gelir:
+- **Tema değişmez.** Renk, yazı tipi, boyut, köşe, gölge ve boşluk yalnızca `src/theme/*`'tan gelir; tasarım kaynağı `docs/tasarim/MOBILE-DESIGN.md`'dir. Skill yeni bir renk, yazı tipi ya da ölçek önerirse uygulanmaz; en yakın tema değeri kullanılır, tema eksikse önce tasarım dosyası güncellenir.
+- **Web kuralları React Native'e çevrilir.** Hover yoktur; geri bildirim `Pressable`'ın basılı durumundadır. `box-shadow` → `theme/radius.ts`'teki `shadows`; `tabular-nums` → `typography.number`; CSS geçişleri → React Native `Animated` (yerel sürücüyle). Font smoothing, `will-change`, `clip-path` gibi yalnızca CSS'e ait kurallar atlanır.
+- **Saha önce gelir.** Dokunma alanı en az `MIN_TOUCH_SIZE` (56), gövde yazısı en az 17. Animasyon kısa (≤ 250 ms) ve işlevseldir; telefonda "hareketi azalt" açıksa (`AccessibilityInfo.isReduceMotionEnabled`) animasyon kapatılır.
+- **Yeni paket yok.** Skill Reanimated, Motion ya da başka bir kütüphane önerirse eklenmez; gerekirse önce `TODO.md`'ye yazılır.
+- Katman, boyut ve i18n kuralları aynen geçerlidir; skill önerisi bunları aşamaz.
+
 ## Komutlar
 ```bash
 npm install
