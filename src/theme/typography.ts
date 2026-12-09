@@ -1,6 +1,6 @@
 import type { TextStyle } from 'react-native';
 
-// Yazı (tasarım v3 "Zeytinlik", 2026-12-09; docs/tasarim/MOBILE-DESIGN.md). Tek aile:
+// Yazı (tasarım v3/v4, 2026-12-09; docs/tasarim/MOBILE-DESIGN.md). Tek aile:
 // Schibsted Grotesk (Türkçe karakterleri destekler). Başlıklar kalın ve hafif sıkı, gövde normal.
 // Kalınlık `fontWeight` ile değil yazı tipi dosyasıyla verilir: Android'de özel yazı tipiyle
 // `fontWeight` birlikte kullanılınca yanlış dosya seçilebilir. Gövde en az 17.

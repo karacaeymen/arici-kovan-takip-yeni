@@ -6,6 +6,19 @@ Tasarım kararlarının kalıcı kaydı. Arayüzle ilgili her işten önce okunu
 - Prototip ve bütün değerler: `docs/tasarim/prototip.html` (değerler dosyanın başındaki `:root` bloğunda; tarayıcıda açılır)
 - Durum: sürüm 0.1, Faruk onayladı (2026-11-24). Değerler `src/theme/*` dosyalarına, ortak bileşenler `src/components/ui/*`'a işlendi (T0.8).
 
+## Tasarım v4 "Bal, cam" (2026-12-09, Eymen)
+
+v3'ün düzeni ve yazı tipi kaldı; yeşil bırakıldı, renkler tatlı bal tonlarına döndü ve iPhone'daki gibi cam (yarı saydam, bulanık) yüzeyler eklendi. Çizim: tasarım sayfasındaki "D · Bal, cam". Geçerli değerler `src/theme/*`'tadır.
+
+| Konu | v4 kararı |
+|---|---|
+| Renkler | Bal sarısı `#F0B429` (birincil düğme, yüzen düğme, seçili çip), üstünde koyu kahve `#2A1D00`; açık bal `#FCE7B6` (etkin sekme), plaka `#FCE6AE` (üstünde `#5A3F00`); koyu bal `#6B4A00` (ikonlar). Zemin krem `#FCF7EE`, kart `#FFFFFF`, kenar `#EFE3CA`, giriş kenarı `#8A7A5C`, yazı `#2A2114`, soluk yazı `#6B5D45`. Uyarı turuncusu `#9A4300` |
+| Cam | Üst başlık ve sekme çubuğu `GlassSurface`: iOS'ta bulanıklık (`expo-blur`, yoğunluk 60) + yarı saydam krem/beyaz katman; Android'de bulanıklık zayıf ve pahalı olduğu için `#FFFCF5` %96 opak düz renk. Başlığın altında ince çizgi |
+| Sekme çubuğu | Yüzen hap: kenarlardan 20, alttan güvenli alan + 8, yükseklik 68; beyaz ince kenar ve yumuşak bal gölgesi. Etkin sekme açık bal hap |
+| Ana eylem | Sekme ekranlarında sağ altta, çubuğun üstünde yüzen bal düğme (`FloatingButton`, 56 yükseklik, tam yuvarlak). İçerik çubuğun ve düğmenin altında kalmasın diye liste altına boşluk bırakılır |
+| Hareket | Değişmedi: basılı zemin ve %2 küçülme; süs amaçlı animasyon yok |
+| Risk | Bal düğmenin kenarı açık zeminde zayıf: gölge ve beyaz kenarla ayrılır. Android'de cam görünümü yok, düz yüzey; iki platform bilerek farklı |
+
 ## Tasarım v3 "Zeytinlik" (2026-12-09, Eymen)
 
 v2 hazır şablon gibi göründüğü için üç yön çizildi (saha defteri, güneşte okunur, zeytinlik); Eymen zeytinliği seçti. Geçerli değerler `src/theme/*`'tadır; v2 ve 0.1 tabloları kayıt içindir.

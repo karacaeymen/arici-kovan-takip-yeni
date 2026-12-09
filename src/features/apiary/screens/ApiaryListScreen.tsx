@@ -1,28 +1,35 @@
 import { useRouter } from 'expo-router';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { useContext } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '../../../components/ui/Button/Button';
 import { EmptyState } from '../../../components/ui/EmptyState/EmptyState';
+import { FloatingButton } from '../../../components/ui/FloatingButton/FloatingButton';
 import { t } from '../../../i18n';
-import { colors, spacing, typography } from '../../../theme';
+import { colors, CONTROL_HEIGHT, spacing, TAB_BAR_CLEARANCE, typography } from '../../../theme';
 import { ApiaryCard } from '../components/ApiaryCard';
 import { useApiaries } from '../hooks/useApiaries';
 
 const Gap = () => <View style={styles.gap} />;
 
-/** Arılıklar sekmesi (TODO.md T2.2): işletmenin arılıkları; altta "Arılık ekle". */
+/** Arılıklar sekmesi (TODO.md T2.2): işletmenin arılıkları; sağ altta yüzen "Arılık ekle".
+ * Liste cam başlığın ve yüzen sekme çubuğunun altından kayar (tasarım v4). */
 export function ApiaryListScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const { loaded, apiaries } = useApiaries();
+  const bottom = insets.bottom + TAB_BAR_CLEARANCE;
   const add = () => router.push('/apiaries/new');
 
   if (!loaded) return <View style={styles.screen} />;
 
   if (apiaries.length === 0) {
     return (
-      <View style={[styles.screen, styles.center]}>
+      <View
+        style={[styles.screen, styles.center, { paddingTop: headerHeight, paddingBottom: bottom }]}
+      >
         <EmptyState
           icon="beehive-outline"
           title={t('apiary.list.emptyTitle')}
@@ -39,7 +46,14 @@ export function ApiaryListScreen() {
       <FlatList
         data={apiaries}
         keyExtractor={(apiary) => apiary.id}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: headerHeight + spacing.lg,
+            paddingBottom: bottom + CONTROL_HEIGHT + spacing.lg,
+          },
+        ]}
+        scrollIndicatorInsets={{ top: headerHeight, bottom }}
         ListHeaderComponent={
           <Text style={styles.count}>{t('apiary.list.count', { count: apiaries.length })}</Text>
         }
@@ -52,8 +66,8 @@ export function ApiaryListScreen() {
           />
         )}
       />
-      <View style={[styles.dock, { paddingBottom: insets.bottom + spacing.md }]}>
-        <Button label={t('apiary.list.add')} icon="plus" onPress={add} />
+      <View pointerEvents="box-none" style={[styles.fab, { bottom: bottom - spacing.sm }]}>
+        <FloatingButton label={t('apiary.list.add')} icon="plus" onPress={add} />
       </View>
     </View>
   );
@@ -62,15 +76,9 @@ export function ApiaryListScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { justifyContent: 'center' },
-  content: { padding: spacing.screen },
+  content: { paddingHorizontal: spacing.screen },
   count: { ...typography.caption, color: colors.textMuted, marginBottom: spacing.md },
   // Arılıklar ayrı kartlar (tasarım v2).
   gap: { height: spacing.md },
-  dock: {
-    paddingHorizontal: spacing.screen,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-  },
+  fab: { position: 'absolute', right: spacing.screen },
 });
