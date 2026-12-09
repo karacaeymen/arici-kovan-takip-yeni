@@ -72,7 +72,7 @@ Düzen kalıbı: üstte ad, ortada içerik, altta sabit eylem çubuğu (en çok 
 | Dokunma | En az 56 × 56; düğme ve giriş 60; sekme çubuğu 68 |
 | Gölge | Kartlarda yok. Yalnızca alt sayfa ve kayıt bildirimi. |
 | İkon | Material Community Icons, çizgi biçimi, her ikonun yanında yazı |
-| Hareket | Sistem geçişleri ve basılı hal. Süs amaçlı animasyon yok. |
+| Hareket | Sistem geçişleri ve basılı hal (basılı zemin + %2 küçülme, `PRESS_SCALE`). Süs amaçlı animasyon yok. |
 
 ## Risk kaydı
 

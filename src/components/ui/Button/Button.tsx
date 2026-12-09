@@ -7,6 +7,7 @@ import {
   CONTROL_BORDER,
   CONTROL_HEIGHT,
   MIN_TOUCH_SIZE,
+  PRESS_SCALE,
   radius,
   shadows,
   spacing,
@@ -68,6 +69,7 @@ export function Button({
         styles.base,
         styles[variant],
         pressed && styles[`${variant}Pressed`],
+        pressed && styles.pressed,
         inactive && (isText ? styles.textDisabled : styles.disabled),
       ]}
     >
@@ -107,5 +109,7 @@ const styles = StyleSheet.create({
   textPressed: { backgroundColor: colors.surfaceAlt },
   disabled: { backgroundColor: colors.disabledBackground, borderColor: 'transparent' },
   textDisabled: { backgroundColor: 'transparent' },
+  // Basılınca hafifçe küçülür (tasarım: basılı hal); renk değişimi asıl işarettir.
+  pressed: { transform: [{ scale: PRESS_SCALE }] },
   label: { ...typography.button, textAlign: 'center' },
 });
