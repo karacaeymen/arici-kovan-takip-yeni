@@ -13,7 +13,7 @@ v3'ün düzeni ve yazı tipi kaldı; yeşil bırakıldı, renkler tatlı bal ton
 | Konu | v4 kararı |
 |---|---|
 | Renkler | Bal sarısı `#F0B429` (birincil düğme, yüzen düğme, seçili çip), üstünde koyu kahve `#2A1D00`; açık bal `#FCE7B6` (etkin sekme), plaka `#FCE6AE` (üstünde `#5A3F00`); koyu bal `#6B4A00` (ikonlar). Zemin krem `#FCF7EE`, kart `#FFFFFF`, kenar `#EFE3CA`, giriş kenarı `#8A7A5C`, yazı `#2A2114`, soluk yazı `#6B5D45`. Uyarı turuncusu `#9A4300` |
-| Cam | Üst başlık ve sekme çubuğu `GlassSurface`: iOS'ta bulanıklık (`expo-blur`, yoğunluk 60) + yarı saydam krem/beyaz katman; Android'de bulanıklık zayıf ve pahalı olduğu için `#FFFCF5` %96 opak düz renk. Başlığın altında ince çizgi |
+| Cam | Üst başlık ve sekme çubuğu `GlassSurface`: iOS'ta ve web'de bulanıklık (`expo-blur`, yoğunluk 60) + yarı saydam krem/beyaz katman; Android'de bulanıklık zayıf ve pahalı olduğu için `#FFFCF5` %96 opak düz renk. Başlığın altında ince çizgi |
 | Sekme çubuğu | Yüzen hap: kenarlardan 20, alttan güvenli alan + 8, yükseklik 68; beyaz ince kenar ve yumuşak bal gölgesi. Etkin sekme açık bal hap |
 | Ana eylem | Sekme ekranlarında sağ altta, çubuğun üstünde yüzen bal düğme (`FloatingButton`, 56 yükseklik, tam yuvarlak). İçerik çubuğun ve düğmenin altında kalmasın diye liste altına boşluk bırakılır |
 | Hareket | Değişmedi: basılı zemin ve %2 küçülme; süs amaçlı animasyon yok |

@@ -5,8 +5,8 @@ import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'reac
 import { colors } from '../../../theme';
 
 // Cam yüzey (tasarım v4 "Bal, cam"): arkasındaki içerik bulanık görünür. iOS'ta gerçek bulanıklık
-// (expo-blur) ve üstünde hafif renk katmanı; Android'de ve web'de bulanıklık zayıf ve pahalı
-// olduğundan neredeyse opak düz renk. Köşe ve kenar `style` ile verilir; taşan bulanıklık kesilir.
+// (expo-blur) ve üstünde hafif renk katmanı; web'de de aynı (tarayıcının backdrop-filter'ı).
+// Android'de bulanıklık zayıf ve pahalı olduğundan neredeyse opak düz renk. Köşe ve kenar `style` ile verilir; taşan bulanıklık kesilir.
 
 export interface GlassSurfaceProps {
   /** `bar`: yüzen sekme çubuğu (daha saydam) · `header`: üst başlık. */
@@ -19,7 +19,7 @@ export interface GlassSurfaceProps {
 const BLUR_INTENSITY = 60;
 
 export function GlassSurface({ tone, style, children, testID }: GlassSurfaceProps) {
-  if (Platform.OS !== 'ios') {
+  if (Platform.OS === 'android') {
     return (
       <View testID={testID} style={[styles.base, { backgroundColor: colors.glassSolid }, style]}>
         {children}
