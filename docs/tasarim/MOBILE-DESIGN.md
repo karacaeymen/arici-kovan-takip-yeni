@@ -6,6 +6,18 @@ Tasarım kararlarının kalıcı kaydı. Arayüzle ilgili her işten önce okunu
 - Prototip ve bütün değerler: `docs/tasarim/prototip.html` (değerler dosyanın başındaki `:root` bloğunda; tarayıcıda açılır)
 - Durum: sürüm 0.1, Faruk onayladı (2026-11-24). Değerler `src/theme/*` dosyalarına, ortak bileşenler `src/components/ui/*`'a işlendi (T0.8).
 
+## Tasarım v3 "Zeytinlik" (2026-12-09, Eymen)
+
+v2 hazır şablon gibi göründüğü için üç yön çizildi (saha defteri, güneşte okunur, zeytinlik); Eymen zeytinliği seçti. Geçerli değerler `src/theme/*`'tadır; v2 ve 0.1 tabloları kayıt içindir.
+
+| Konu | v3 kararı |
+|---|---|
+| Renkler | Ana renk koyu zeytin `#33402F` (üstünde beyaz), basılı `#252F22`; açık zeytin `#E3E8D9` (etkin sekme, seçili zemin); zeytin grisi `#46553F` (ikonlar). Zemin `#F5F5EF`, kart `#FFFFFF`, kenar `#DCDDD2`, giriş kenarı `#7A8073`, yazı `#1E231C`, soluk yazı `#5B6356`. Bal yalnızca küçük vurguda: plaka ve logo `#F3E3BF`, üstünde `#5A3F00`. Uyarı turuncusu `#9A4300` |
+| Yazı | Tek aile Schibsted Grotesk 400/600/700. Ekran başlığı 32/38 kalın (−0,6 aralık), bölüm başlığı 24/30, kart başlığı 20/26 yarı kalın, gövde 17/26, düğme 17/24 yarı kalın |
+| Ölçü | Kontroller 56 dp; köşe 14 kontroller, 16 kart, 12 plaka; kartlarda gölge yok, 1 dp kenar |
+| Arılık kartı | Solda 48 dp bal plaka (kovan sayısı gelene kadar kovan simgesi), ad, altında konum durumu. Konum yoksa kart değişmez; alt satır turuncu nokta ve yazıyla uyarır |
+| Hareket | Basılı hal: basılı zemin ve %2 küçülme (`PRESS_SCALE`). Süs amaçlı animasyon yok |
+
 ## Tasarım v2 (2026-12-07, Eymen)
 
 Google Stitch'te yeniden tasarlandı (7 ekran: giriş, kod, Ana Sayfa, Arılıklar, kovan listesi, kraliçe, Ayarlar; brif `TASARIM_BRIFI_v2.md`). Aşağıdaki "Tasarım sistemi (özet)" tablosu 0.1'in kaydıdır; geçerli değerler `src/theme/*` ve bu bölümdedir.

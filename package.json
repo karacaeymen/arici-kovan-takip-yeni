@@ -27,8 +27,7 @@
     "functions:serve": "supabase functions serve"
   },
   "dependencies": {
-    "@expo-google-fonts/pt-sans": "^0.4.1",
-    "@expo-google-fonts/pt-serif": "^0.4.1",
+    "@expo-google-fonts/schibsted-grotesk": "^0.4.2",
     "@expo/metro-runtime": "~58.0.15",
     "@expo/vector-icons": "^15.0.2",
     "@sentry/react-native": "~8.28.1",

@@ -28,9 +28,9 @@ describe('FontGate', () => {
     expect(screen.getByText('uygulama')).toBeOnTheScreen();
     expect(mockUseFonts).toHaveBeenCalledWith(
       expect.objectContaining({
-        PTSans_400Regular: expect.anything(),
-        PTSans_700Bold: expect.anything(),
-        PTSerif_700Bold: expect.anything(),
+        SchibstedGrotesk_400Regular: expect.anything(),
+        SchibstedGrotesk_600SemiBold: expect.anything(),
+        SchibstedGrotesk_700Bold: expect.anything(),
       }),
     );
   });
