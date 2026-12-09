@@ -3,11 +3,20 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../../../i18n';
-import { colors, CONTROL_BORDER, radius, shadows, spacing, typography } from '../../../theme';
+import {
+  colors,
+  CONTROL_BORDER,
+  PRESS_SCALE,
+  radius,
+  shadows,
+  spacing,
+  typography,
+} from '../../../theme';
 
 // Arılık listesindeki kart (TODO.md T2.2; tasarım v2 "Arılıklar"): büyük ad ve konum durumu
 // (ikon + yazı). Konum yoksa kart turuncu kenarlı ve uyarı şeritli: o arılık için hava uyarısı
-// gelmez. Kovan sayısı ve son ziyaret T2.3 ve T3.x'te eklenecek.
+// gelmez. Uyarılı kartın kenarı kalın olduğu için iç boşluğu o kadar azaltılır; böylece iki
+// kartın yazıları aynı hizada kalır. Kovan sayısı ve son ziyaret T2.3 ve T3.x'te eklenecek.
 
 export interface ApiaryCardProps {
   name: string;
@@ -51,18 +60,24 @@ export const ApiaryCard = memo(function ApiaryCard({
   );
 });
 
+const CARD_BORDER = 1;
+
 const styles = StyleSheet.create({
   card: {
     gap: spacing.sm,
     padding: spacing.screen,
     borderRadius: radius.lg,
-    borderWidth: 1,
+    borderWidth: CARD_BORDER,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     ...shadows.card,
   },
-  cardWarning: { borderWidth: CONTROL_BORDER, borderColor: colors.warning },
-  pressed: { backgroundColor: colors.surfaceAlt },
+  cardWarning: {
+    borderWidth: CONTROL_BORDER,
+    borderColor: colors.warning,
+    padding: spacing.screen - (CONTROL_BORDER - CARD_BORDER),
+  },
+  pressed: { backgroundColor: colors.surfaceAlt, transform: [{ scale: PRESS_SCALE }] },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   title: { ...typography.subtitle, flex: 1, color: colors.text },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -73,7 +88,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radius.md,
+    // Kartın köşesiyle uyumlu (iç köşe = dış köşe − iç boşluk; 24 − 20 ≈ küçük köşe).
+    borderRadius: radius.sm,
     backgroundColor: colors.warningBackground,
   },
   warningText: { ...typography.bodyStrong, flex: 1, color: colors.onPrimarySoft },

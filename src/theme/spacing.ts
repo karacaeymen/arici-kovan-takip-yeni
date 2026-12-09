@@ -17,5 +17,7 @@ export const MIN_TOUCH_SIZE = 56;
 export const CONTROL_HEIGHT = 56;
 /** Sekme çubuğu yüksekliği (alt güvenli alan hariç). */
 export const TAB_BAR_HEIGHT = 72;
+/** Basılı haldeki küçülme: dokunmanın "duyulduğunu" gösterir (animasyon değil, anlık). */
+export const PRESS_SCALE = 0.98;
 /** Dokunulabilir öğelerin (giriş, ikincil düğme, çip) kenarlık kalınlığı. */
 export const CONTROL_BORDER = 2;
