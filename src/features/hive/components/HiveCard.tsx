@@ -116,7 +116,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.plate,
     backgroundColor: colors.honeySoft,
   },
-  number: { ...typography.number, color: colors.onHoneySoft },
+  // Tek numara hizalanmaz; tabular-nums Schibsted'de noktayı genişletip "No . 1" yapıyordu.
+  number: { ...typography.number, fontVariant: [], color: colors.onHoneySoft },
   name: { ...typography.subtitle, color: colors.text },
   apiary: { ...typography.body, color: colors.textMuted },
   tag: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.full },

@@ -5,6 +5,7 @@ import { t } from '../../../i18n';
 // Ekranın üstündeki senkron şeridi (TODO.md T1.9). Yalnızca props alır; durumu bilen
 // `useSyncStatus`'tur. Her şey yolundayken (idle) görünmez. Görünümü ortak `OfflineBanner`'dır;
 // ton ve ikonlar tasarım v2'den (çevrimdışı: açık turuncu şerit, bulut ikonu).
+// Gönderim sürerken şerit nötr (bal zemin): v4 paletinde mavi bilgi şeridi ayrıksı duruyordu.
 
 export type SyncBannerStatus =
   'idle' | 'syncing' | 'offline' | 'error' | 'signedOut' | 'updateRequired';
@@ -18,7 +19,7 @@ export interface SyncBannerProps {
 }
 
 const LOOK: Record<Exclude<SyncBannerStatus, 'idle'>, { tone: BannerTone; icon: IconName }> = {
-  syncing: { tone: 'info', icon: 'sync' },
+  syncing: { tone: 'neutral', icon: 'sync' },
   offline: { tone: 'warning', icon: 'cloud-off-outline' },
   error: { tone: 'warning', icon: 'sync-alert' },
   updateRequired: { tone: 'warning', icon: 'cellphone-arrow-down' },
