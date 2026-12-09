@@ -1,16 +1,21 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import type { BottomTabBarProps } from 'expo-router/tabs';
+import { StyleSheet, Text, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '../../../i18n';
 import type { IconName } from '../../../components/ui/Button/Button';
-import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '../../../theme';
+import { GlassSurface } from '../../../components/ui/GlassSurface/GlassSurface';
+import { colors, spacing, typography } from '../../../theme';
+import { GlassTabBar } from '../components/GlassTabBar';
 import { SyncBanner } from '../components/SyncBanner';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 
 // Sekmelerin ortak başlığı (TODO.md T1.9): üstte senkron şeridi (gerekiyorsa), altında sayfa
 // başlığı. `(tabs)/_layout.tsx` bunu `header` olarak verir. Şeride basınca senkron ayrıntıları açılır.
+// Tasarım v4 "Bal, cam": başlık yarı saydam cam yüzeydir ve içeriğin üstünde durur (`headerTransparent`);
+// sekme çubuğu yüzen camdır (`GlassTabBar`). Sekme ekranları üstte başlık, altta çubuk kadar boşluk bırakır.
 
 type Tab = 'index' | 'apiaries' | 'settings';
 
@@ -20,15 +25,9 @@ const TABS: Record<Tab, { title: () => string; icon: IconName }> = {
   settings: { title: () => t('tabs.settings'), icon: 'cog-outline' },
 };
 
-/** Sekme ikonu. Etkin sekmenin bütün alanı açık bal zeminlidir (tasarım v2, `tabsScreenOptions`). */
-function TabIcon({ name, focused }: { name: IconName; focused: boolean }) {
-  return (
-    <MaterialCommunityIcons
-      name={name}
-      size={26}
-      color={focused ? colors.onPrimarySoft : colors.textMuted}
-    />
-  );
+/** Sekme ikonu; rengini cam sekme çubuğu verir (etkin sekme koyu, diğerleri soluk). */
+function TabIcon({ name, color }: { name: IconName; color: string }) {
+  return <MaterialCommunityIcons name={name} size={24} color={color} />;
 }
 
 /**
@@ -39,30 +38,23 @@ export function tabOptions(tab: Tab) {
   const { title, icon } = TABS[tab];
   return {
     title: title(),
-    tabBarIcon: ({ focused }: { focused: boolean }) => <TabIcon name={icon} focused={focused} />,
+    tabBarIcon: ({ focused, color }: { focused: boolean; color?: ColorValue | null }) => (
+      <TabIcon
+        name={icon}
+        color={
+          typeof color === 'string' ? color : focused ? colors.onPrimarySoft : colors.textMuted
+        }
+      />
+    ),
   };
 }
 
-/** Bütün sekmelerin ortak ayarı: senkron şeritli başlık ve tasarımdaki sekme çubuğu. */
+/** Yüzen cam sekme çubuğu (`<Tabs tabBar={renderTabBar}>`). */
+export const renderTabBar = (props: BottomTabBarProps) => <GlassTabBar {...props} />;
+
+/** Bütün sekmelerin ortak ayarı: senkron şeritli cam başlık, içeriğin üstünde. */
 export const tabsScreenOptions = {
-  tabBarActiveTintColor: colors.onPrimarySoft,
-  tabBarInactiveTintColor: colors.textMuted,
-  tabBarActiveBackgroundColor: colors.primarySoft,
-  tabBarLabelStyle: typography.label,
-  tabBarStyle: {
-    backgroundColor: colors.surface,
-    borderTopColor: colors.border,
-    borderTopWidth: 2,
-    paddingHorizontal: spacing.sm,
-    paddingTop: spacing.sm,
-  },
-  tabBarItemStyle: {
-    minHeight: MIN_TOUCH_SIZE,
-    marginHorizontal: spacing.xs,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.md,
-    overflow: 'hidden' as const,
-  },
+  headerTransparent: true,
   sceneStyle: { backgroundColor: colors.background },
   header: ({ options }: { options: { title?: string } }) => (
     <TabsHeader title={options.title ?? ''} />
@@ -79,7 +71,7 @@ export function TabsHeader({ title }: TabsHeaderProps) {
   const sync = useSyncStatus();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <GlassSurface tone="header" style={[styles.container, { paddingTop: insets.top }]}>
       <SyncBanner
         status={sync.status}
         issue={sync.issue}
@@ -91,12 +83,12 @@ export function TabsHeader({ title }: TabsHeaderProps) {
           {title}
         </Text>
       </View>
-    </View>
+    </GlassSurface>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: colors.background },
+  container: { borderBottomWidth: 1, borderBottomColor: colors.glassHairline },
   titleBar: { paddingHorizontal: spacing.screen, paddingVertical: spacing.md },
   title: { ...typography.title, color: colors.text },
 });

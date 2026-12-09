@@ -4,7 +4,7 @@ import { SchibstedGrotesk_700Bold } from '@expo-google-fonts/schibsted-grotesk/7
 import { useFonts } from 'expo-font';
 import type { ReactNode } from 'react';
 
-// Uygulamanın yazı tipini (Schibsted Grotesk 400/600/700; tasarım v3 "Zeytinlik") açılışta
+// Uygulamanın yazı tipini (Schibsted Grotesk 400/600/700; tasarım v3/v4) açılışta
 // yükler; yüklenene kadar ekran çizilmez. Yükleme başarısız olursa uygulama sistem yazı tipiyle
 // açılır (kayıt yapmayı engellemez). Kalınlıklar ayrı ayrı import edilir: paketin kökünden almak
 // bütün dosyaları uygulamaya ekler. Kök `_layout.tsx` bununla sarılır (TODO.md T0.8).
