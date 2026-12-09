@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { t } from '../../../i18n';
 import { colors, PRESS_SCALE, radius, spacing, typography } from '../../../theme';
 
-// Arılık listesindeki kart (TODO.md T2.2; tasarım v3 "Zeytinlik"): solda bal rengi plaka, ortada
+// Arılık listesindeki kart (TODO.md T2.2; tasarım v3–v4): solda bal rengi plaka, ortada
 // büyük ad ve altında konum durumu. Konum yoksa kart aynı kalır, alt satır turuncu nokta ve
 // yazıyla uyarır: o arılık için hava uyarısı gelmez. Plakaya kovan sayısı T2.3/T3.x'te gelecek;
 // o zamana kadar plakada kovan simgesi durur.

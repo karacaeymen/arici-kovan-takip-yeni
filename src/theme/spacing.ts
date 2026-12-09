@@ -15,8 +15,11 @@ export const spacing = {
 export const MIN_TOUCH_SIZE = 56;
 /** Düğme ve giriş kutusu yüksekliği. */
 export const CONTROL_HEIGHT = 56;
-/** Sekme çubuğu yüksekliği (alt güvenli alan hariç). */
-export const TAB_BAR_HEIGHT = 72;
+/** Sekme çubuğu yüksekliği (alt güvenli alan hariç). Cam çubuk yüzer: altında 8, ekran kenarından 20. */
+export const TAB_BAR_HEIGHT = 68;
+/** Sekme ekranlarında içeriğin altına bırakılacak boşluk (alt güvenli alan hariç): yüzen çubuk,
+ * altındaki boşluk ve bir nefes payı. Liste son öğesi çubuğun altında kalmasın. */
+export const TAB_BAR_CLEARANCE = TAB_BAR_HEIGHT + 8 + 16;
 /** Basılı haldeki küçülme: dokunmanın "duyulduğunu" gösterir (animasyon değil, anlık). */
 export const PRESS_SCALE = 0.98;
 /** Dokunulabilir öğelerin (giriş, ikincil düğme, çip) kenarlık kalınlığı. */

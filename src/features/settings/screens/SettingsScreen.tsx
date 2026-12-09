@@ -1,10 +1,13 @@
 import { useRouter } from 'expo-router';
+import { HeaderHeightContext } from 'expo-router/react-navigation';
+import { useContext } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '../../../components/ui/Button/Button';
 import { ListItem } from '../../../components/ui/ListItem/ListItem';
 import { t } from '../../../i18n';
-import { colors, spacing, typography } from '../../../theme';
+import { colors, spacing, TAB_BAR_CLEARANCE, typography } from '../../../theme';
 import { SettingsMenuItem } from '../components/SettingsMenuItem';
 import { useAccount } from '../hooks/useAccount';
 import { useSyncStatus } from '../hooks/useSyncStatus';
@@ -14,6 +17,8 @@ import { useSyncStatus } from '../hooks/useSyncStatus';
 
 export function SettingsScreen() {
   const router = useRouter();
+  const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  const insets = useSafeAreaInsets();
   const sync = useSyncStatus();
   const account = useAccount();
 
@@ -30,7 +35,13 @@ export function SettingsScreen() {
   const syncHealthy = sync.status === 'idle' || sync.status === 'syncing';
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: headerHeight + spacing.lg, paddingBottom: insets.bottom + TAB_BAR_CLEARANCE },
+      ]}
+    >
       <View style={styles.section}>
         <SettingsMenuItem
           icon={syncHealthy ? 'sync' : 'sync-alert'}
@@ -72,7 +83,7 @@ export function SettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.screen, gap: spacing.md },
+  content: { paddingHorizontal: spacing.screen, gap: spacing.md },
   // Satırlar ayrı kartlar (tasarım v2).
   section: { gap: spacing.sm },
   sectionTitle: { ...typography.heading, color: colors.text, marginTop: spacing.md },
