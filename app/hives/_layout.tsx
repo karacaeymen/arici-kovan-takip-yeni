@@ -5,6 +5,7 @@ import { SessionGate } from '@/features/auth/screens/SessionGate';
 import { hiveBulkCreateTitle } from '@/features/hive/screens/HiveBulkCreateScreen';
 import { hiveCreateTitle } from '@/features/hive/screens/HiveCreateScreen';
 import { hiveListTitle } from '@/features/hive/screens/HiveListScreen';
+import { hiveRelocateTitle } from '@/features/hive/screens/HiveRelocateScreen';
 import { queenHistoryTitle } from '@/features/queen/screens/QueenHistoryScreen';
 import { stackProps } from '@/features/settings/screens/StackHeader';
 import { reportScreenError } from '@/lib/observability/report';
@@ -22,6 +23,7 @@ export default function HivesLayout() {
         <Stack.Screen name="index" options={{ title: hiveListTitle() }} />
         <Stack.Screen name="new" options={{ title: hiveCreateTitle() }} />
         <Stack.Screen name="bulk-new" options={{ title: hiveBulkCreateTitle() }} />
+        <Stack.Screen name="relocate" options={{ title: hiveRelocateTitle() }} />
         <Stack.Screen name="[id]/queen" options={{ title: queenHistoryTitle() }} />
       </Stack>
     </SessionGate>

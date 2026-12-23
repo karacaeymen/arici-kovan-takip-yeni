@@ -336,7 +336,31 @@
       "cancel": "Vazgeç",
       "changeStatus": "Durumu değiştir",
       "sheetTitle": "Seçilen kovanların durumu",
-      "failed": "Durum değiştirilemedi. Tekrar dene."
+      "failed": "Durum değiştirilemedi. Tekrar dene.",
+      "relocate": "Başka arılığa taşı"
+    },
+    "relocate": {
+      "title": "Kovan taşı",
+      "count": "{{count}} kovan taşınacak",
+      "numbers": "No. {{numbers}}",
+      "numbersMore": "No. {{numbers}} ve {{count}} kovan daha",
+      "from": "Şu an: {{names}}",
+      "target": "Hangi arılığa?",
+      "current": "Şu anki arılık",
+      "notes": "Not",
+      "notesPlaceholder": "Ör. Kekik için yaylaya",
+      "notesHint": "İsteğe bağlı",
+      "save": "Taşı",
+      "noTargetsTitle": "Başka arılık yok",
+      "noTargetsMessage": "Kovan taşımak için önce Arılıklar sekmesinden ikinci bir arılık ekle.",
+      "missingTitle": "Kovan bulunamadı",
+      "missingMessage": "Taşınacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+      "errors": {
+        "target_required": "Kovanların taşınacağı arılığı seç.",
+        "target_same": "Seçilen kovanlar zaten bu arılıkta.",
+        "notes_too_long": "Not en fazla 2000 karakter olabilir.",
+        "unknown": "Taşınamadı. Tekrar dene."
+      }
     }
   },
   "queen": {

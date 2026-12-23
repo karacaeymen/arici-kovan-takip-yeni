@@ -40,6 +40,13 @@ export type RemoteApplyResult = 'applied' | 'stale';
  */
 export type LiveQuery<T> = Pick<AnySQLiteSelect, '_'> & Pick<Promise<T>, 'then'> & { all(): T };
 
+/** Saatten zaman damgası üretir; önceki damgadan geri ya da eşit kalırsa 1 ms ileri alır (LWW). */
+export function nextStamp(clock: RepositoryClock, previous?: string): string {
+  const now = clock.now().getTime();
+  const floor = previous === undefined ? -Infinity : Date.parse(previous) + 1;
+  return new Date(Math.max(now, floor)).toISOString();
+}
+
 type SyncedTable = SQLiteTable & {
   id: SQLiteColumn;
   updatedAt: SQLiteColumn;
@@ -59,12 +66,7 @@ export function createSyncedRepository<T extends SyncedRecord>(
   const find = (ex: LocalExecutor, id: string) =>
     ex.select().from(table).where(eq(table.id, id)).get() as T | undefined;
 
-  /** Saatten zaman damgası üretir; önceki damgadan geri ya da eşit kalırsa 1 ms ileri alır (LWW). */
-  const stamp = (previous?: string): string => {
-    const now = clock.now().getTime();
-    const floor = previous === undefined ? -Infinity : Date.parse(previous) + 1;
-    return new Date(Math.max(now, floor)).toISOString();
-  };
+  const stamp = (previous?: string): string => nextStamp(clock, previous);
 
   const write = (record: T, isNew: boolean): T => {
     db.transaction((tx) => {
