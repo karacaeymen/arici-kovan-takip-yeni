@@ -44,14 +44,14 @@ describe('HiveListScreen', () => {
     });
   });
 
-  it('kovana dokununca kraliçe ekranına gider', async () => {
+  it('kovana dokununca kovan detayına gider', async () => {
     mockUseHiveList.mockReturnValue(createHiveListView({ items: items(2) }));
     await renderWithProviders(<HiveListScreen apiaryId={null} />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'No. 2' }));
 
     expect(mockRouter.push).toHaveBeenCalledWith({
-      pathname: '/hives/[id]/queen',
+      pathname: '/hives/[id]',
       params: { id: 'kovan-2' },
     });
   });
