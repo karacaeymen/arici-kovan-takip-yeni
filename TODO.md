@@ -214,7 +214,8 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 - **T2.6 kovan taşıma (2026-12-23, Eymen/Claude; Eymen'in kararıyla Faruk'tan alındı)**: kovan listesinde seçim çubuğuna "Başka arılığa taşı" eklendi; seçilen kovanlar (tek ya da toplu) `hives/relocate?ids=…` ekranında hedef arılık ve isteğe bağlı notla taşınır. Taşıma kaydı ve kovanın arılık güncellemesi `RelocationRepository.relocate` içinde **tek transaction'da**, ikisi birlikte kuyruğa alınır; kovanlardan biri silinmiş ya da başka arılığa geçmişse hiçbiri taşınmaz. Hedefte zaten olan kovanlar atlanır. Testler yeşil, PR incelemesi bekliyor; Android ve iOS'ta denenmedi. Kovan detayından tek kovan taşıma T3.6 ile eklenecek; taşıma geçmişini gösteren ekran yok (kayıtlar `relocations`'ta, T3.6 kovan detayında gösterilebilir).
 - **T2.7 QR etiket PDF'i (2026-12-23, Eymen/Claude; Eymen'in kararıyla Faruk'tan alındı)**: kovan listesinde seçim çubuğuna "QR etiket" eklendi (yanında "Taşı"); `hives/qr-print?ids=…` ekranı ilk etiketin önizlemesini, etiket boyunu (büyük: A4'te 2 × 4, küçük: 3 × 7 = 63,5 × 38,1 mm hazır etiket kâğıdı) ve sayfa sayısını gösterir. "PDF oluştur ve paylaş" etiketleri HTML olarak çizer, `expo-print` ile A4 PDF'e çevirir ve `expo-sharing` ile paylaşım penceresini açar (yazıcı, WhatsApp, Drive). QR içeriği `aricikovantakip://hive/<kimlik>`: etikete her zaman mağaza şeması yazılır, okurken dev/test şeması da kabul edilir (`parseQrPayload`, T2.8 kullanacak). **Yeni paketler** (Eymen 2026-12-23'te onayladı): `expo-print`, `expo-sharing` (Expo SDK paketleri, Expo Go'da çalışır), `qrcode` (saf JS, SVG üretir) + `@types/qrcode`; `npm install` gerekir. Testler yeşil; Android ve iOS'ta denenmedi, gerçek yazıcıda ve telefon kamerasıyla okunurluk denenmedi.
 - **T3.1 hızlı denetim formu (2026-12-23, Eymen/Claude)**: `inspections/[hiveId]/new` ekranı; bölümler ayrı bileşen (`FrameCounterSection`, `QueenStatusSection` (kraliçe durumu + koloni huyu), `VarroaCalculatorSection`, `NotesSection` (sesli not)), durum `useInspectionForm`'da, doğrulama ve kayıt `InspectionService`'te. Varroa oranı `src/domain/inspection/varroa-rate.ts` (yüz arıda akar; %2 altı düşük, %2–3 izlenmeli, %3+ yüksek). Yıkama/pudra şekerinde örnek sayısı 300 önerilir; yapışkan tablada oran hesaplanmaz. Boş form kaydedilmez. Ekrana giriş kovan detayından (T3.6) verilecek. Testler yeşil; Android ve iOS'ta denenmedi.
-- **Sıradaki görev**: T3.3–T3.5 (paralel), ardından T3.6–T3.7; T2.8 QR tarayıcı Eymen'in kararıyla sonraya bırakıldı (`expo-camera` gerekir); T4.2 içerik tabloları (Faruk) hazırlandıkça
+- **T3.3–T3.5 ilaçlama, besleme, bal sağımı (2026-12-23, Eymen/Claude; üçü paralel yazıldı)**: üç ekran da `?ids=` ile bir ya da birçok kovana tek transaction'da (`createMany`) kayıt açar; tarih GG.AA.YYYY, varsayılan bugün, gelecek tarih reddedilir; notlarda sesli yazma. **İlaçlama** (`treatments/new`): ürün `treatment_products` referans tablosundan (`data.name`, `data.withdrawalDays`; **T4.2 bu adları kullanmalı** ya da `TreatmentService.toProducts` uyarlanmalı), tablo yokken serbest ürün adı + elle arınma günü; önizleme "Bal hasadı şu tarihe kadar yapılmamalı" (`src/domain/treatment/withdrawal-period.ts`: bitiş günü + arınma günü dahil; bitmemişse başlangıçtan alt sınır). **Besleme** (`feedings/new`): besin tipi zorunlu (varsayılan yok), birim besine göre (şurup L, diğerleri kg; değiştirilebilir), toplam "12 kovan × 1,5 L = 18 L" (`src/domain/feeding/feeding-amount.ts`). **Bal sağımı** (`harvests/new`): kg ve/veya çerçeve; arınma süresindeki kovan için `WithdrawalConflictAlert` (ürün, en erken sağım günü; süren ilaç "önce bitiş tarihini gir"); "Yine de kaydet" yalnızca çakışan kovanlarda `withdrawalWarningAcknowledged = true` (`src/domain/harvest/withdrawal-conflict.ts`: ilk güvenli gün = bitiş + arınma + 1; 0 günlük ilaçta da ilaç günleri çakışır). Ekranlara giriş kovan detayından (T3.6). Testler yeşil; Android ve iOS'ta denenmedi.
+- **Sıradaki görev**: T3.6–T3.7; T2.8 QR tarayıcı Eymen'in kararıyla sonraya bırakıldı (`expo-camera` gerekir); T4.2 içerik tabloları (Faruk) hazırlandıkça
 - **Tasarım kararı**: Tasarımın kaynağı `docs/tasarim/` (MOBILE-DESIGN.md kararlar, prototip.html bütün değerler ve ekranlar, TASARIM_BRIFI.md brif). Değerler `src/theme/*.ts`'de; yeni ekranlar prototipteki düzene ve bileşenlere göre yapılır, karar değişirse önce MOBILE-DESIGN.md güncellenir.
 
 ---
@@ -536,24 +537,24 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T3.3: İlaçlama kaydı ve arınma süresi
 - **Açıklama**: Arınma süresi hesabı saf domain fonksiyonu, kayıt `TreatmentService`, ürün seçimi ayrı bileşendir.
-- **Dosyalar**: `app/treatments/new.tsx`, `src/features/treatment/screens/TreatmentCreateScreen.tsx`, `src/features/treatment/components/{TreatmentProductPicker,TreatmentForm}.tsx`, `src/features/treatment/hooks/useTreatmentForm.ts`, `src/features/treatment/services/TreatmentService.ts`, `src/domain/treatment/withdrawal-period.ts`
+- **Dosyalar**: `app/treatments/{new,_layout}.tsx`, `src/features/treatment/screens/TreatmentCreateScreen.tsx`, `src/features/treatment/components/{TreatmentProductPicker,TreatmentForm}.tsx`, `src/features/treatment/hooks/{useTreatmentForm,useNoteDictation}.ts`, `src/features/treatment/services/{TreatmentService,index}.ts`, `src/domain/treatment/withdrawal-period.ts`, `src/i18n/tr.json`
 - **Bağımlılıklar**: T2.4, T4.1
 - **Kabul Kriterleri**:
-  - [ ] Hesaplama domain'de, kayıt serviste, form elemanları ayrı bileşenlerdedir
+  - [x] Hesaplama domain'de, kayıt serviste, form elemanları ayrı bileşenlerdedir (testlerle; cihazda denenmedi)
 
 ### Görev T3.4: Besleme kaydı
 - **Açıklama**: Ekran, besin tipi seçici ve servis ayrı dosyalardır.
-- **Dosyalar**: `app/feedings/new.tsx`, `src/features/feeding/screens/FeedingCreateScreen.tsx`, `src/features/feeding/components/{FeedingTypeSelector,FeedingForm}.tsx`, `src/features/feeding/hooks/useFeedingForm.ts`, `src/features/feeding/services/FeedingService.ts`
+- **Dosyalar**: `app/feedings/{new,_layout}.tsx`, `src/features/feeding/screens/FeedingCreateScreen.tsx`, `src/features/feeding/components/{FeedingTypeSelector,FeedingForm}.tsx`, `src/features/feeding/hooks/{useFeedingForm,useNoteDictation}.ts`, `src/features/feeding/services/{FeedingService,index}.ts`, `src/domain/feeding/feeding-amount.ts`, `src/i18n/tr.json`
 - **Bağımlılıklar**: T2.4
 - **Kabul Kriterleri**:
-  - [ ] Ekran, servis ve seçim bileşeni ayrı dosyalardır; çoklu kovana tek seferde kayıt yapılabilir
+  - [x] Ekran, servis ve seçim bileşeni ayrı dosyalardır; çoklu kovana tek seferde kayıt yapılabilir (testlerle; cihazda denenmedi)
 
 ### Görev T3.5: Bal sağımı ve arınma çakışma uyarısı
 - **Açıklama**: Çakışma kontrolü saf domain fonksiyonudur; uyarı ayrı bileşendir.
-- **Dosyalar**: `app/harvests/new.tsx`, `src/features/harvest/screens/HarvestCreateScreen.tsx`, `src/features/harvest/components/{HarvestForm,WithdrawalConflictAlert}.tsx`, `src/features/harvest/hooks/useHarvestForm.ts`, `src/features/harvest/services/HarvestService.ts`, `src/domain/harvest/withdrawal-conflict.ts`
+- **Dosyalar**: `app/harvests/{new,_layout}.tsx`, `src/features/harvest/screens/HarvestCreateScreen.tsx`, `src/features/harvest/components/{HarvestForm,WithdrawalConflictAlert}.tsx`, `src/features/harvest/hooks/{useHarvestForm,useNoteDictation}.ts`, `src/features/harvest/services/{HarvestService,index}.ts`, `src/domain/harvest/withdrawal-conflict.ts`, `src/i18n/tr.json`
 - **Bağımlılıklar**: T3.3
 - **Kabul Kriterleri**:
-  - [ ] Çakışma kontrolü saf ve testli; uyarı diyaloğu ayrı bileşendir
+  - [x] Çakışma kontrolü saf ve testli; uyarı diyaloğu ayrı bileşendir (cihazda denenmedi)
 
 ### Görev T3.6: Kovan detayı ve zaman çizelgesi
 - **Açıklama**: Detay ekranı; özet kartı, zaman çizelgesi listesi ve olay tipi başına öğe bileşenlerinden oluşur.
