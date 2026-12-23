@@ -213,7 +213,8 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 - **Tasarım v5 "Petek ve cam" (2026-12-23, Eymen)**: petek altıgenleri, buzlu cam kartlar, hap düğmeler, petek desenli zemin ve küçük süs animasyonları; yazı tipi Fredoka (başlık) + Nunito (gövde). Yeni paketler (Eymen tasarımı onayladı): `react-native-svg` (altıgen ve desen; Expo 58'in önerdiği 15.16.0), `@expo-google-fonts/fredoka`, `@expo-google-fonts/nunito`; `@expo-google-fonts/schibsted-grotesk` kaldırıldı, `npm install` gerekir. Animasyonlar `Animated` ile, "hareketi azalt" açıksa kapalı. Testler yeşil; **iOS ve Android'de denenmedi** (altıgenlerin çizimi, cam kartların okunurluğu, animasyonların akıcılığı bakılmalı). Kararlar `docs/tasarim/MOBILE-DESIGN.md` → "Tasarım v5".
 - **T2.6 kovan taşıma (2026-12-23, Eymen/Claude; Eymen'in kararıyla Faruk'tan alındı)**: kovan listesinde seçim çubuğuna "Başka arılığa taşı" eklendi; seçilen kovanlar (tek ya da toplu) `hives/relocate?ids=…` ekranında hedef arılık ve isteğe bağlı notla taşınır. Taşıma kaydı ve kovanın arılık güncellemesi `RelocationRepository.relocate` içinde **tek transaction'da**, ikisi birlikte kuyruğa alınır; kovanlardan biri silinmiş ya da başka arılığa geçmişse hiçbiri taşınmaz. Hedefte zaten olan kovanlar atlanır. Testler yeşil, PR incelemesi bekliyor; Android ve iOS'ta denenmedi. Kovan detayından tek kovan taşıma T3.6 ile eklenecek; taşıma geçmişini gösteren ekran yok (kayıtlar `relocations`'ta, T3.6 kovan detayında gösterilebilir).
 - **T2.7 QR etiket PDF'i (2026-12-23, Eymen/Claude; Eymen'in kararıyla Faruk'tan alındı)**: kovan listesinde seçim çubuğuna "QR etiket" eklendi (yanında "Taşı"); `hives/qr-print?ids=…` ekranı ilk etiketin önizlemesini, etiket boyunu (büyük: A4'te 2 × 4, küçük: 3 × 7 = 63,5 × 38,1 mm hazır etiket kâğıdı) ve sayfa sayısını gösterir. "PDF oluştur ve paylaş" etiketleri HTML olarak çizer, `expo-print` ile A4 PDF'e çevirir ve `expo-sharing` ile paylaşım penceresini açar (yazıcı, WhatsApp, Drive). QR içeriği `aricikovantakip://hive/<kimlik>`: etikete her zaman mağaza şeması yazılır, okurken dev/test şeması da kabul edilir (`parseQrPayload`, T2.8 kullanacak). **Yeni paketler** (Eymen 2026-12-23'te onayladı): `expo-print`, `expo-sharing` (Expo SDK paketleri, Expo Go'da çalışır), `qrcode` (saf JS, SVG üretir) + `@types/qrcode`; `npm install` gerekir. Testler yeşil; Android ve iOS'ta denenmedi, gerçek yazıcıda ve telefon kamerasıyla okunurluk denenmedi.
-- **Sıradaki görev**: T2.8 QR tarayıcı (Faruk; `expo-camera` gerekir); T4.2 içerik tabloları (Faruk) hazırlandıkça
+- **T3.1 hızlı denetim formu (2026-12-23, Eymen/Claude)**: `inspections/[hiveId]/new` ekranı; bölümler ayrı bileşen (`FrameCounterSection`, `QueenStatusSection` (kraliçe durumu + koloni huyu), `VarroaCalculatorSection`, `NotesSection` (sesli not)), durum `useInspectionForm`'da, doğrulama ve kayıt `InspectionService`'te. Varroa oranı `src/domain/inspection/varroa-rate.ts` (yüz arıda akar; %2 altı düşük, %2–3 izlenmeli, %3+ yüksek). Yıkama/pudra şekerinde örnek sayısı 300 önerilir; yapışkan tablada oran hesaplanmaz. Boş form kaydedilmez. Ekrana giriş kovan detayından (T3.6) verilecek. Testler yeşil; Android ve iOS'ta denenmedi.
+- **Sıradaki görev**: T3.3–T3.5 (paralel), ardından T3.6–T3.7; T2.8 QR tarayıcı Eymen'in kararıyla sonraya bırakıldı (`expo-camera` gerekir); T4.2 içerik tabloları (Faruk) hazırlandıkça
 - **Tasarım kararı**: Tasarımın kaynağı `docs/tasarim/` (MOBILE-DESIGN.md kararlar, prototip.html bütün değerler ve ekranlar, TASARIM_BRIFI.md brif). Değerler `src/theme/*.ts`'de; yeni ekranlar prototipteki düzene ve bileşenlere göre yapılır, karar değişirse önce MOBILE-DESIGN.md güncellenir.
 
 ---
@@ -517,12 +518,13 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T3.1: Hızlı denetim formu
 - **Açıklama**: Denetim ekranı tek parça yazılmaz; her form grubu ayrı bileşendir. Form durumu merkezi hook'ta, kayıt `InspectionService`'tedir.
-- **Dosyalar**: `app/inspections/[hiveId]/new.tsx`, `src/features/inspection/screens/InspectionCreateScreen.tsx`, `src/features/inspection/components/{FrameCounterSection,QueenStatusSection,VarroaCalculatorSection,NotesSection}.tsx`, `src/features/inspection/hooks/useInspectionForm.ts`, `src/features/inspection/services/InspectionService.ts`, `src/domain/inspection/varroa-rate.ts`
+- **Dosyalar**: `app/inspections/[hiveId]/new.tsx`, `app/inspections/_layout.tsx`, `src/features/inspection/screens/InspectionCreateScreen.tsx`, `src/features/inspection/components/{FrameCounterSection,QueenStatusSection,VarroaCalculatorSection,NotesSection}.tsx`, `src/features/inspection/hooks/{useInspectionForm,useNoteDictation}.ts`, `src/features/inspection/services/{InspectionService,index}.ts`, `src/domain/inspection/varroa-rate.ts`, `src/i18n/tr.json`
 - **Bağımlılıklar**: T2.5, T0.8
 - **Kabul Kriterleri**:
-  - [ ] Her form grubu izole bileşendir ve yalnızca props alır
-  - [ ] Form durumu ve validasyonu `useInspectionForm` üzerinden yönetilir
-  - [ ] Varroa oranı hesabı saf domain fonksiyonudur
+  - [x] Her form grubu izole bileşendir ve yalnızca props alır
+  - [x] Form durumu ve validasyonu `useInspectionForm` üzerinden yönetilir
+  - [x] Varroa oranı hesabı saf domain fonksiyonudur
+  (Testlerle; Android ve iOS'ta denenmedi.)
 
 ### Görev T3.2: Toplu denetim oturumu
 - **Açıklama**: Saha sihirbazı ve oturum özeti ayrı rotalardır. Oturum durumu servis/store katmanındadır.

@@ -456,5 +456,59 @@
       "notes_too_long": "Not çok uzun.",
       "unknown": "Kaydedilemedi. Tekrar dene."
     }
+  },
+  "inspection": {
+    "title": "Kovan denetimi",
+    "hive": "No. {{number}} kovanı",
+    "intro": "Bildiklerini doldur, gerisini boş bırakabilirsin.",
+    "save": "Denetimi kaydet",
+    "frames": {
+      "title": "Çerçeveler",
+      "bee": "Arılı çerçeve",
+      "brood": "Yavrulu çerçeve",
+      "honey": "Ballı çerçeve"
+    },
+    "queen": {
+      "title": "Kraliçe",
+      "seen": "Görüldü",
+      "eggs_seen": "Yumurta var",
+      "not_seen": "Görülmedi",
+      "queenless": "Kraliçesiz"
+    },
+    "temperament": {
+      "title": "Koloni huyu",
+      "calm": "Sakin",
+      "nervous": "Huysuz",
+      "aggressive": "Saldırgan"
+    },
+    "varroa": {
+      "title": "Varroa sayımı",
+      "method": "Yöntem",
+      "alcohol_wash": "Alkol yıkama",
+      "sugar_roll": "Pudra şekeri",
+      "sticky_board": "Yapışkan tabla",
+      "mites": "Sayılan akar",
+      "sample": "Örnekteki arı",
+      "sampleHint": "Yarım bardak arı yaklaşık 300 arıdır.",
+      "stickyHint": "Yapışkan tablada oran hesaplanmaz; sayım kaydedilir.",
+      "rate": "Bulaşıklık: yüz arıda {{rate}} akar",
+      "level_low": "Düşük",
+      "level_moderate": "İzlenmeli",
+      "level_high": "Yüksek: ilaçlamayı düşün"
+    },
+    "notes": {
+      "label": "Notlar",
+      "placeholder": "Ör. Petek ördürüldü, oğul hücresi yok",
+      "hint": "İsteğe bağlı"
+    },
+    "errors": {
+      "count_required": "Sayıyı yaz.",
+      "count_invalid": "Yalnızca rakam yaz (0–10000).",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "form_empty": "Kaydetmek için en az bir bilgi gir.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "missingTitle": "Kovan bulunamadı",
+    "missingMessage": "Denetlenecek kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir."
   }
 }
