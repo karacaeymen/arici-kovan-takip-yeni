@@ -510,5 +510,51 @@
     },
     "missingTitle": "Kovan bulunamadı",
     "missingMessage": "Denetlenecek kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+  },
+  "feeding": {
+    "title": "Besleme",
+    "count": "{{count}} kovan beslenecek",
+    "numbers": "No. {{numbers}}",
+    "numbersMore": "No. {{numbers}} ve {{count}} kovan daha",
+    "type": {
+      "label": "Ne verildi?",
+      "sugar_syrup": "Şeker şurubu",
+      "fondant": "Kek (fondan)",
+      "pollen_patty": "Polen keki",
+      "honey": "Bal",
+      "other": "Diğer"
+    },
+    "amount": {
+      "label": "Kovan başına miktar",
+      "placeholder": "Ör. 1,5",
+      "hint": "Her kovana verilen miktar"
+    },
+    "unit": {
+      "label": "Birim",
+      "kg": "kg",
+      "l": "L"
+    },
+    "total": "{{hives}} kovan × {{amount}} {{unit}} = {{total}} {{unit}}",
+    "fedOn": {
+      "label": "Besleme günü",
+      "hint": "GG.AA.YYYY"
+    },
+    "notes": {
+      "label": "Notlar",
+      "placeholder": "Ör. 1:1 şurup, akşam verildi",
+      "hint": "İsteğe bağlı"
+    },
+    "save": "Beslemeyi kaydet",
+    "errors": {
+      "feedType_required": "Ne verildiğini seç.",
+      "amount_required": "Kovan başına miktarı yaz.",
+      "amount_invalid": "Miktarı rakamla yaz (ör. 1,5; en çok 1000).",
+      "fedOn_invalid": "Tarihi GG.AA.YYYY düzeninde yaz (ör. 12.05.2026).",
+      "fedOn_future": "Besleme günü gelecekte olamaz.",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "missingTitle": "Kovan bulunamadı",
+    "missingMessage": "Beslenecek kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir."
   }
 }
