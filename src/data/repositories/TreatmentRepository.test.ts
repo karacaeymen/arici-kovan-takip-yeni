@@ -39,4 +39,29 @@ describe('TreatmentRepository', () => {
 
     expect(repo.listByHive(IDS.hive).map((t) => t.startedOn)).toEqual(['2026-09-01', '2026-03-01']);
   });
+
+  it('işletmenin ilaçlamalarını yeniden eskiye verir; başka işletmeninkini vermez', () => {
+    const { repo } = setupRepository({ create: createTreatmentRepository });
+    const treatment = (id: string, businessId: string, startedOn: string) => ({
+      id,
+      businessId,
+      hiveId: IDS.hive,
+      productCode: 'x',
+      startedOn,
+      endedOn: null,
+      dose: null,
+      withdrawalDays: 14,
+      notes: null,
+    });
+    repo.create(treatment(IDS.record, IDS.business, '2026-03-01'));
+    repo.create(treatment(IDS.session, IDS.business, '2026-09-01'));
+    repo.create(treatment(IDS.apiary, IDS.apiary2, '2026-10-01'));
+
+    expect(
+      repo
+        .watchByBusiness(IDS.business)
+        .all()
+        .map((t) => t.id),
+    ).toEqual([IDS.session, IDS.record]);
+  });
 });

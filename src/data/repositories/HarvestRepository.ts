@@ -23,6 +23,12 @@ export function createHarvestRepository(db: LocalDatabase, clock: RepositoryCloc
       base
         .query(eq(harvests.hiveId, hiveId), [desc(harvests.harvestedOn), desc(harvests.createdAt)])
         .all(),
+    /** İşletmenin tüm hasatları, en yeniden eskiye (arılık özet paneli, T3.7). */
+    watchByBusiness: (businessId: string) =>
+      base.query(eq(harvests.businessId, businessId), [
+        desc(harvests.harvestedOn),
+        desc(harvests.createdAt),
+      ]),
   };
 }
 

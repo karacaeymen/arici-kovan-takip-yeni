@@ -37,7 +37,7 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
   const selected = useMemo(() => new Set(selection.selectedIds), [selection.selectedIds]);
   const add = () => apiaryId && router.push({ pathname: '/hives/new', params: { apiaryId } });
   const open = useCallback(
-    (id: string) => router.push({ pathname: '/hives/[id]/queen', params: { id } }),
+    (id: string) => router.push({ pathname: '/hives/[id]', params: { id } }),
     [router],
   );
 
