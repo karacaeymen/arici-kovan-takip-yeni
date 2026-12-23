@@ -21,7 +21,7 @@ import type { IconName } from '../Button/Button';
 import { FIELD_ACTION_WIDTH, FieldAction, type TextFieldAction } from './FieldAction';
 import { FieldMessage } from './FieldMessage';
 
-// Saha yazı alanı (TODO.md T0.8, T2.1; tasarım v2): etiket, 56 dp yazı alanı (odaktayken bal
+// Saha yazı alanı (TODO.md T0.8, T2.1; tasarım v5 hap biçimli cam kutu): etiket, 56 dp yazı alanı (odaktayken bal
 // halkası), isteğe bağlı soldaki ikon (ör. e-posta, arama), sağdaki ikon düğmesi (ör. sesli not),
 // açıklama satırı ve ikonlu hata.
 
@@ -113,11 +113,11 @@ const styles = StyleSheet.create({
   container: { gap: spacing.sm },
   label: { ...typography.bodyStrong, color: colors.text },
   // Odak halkası: kutunun dışında 3 dp bal sarısı çerçeve.
-  ring: { borderWidth: 3, borderColor: 'transparent', borderRadius: radius.md + 3, margin: -3 },
+  ring: { borderWidth: 3, borderColor: 'transparent', borderRadius: radius.full, margin: -3 },
   ringFocused: { borderColor: colors.primary },
   icon: {
     position: 'absolute',
-    left: spacing.lg,
+    left: 18,
     top: 0,
     bottom: 0,
     zIndex: 1,
@@ -128,12 +128,12 @@ const styles = StyleSheet.create({
     minHeight: CONTROL_HEIGHT,
     borderWidth: CONTROL_BORDER,
     borderColor: colors.borderStrong,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.lg,
+    borderRadius: radius.full,
+    backgroundColor: colors.glassButtonPressed,
+    paddingHorizontal: spacing.screen,
     color: colors.text,
   },
-  inputWithIcon: { paddingLeft: 48 },
+  inputWithIcon: { paddingLeft: 52 },
   inputWithAction: { paddingRight: FIELD_ACTION_WIDTH },
   inputFocused: { borderColor: colors.text },
   inputError: { borderColor: colors.danger, borderWidth: 3 },

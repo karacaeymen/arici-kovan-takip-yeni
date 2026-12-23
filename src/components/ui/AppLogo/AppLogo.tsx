@@ -2,20 +2,27 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { t } from '../../../i18n';
-import { colors, radius, shadows, spacing, typography } from '../../../theme';
+import { colors, typography } from '../../../theme';
+import { Hexagon } from '../Hexagon/Hexagon';
+import { Bob } from '../Motion/Bob';
+import { HoneyDrip } from './HoneyDrip';
 
-// Uygulama logosu ve adı (tasarım v2): açık bal zeminli kutuda kovan simgesi, altında ad.
-// Giriş ekranlarının üstünde durur; ekran okuyucuya yalnızca ad okunur.
+// Uygulama logosu ve adı (tasarım v5 "Petek ve cam"): bal geçişli altıgen içinde kovan simgesi,
+// altından süzülen bal damlası, altında ad. Altıgen hafifçe süzülür. Giriş ekranlarının üstünde
+// durur; ekran okuyucuya yalnızca ad okunur.
 
 export function AppLogo() {
   return (
     <View style={styles.container}>
-      <View
-        style={styles.mark}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <MaterialCommunityIcons name="beehive-outline" size={36} color={colors.onHoneySoft} />
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Bob>
+          <Hexagon size={96} fill="honey">
+            <MaterialCommunityIcons name="beehive-outline" size={52} color={colors.onHoneySoft} />
+          </Hexagon>
+        </Bob>
+        <View style={styles.drip}>
+          <HoneyDrip />
+        </View>
       </View>
       <Text style={styles.name}>{t('app.name')}</Text>
     </View>
@@ -23,22 +30,7 @@ export function AppLogo() {
 }
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', gap: spacing.sm },
-  mark: {
-    width: 64,
-    height: 64,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.lg,
-    borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.honeySoft,
-    ...shadows.card,
-  },
-  name: {
-    fontFamily: typography.bodyStrong.fontFamily,
-    fontSize: 19,
-    lineHeight: 26,
-    color: colors.text,
-  },
+  container: { alignItems: 'center', gap: 6 },
+  drip: { alignItems: 'center', marginTop: -6 },
+  name: { ...typography.title, fontSize: 28, lineHeight: 34, color: colors.text },
 });

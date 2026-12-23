@@ -2,6 +2,8 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
+import { HoneyFill } from '../HoneyFill/HoneyFill';
+
 import {
   colors,
   CONTROL_BORDER,
@@ -14,10 +16,10 @@ import {
   typography,
 } from '../../../theme';
 
-// Saha düğmesi (TODO.md T0.8; tasarım v2). 56 dp yükseklik, kalın yazı, 16 köşe.
-// - primary: bal sarısı zemin, koyu yazı (ekranın ana eylemi)
-// - secondary: beyaz zemin, açık kenarlık
-// - danger: beyaz zemin, kırmızı kenarlık ve yazı (çıkış, kraliçe yok gibi geri alınması zor eylem)
+// Saha düğmesi (TODO.md T0.8; tasarım v5 "Petek ve cam"). 56 dp yükseklik, kalın yazı, hap biçimi.
+// - primary: bal geçişli zemin, koyu yazı (ekranın ana eylemi)
+// - secondary: buzlu cam zemin, beyaz kenar
+// - danger: buzlu cam zemin, kırmızı kenar ve yazı (çıkış, kraliçe yok gibi geri alınması zor eylem)
 // - text: zeminsiz koyu yazı (ikincil eylem, ör. "E-postayı değiştir"); `destructive` ile kırmızı
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -73,12 +75,17 @@ export function Button({
         inactive && (isText ? styles.textDisabled : styles.disabled),
       ]}
     >
-      {loading ? (
-        <ActivityIndicator color={variant === 'danger' ? colors.danger : colors.text} />
-      ) : (
+      {({ pressed }) => (
         <>
-          {icon ? <MaterialCommunityIcons name={icon} size={24} color={labelColor} /> : null}
-          <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+          {variant === 'primary' && !inactive ? <HoneyFill pressed={pressed} /> : null}
+          {loading ? (
+            <ActivityIndicator color={variant === 'danger' ? colors.danger : colors.text} />
+          ) : (
+            <>
+              {icon ? <MaterialCommunityIcons name={icon} size={24} color={labelColor} /> : null}
+              <Text style={[styles.label, { color: labelColor }]}>{label}</Text>
+            </>
+          )}
         </>
       )}
     </Pressable>
@@ -95,15 +102,24 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: CONTROL_BORDER,
+    borderRadius: radius.full,
+    borderWidth: 1,
     borderColor: 'transparent',
+    overflow: 'hidden',
   },
-  primary: { backgroundColor: colors.primary, borderColor: colors.primaryBorder, ...shadows.card },
-  primaryPressed: { backgroundColor: colors.primaryPressed, borderColor: colors.primaryPressed },
-  secondary: { backgroundColor: colors.surface, borderColor: colors.border },
-  secondaryPressed: { backgroundColor: colors.surfaceAlt, borderColor: colors.borderStrong },
-  danger: { backgroundColor: colors.surface, borderColor: colors.danger },
+  primary: { backgroundColor: colors.primary, borderColor: colors.honeyEdge, ...shadows.honey },
+  primaryPressed: { backgroundColor: colors.primaryPressed },
+  secondary: {
+    backgroundColor: colors.glassButton,
+    borderColor: colors.glassBorder,
+    ...shadows.card,
+  },
+  secondaryPressed: { backgroundColor: colors.glassButtonPressed },
+  danger: {
+    backgroundColor: colors.glassButton,
+    borderColor: colors.dangerEdge,
+    borderWidth: CONTROL_BORDER - 0.5,
+  },
   dangerPressed: { backgroundColor: colors.dangerBackground },
   text: { minHeight: MIN_TOUCH_SIZE, paddingHorizontal: spacing.md },
   textPressed: { backgroundColor: colors.surfaceAlt },

@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, CONTROL_BORDER, radius, shadows, spacing, typography } from '../../../theme';
 import type { IconName } from '../Button/Button';
 
-// Liste satırı (TODO.md T0.8; tasarım v2): solda isteğe bağlı ikon, başlık ve açıklama; sağda
+// Liste satırı (TODO.md T0.8; tasarım v2, kart hâli v5 buzlu cam): solda isteğe bağlı ikon, başlık ve açıklama; sağda
 // değer ya da ok. `onPress` verilirse satır düğmedir; en az 64 dp yükseklik.
 // - `row`: grup içindeki satır (alt çizgili)
 // - `card`: tek başına duran yuvarlak kart satır (Ayarlar); `tone="warning"` turuncu kenarlı
@@ -108,11 +108,13 @@ const styles = StyleSheet.create({
   },
   card: {
     paddingVertical: 14,
+    paddingHorizontal: 18,
     borderWidth: 1,
     borderBottomWidth: 1,
-    borderColor: colors.border,
-    borderBottomColor: colors.border,
+    borderColor: colors.glassBorder,
+    borderBottomColor: colors.glassBorder,
     borderRadius: radius.lg,
+    backgroundColor: colors.glassCard,
     ...shadows.card,
   },
   cardWarning: {

@@ -6,6 +6,22 @@ Tasarım kararlarının kalıcı kaydı. Arayüzle ilgili her işten önce okunu
 - Prototip ve bütün değerler: `docs/tasarim/prototip.html` (değerler dosyanın başındaki `:root` bloğunda; tarayıcıda açılır)
 - Durum: sürüm 0.1, Faruk onayladı (2026-11-24). Değerler `src/theme/*` dosyalarına, ortak bileşenler `src/components/ui/*`'a işlendi (T0.8).
 
+## Tasarım v5 "Petek ve cam" (2026-12-23, Eymen)
+
+v4'ün bal ve cam fikri sürdü; üstüne petek altıgenleri, buzlu cam kartlar, hap düğmeler ve küçük süs animasyonları geldi. Çizim: "Arıcı Kovan Takip yeni arayüz tasarımı" tasarım sayfası (Giriş, Bugün, Arılıklar, Kovanlar, Kovan detayı, Kraliçe, Ayarlar). Geçerli değerler `src/theme/*`'tadır.
+
+| Konu | v5 kararı |
+|---|---|
+| Renkler | Bal `#F2A900` (basılı `#D99700`), geçişin açık ucu `#FFC840`, üstünde koyu yazı `#211B11`; açık bal tonu `rgba(242,169,0,.22)` (altıgen ikon zemini); koyu bal `#432C00` (plaka yazısı), kestane `#785923` (ikonlar). Zemin `#FFF8F3`, yazı `#211B11`, soluk yazı `#514533`, giriş kenarı `#847560`, uyarı turuncusu `#8F4700`. Petek gözü: yavru `#9C5B16`, boş `#E4D3BF` |
+| Yazı | Başlık ve sayılar Fredoka 600 (`@expo-google-fonts/fredoka`), gövde Nunito 400/700/800 (`@expo-google-fonts/nunito`); Schibsted Grotesk kaldırıldı. Ekran başlığı 32/38, bölüm 22/28, kart başlığı 21/26, gövde 17/24, düğme 18/24 (Nunito 800) |
+| Zemin | `HoneycombBackdrop`: krem zeminde ince bal rengi petek deseni ve köşelerde yavaşça süzülen iki yumuşak bal lekesi. Sekme ekranları (`TabsHeader` → `screenLayout`), yığın ekranları (`StackHeader` → `stackProps`), giriş ve ilk açılış düzenleri bunu en alta koyar; ekranların kendi zemini saydamdır |
+| Altıgen | `Hexagon` (sivri ucu yukarıda, `react-native-svg`): logo (bal geçişli, 96), kovan plakası ("No." ve numara; aktifte bal, diğerlerinde `#E4D3BF`), arılık ikonu, etkin sekme ikonu, kraliçe diskinin zemini |
+| Cam | Kartlar ve satırlar yarı saydam beyaz (`rgba(255,255,255,.62)`), beyaz kenar, 28 köşe (satır 24); iOS'ta yumuşak bal gölgesi, Android'de gölge yok (yarı saydam zeminde kirli görünüyor). İkincil düğme, çip ve geri düğmesi de cam |
+| Düğme | Hap biçimi (tam yuvarlak), 56 yükseklik. Ana düğme bal geçişli (`HoneyFill`), ince beyaz üst kenar ve bal gölgesi; kırmızı düğme cam zemin + kırmızı kenar. Yazı kutuları da hap |
+| Sekme çubuğu | Yüzen cam hap, kenarlardan 16, yükseklik 74. Etkin sekmenin ikonu 38×42 bal altıgen içinde ve seçilince zıplar; adı koyu, diğerleri soluk |
+| Hareket | Basılı halde %4 küçülme. Süs animasyonları: uçan arı (giriş, ana sayfa), süzülen logo ve kovan ikonları, sarkan bal damlası, sallanan kraliçe tacı, kartların aşağıdan kayarak gelmesi, etkin sekmenin zıplaması. Hepsi React Native `Animated` (yerel sürücü), yeni hareket kütüphanesi yok. Telefonda "hareketi azalt" açıksa hiçbiri oynamaz (`useReducedMotion`), öğeler son hâliyle çizilir |
+| Risk | Süs animasyonları v4'teki "süs animasyonu yok" kuralını bilerek gevşetir (Eymen tasarımı onayladı); pil ve eski Android'de akıcılık cihazda bakılmalı. Tasarımdaki hava kartı, sayaç altıgenleri, bugünün görevleri, bal doluluğu, kovan gücü, kovan detayı (dönen arı, petek doluluğu) ve "Kovanlar" sekmesi henüz özelliği olmadığı için işlenmedi |
+
 ## Tasarım v4 "Bal, cam" (2026-12-09, Eymen)
 
 v3'ün düzeni ve yazı tipi kaldı; yeşil bırakıldı, renkler tatlı bal tonlarına döndü ve iPhone'daki gibi cam (yarı saydam, bulanık) yüzeyler eklendi. Çizim: tasarım sayfasındaki "D · Bal, cam". Geçerli değerler `src/theme/*`'tadır.

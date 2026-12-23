@@ -97,7 +97,7 @@ export function ApiaryDetailScreen({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   center: { justifyContent: 'center' },
   content: { padding: spacing.screen, gap: spacing.sm },
   sectionTitle: { ...typography.label, color: colors.textMuted, marginTop: spacing.lg },

@@ -43,10 +43,10 @@ describe('QueenBadge', () => {
     expect(screen.getByRole('image', { name: 'Doğum yılı bilinmiyor' })).toBeOnTheScreen();
   });
 
-  it('büyük boyu tasarımdaki 88 px disktir', async () => {
+  it('büyük boyu tasarımdaki 76 px disktir (v5)', async () => {
     await renderWithProviders(
       <QueenBadge size="lg" color="blue" yearLabel="25" birthYear={2025} />,
     );
-    expect(discStyle('Mavi işaretli, 2025 doğumlu')).toMatchObject({ width: 88, height: 88 });
+    expect(discStyle('Mavi işaretli, 2025 doğumlu')).toMatchObject({ width: 76, height: 76 });
   });
 });

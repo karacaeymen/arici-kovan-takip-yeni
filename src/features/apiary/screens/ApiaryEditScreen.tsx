@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '../../../components/ui/EmptyState/EmptyState';
 import { t } from '../../../i18n';
-import { colors } from '../../../theme';
 import { ApiaryForm } from '../components/ApiaryForm';
 import { useApiary } from '../hooks/useApiaries';
 import { useApiaryForm } from '../hooks/useApiaryForm';
@@ -45,5 +44,5 @@ export function ApiaryEditScreen({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
-  missing: { flex: 1, justifyContent: 'center', backgroundColor: colors.background },
+  missing: { flex: 1, justifyContent: 'center', backgroundColor: 'transparent' },
 });

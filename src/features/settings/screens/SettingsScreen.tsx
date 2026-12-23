@@ -82,7 +82,7 @@ export function SettingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   content: { paddingHorizontal: spacing.screen, gap: spacing.md },
   // Satırlar ayrı kartlar (tasarım v2).
   section: { gap: spacing.sm },

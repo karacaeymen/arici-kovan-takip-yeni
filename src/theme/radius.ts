@@ -1,17 +1,29 @@
-// Köşe (tasarım v4 "Bal, cam"; docs/tasarim/MOBILE-DESIGN.md).
-// 8 küçük iç öğe · 12 plaka · 14 bütün kontroller (düğme, giriş, çip, satır) · 16 kart ve alt
-// sayfa · tam yuvarlak yalnızca kraliçe diski, durum etiketi ve anahtar.
-export const radius = { sm: 8, plate: 12, md: 14, lg: 16, full: 999 } as const;
+// Köşe (tasarım v5 "Petek ve cam"; docs/tasarim/MOBILE-DESIGN.md).
+// 8 küçük iç öğe · 12 plaka · 16 küçük kutular (kod kutusu, sayaç, seçim) · 24 satır kartı ve alt
+// sayfa · 28 büyük cam kart · tam yuvarlak (hap): düğme, giriş, çip, sekme çubuğu, durum etiketi.
+export const radius = { sm: 8, plate: 12, md: 16, lg: 24, xl: 28, full: 999 } as const;
 
 export const shadows = {
-  /** Kartlarda gölge yok (v3): derinliği ince kenar verir. Ad, eski kullanımlar bozulmasın diye duruyor. */
+  /** Cam kart: iOS'ta yumuşak bal gölgesi. Android'de yarı saydam zeminde gölge kirli göründüğü
+   * için `elevation` yok; derinliği beyaz cam kenarı verir. */
   card: {
-    shadowOpacity: 0,
+    shadowColor: '#432C00',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.08,
+    shadowRadius: 24,
+    elevation: 0,
+  },
+  /** Bal düğme: altında sıcak bal gölgesi (iOS). */
+  honey: {
+    shadowColor: '#D99700',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
     elevation: 0,
   },
   /** Üstte yüzen öğeler: alt sayfa, kayıt bildirimi. */
   sheet: {
-    shadowColor: '#2A2114',
+    shadowColor: '#211B11',
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.16,
     shadowRadius: 16,

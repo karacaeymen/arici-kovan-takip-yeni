@@ -1,12 +1,24 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { HoneycombBackdrop } from '../../../components/ui/HoneycombBackdrop/HoneycombBackdrop';
 
 import { t } from '../../../i18n';
-import { colors, CONTROL_BORDER, MIN_TOUCH_SIZE, radius, typography } from '../../../theme';
+import {
+  colors,
+  CONTROL_BORDER,
+  MIN_TOUCH_SIZE,
+  PRESS_SCALE,
+  radius,
+  shadows,
+  typography,
+} from '../../../theme';
 
 // Sekmelerin dışındaki yığın ekranlarının (arılık, kovan, kraliçe, senkron ayrıntısı) ortak
-// başlık ayarı (tasarım v2): krem zemin, gölgesiz, serif başlık ve 56 dp kenarlıklı geri düğmesi.
+// başlık ayarı (tasarım v5 "Petek ve cam"): krem zemin, gölgesiz, yuvarlak başlık ve 56 dp yuvarlak
+// cam geri düğmesi. Ekranların altına petek deseni serilir (`stackProps` → `screenLayout`).
 // Rota dosyaları yalnızca ekran dosyalarını import edebildiği için `TabsHeader` gibi burada durur.
 
 function BackButton() {
@@ -28,22 +40,38 @@ export const stackScreenOptions = {
   headerShadowVisible: false,
   headerStyle: { backgroundColor: colors.background },
   headerTintColor: colors.text,
-  headerTitleStyle: { fontFamily: typography.heading.fontFamily, fontSize: 22 },
-  contentStyle: { backgroundColor: colors.background },
+  headerTitleStyle: { fontFamily: typography.heading.fontFamily, fontSize: 24 },
+  contentStyle: { backgroundColor: 'transparent' },
   headerLeft: ({ canGoBack }: { canGoBack?: boolean }) => (canGoBack ? <BackButton /> : null),
 };
 
+/** Yığın ekranının altına petek deseni serer (`<Stack screenLayout={renderStackScene}>`). */
+export const renderStackScene = ({ children }: { children: ReactNode }) => (
+  <View style={styles.scene}>
+    <HoneycombBackdrop />
+    {children}
+  </View>
+);
+
+/** `<Stack {...stackProps()}>`: ortak başlık ayarı ve petek desenli zemin bir arada. */
+export const stackProps = () => ({
+  screenOptions: stackScreenOptions,
+  screenLayout: renderStackScene,
+});
+
 const styles = StyleSheet.create({
+  scene: { flex: 1 },
   back: {
     width: MIN_TOUCH_SIZE,
     height: MIN_TOUCH_SIZE,
     marginRight: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: CONTROL_BORDER,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: radius.full,
+    borderWidth: CONTROL_BORDER - 1,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassButton,
+    ...shadows.card,
   },
-  backPressed: { backgroundColor: colors.surfaceAlt },
+  backPressed: { backgroundColor: colors.glassButtonPressed, transform: [{ scale: PRESS_SCALE }] },
 });

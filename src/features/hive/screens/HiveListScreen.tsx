@@ -122,7 +122,7 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
 const Gap = () => <View style={styles.gap} />;
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   content: { padding: spacing.screen },
   // Kovanlar ayrı kartlar (tasarım v2).
   gap: { height: spacing.md },

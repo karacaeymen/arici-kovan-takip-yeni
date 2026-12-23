@@ -6,3 +6,9 @@ jest.mock('@expo/vector-icons/MaterialCommunityIcons', () => {
   const Icon = ({ name }: { name: string }) => createElement(View, { testID: `icon-${name}` });
   return { __esModule: true, default: Icon };
 });
+
+// Süs animasyonları (tasarım v5) testte oynamasın: "hareketi azalt" açık sayılır, öğeler son
+// hâliyle çizilir. Hareketin kendisi `Motion` testlerinde ayrıca denenir.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const { AccessibilityInfo } = require('react-native') as typeof import('react-native');
+AccessibilityInfo.isReduceMotionEnabled = () => Promise.resolve(true);

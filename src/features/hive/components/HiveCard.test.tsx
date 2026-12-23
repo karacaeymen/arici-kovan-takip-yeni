@@ -25,7 +25,9 @@ describe('HiveCard', () => {
     const p = props();
     await renderWithProviders(<HiveCard {...p} />);
 
-    expect(screen.getByText('No. 12')).toBeOnTheScreen();
+    // Altıgen plakada "No." ve numara ayrı satırlardadır (tasarım v5).
+    expect(screen.getByText('No.')).toBeOnTheScreen();
+    expect(screen.getByText('12')).toBeOnTheScreen();
     expect(screen.getByText('Ana kovan')).toBeOnTheScreen();
     expect(screen.getByText('Aktif')).toBeOnTheScreen();
     await fireEvent(screen.getByRole('button', { name: 'No. 12, Ana kovan' }), 'longPress');
