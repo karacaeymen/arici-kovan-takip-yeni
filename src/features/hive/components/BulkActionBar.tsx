@@ -6,8 +6,8 @@ import { Button } from '../../../components/ui/Button/Button';
 import { t } from '../../../i18n';
 import { colors, spacing, typography } from '../../../theme';
 
-// Toplu işlem çubuğu (TODO.md T2.4): seçim modunda listenin altında durur. Şimdilik tek eylem
-// "Durumu değiştir"; taşıma (T2.6) ve etiket basma (T2.7) ileride buraya eklenir.
+// Toplu işlem çubuğu (TODO.md T2.4): seçim modunda listenin altında durur. Eylemler "Durumu
+// değiştir" ve "Başka arılığa taşı" (T2.6); etiket basma (T2.7) ileride buraya eklenir.
 
 export type BulkHiveStatus = 'active' | 'dead' | 'sold' | 'merged';
 
@@ -21,6 +21,8 @@ export interface BulkActionBarProps {
   onOpenStatus: () => void;
   onCloseStatus: () => void;
   onChooseStatus: (status: BulkHiveStatus) => void;
+  /** Seçilenleri taşıma ekranında açar (T2.6). */
+  onRelocate: () => void;
 }
 
 export function BulkActionBar(props: BulkActionBarProps) {
@@ -44,7 +46,14 @@ export function BulkActionBar(props: BulkActionBarProps) {
         onPress={props.onOpenStatus}
         disabled={props.selectedCount === 0}
       />
-      <Button variant="secondary" label={t('hive.selection.cancel')} onPress={props.onCancel} />
+      <Button
+        variant="secondary"
+        icon="truck-outline"
+        label={t('hive.selection.relocate')}
+        onPress={props.onRelocate}
+        disabled={props.selectedCount === 0}
+      />
+      <Button variant="text" label={t('hive.selection.cancel')} onPress={props.onCancel} />
       <BottomSheet
         visible={props.sheetVisible}
         onClose={props.onCloseStatus}

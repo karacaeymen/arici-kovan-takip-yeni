@@ -25,7 +25,7 @@ const STATUS_FILTERS: readonly HiveStatusFilterValue[] = [
 const STATUSES: readonly BulkHiveStatus[] = ['active', 'dead', 'sold', 'merged'];
 
 /**
- * Kovan listesi (TODO.md T2.4): arama, durum filtresi ve toplu durum değişikliği. `apiaryId`
+ * Kovan listesi (TODO.md T2.4): arama, durum filtresi, toplu durum değişikliği ve taşıma (T2.6). `apiaryId`
  * verilirse yalnızca o arılığın kovanları. Sanal listedir; satırlar `memo`'lu `HiveCard`.
  */
 export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
@@ -40,6 +40,12 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
     (id: string) => router.push({ pathname: '/hives/[id]/queen', params: { id } }),
     [router],
   );
+
+  const relocate = () => {
+    const ids = selection.selectedIds.join(',');
+    selection.cancel();
+    router.push({ pathname: '/hives/relocate', params: { ids } });
+  };
 
   if (!list.loaded) return <View style={styles.screen} />;
 
@@ -109,6 +115,7 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
           onOpenStatus={selection.openStatusSheet}
           onCloseStatus={selection.closeStatusSheet}
           onChooseStatus={selection.applyStatus}
+          onRelocate={relocate}
         />
       ) : apiaryId ? (
         <View style={[styles.dock, { paddingBottom: insets.bottom + spacing.md }]}>

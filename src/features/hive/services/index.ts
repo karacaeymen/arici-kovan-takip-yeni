@@ -3,6 +3,7 @@ import { randomUUID } from 'expo-crypto';
 import { getRepositories } from '../../../data/repositories';
 import { systemClock } from '../../../lib/clock';
 
+import { createHiveRelocationService, type HiveRelocationService } from './HiveRelocationService';
 import { createHiveService, type HiveService } from './HiveService';
 
 // Kovan servisinin gerçek bağımlılıklarla kurulduğu yer (TODO.md T2.3).
@@ -23,6 +24,28 @@ export function getHiveService(): HiveService {
   return service;
 }
 
+let relocationService: HiveRelocationService | undefined;
+
+export function getHiveRelocationService(): HiveRelocationService {
+  if (!relocationService) {
+    const repositories = getRepositories(systemClock);
+    relocationService = createHiveRelocationService({
+      hives: repositories.hives,
+      apiaries: repositories.apiaries,
+      businesses: repositories.businesses,
+      relocations: repositories.relocations,
+      createId: randomUUID,
+      clock: systemClock,
+    });
+  }
+  return relocationService;
+}
+
+export type {
+  HiveRelocationService,
+  RelocationErrors,
+  RelocationResult,
+} from './HiveRelocationService';
 export {
   EMPTY_HIVE_FORM,
   type HiveApiary,
