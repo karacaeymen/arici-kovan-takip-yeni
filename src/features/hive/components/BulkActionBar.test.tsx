@@ -13,6 +13,7 @@ const props = (overrides: Partial<BulkActionBarProps> = {}): BulkActionBarProps 
   onCloseStatus: jest.fn(),
   onChooseStatus: jest.fn(),
   onRelocate: jest.fn(),
+  onPrintLabels: jest.fn(),
   ...overrides,
 });
 
@@ -24,10 +25,12 @@ describe('BulkActionBar', () => {
     expect(screen.getByText('3 kovan seçildi')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Tümünü seç' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Durumu değiştir' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'Başka arılığa taşı' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Taşı' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'QR etiket' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Vazgeç' }));
     expect(p.onSelectAll).toHaveBeenCalled();
     expect(p.onRelocate).toHaveBeenCalled();
+    expect(p.onPrintLabels).toHaveBeenCalled();
     expect(p.onOpenStatus).toHaveBeenCalled();
     expect(p.onCancel).toHaveBeenCalled();
   });
@@ -35,7 +38,8 @@ describe('BulkActionBar', () => {
   it('hiç seçim yokken durum değiştirilemez; hata gösterilir', async () => {
     await renderWithProviders(<BulkActionBar {...props({ selectedCount: 0, failed: true })} />);
     expect(screen.getByRole('button', { name: 'Durumu değiştir' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Başka arılığa taşı' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Taşı' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'QR etiket' })).toBeDisabled();
     expect(screen.getByText('Durum değiştirilemedi. Tekrar dene.')).toBeOnTheScreen();
   });
 

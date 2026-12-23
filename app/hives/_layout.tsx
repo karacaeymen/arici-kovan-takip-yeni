@@ -6,6 +6,7 @@ import { hiveBulkCreateTitle } from '@/features/hive/screens/HiveBulkCreateScree
 import { hiveCreateTitle } from '@/features/hive/screens/HiveCreateScreen';
 import { hiveListTitle } from '@/features/hive/screens/HiveListScreen';
 import { hiveRelocateTitle } from '@/features/hive/screens/HiveRelocateScreen';
+import { qrPrintTitle } from '@/features/hive/screens/QrPrintScreen';
 import { queenHistoryTitle } from '@/features/queen/screens/QueenHistoryScreen';
 import { stackProps } from '@/features/settings/screens/StackHeader';
 import { reportScreenError } from '@/lib/observability/report';
@@ -24,6 +25,7 @@ export default function HivesLayout() {
         <Stack.Screen name="new" options={{ title: hiveCreateTitle() }} />
         <Stack.Screen name="bulk-new" options={{ title: hiveBulkCreateTitle() }} />
         <Stack.Screen name="relocate" options={{ title: hiveRelocateTitle() }} />
+        <Stack.Screen name="qr-print" options={{ title: qrPrintTitle() }} />
         <Stack.Screen name="[id]/queen" options={{ title: queenHistoryTitle() }} />
       </Stack>
     </SessionGate>

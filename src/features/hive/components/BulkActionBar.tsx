@@ -7,7 +7,7 @@ import { t } from '../../../i18n';
 import { colors, spacing, typography } from '../../../theme';
 
 // Toplu işlem çubuğu (TODO.md T2.4): seçim modunda listenin altında durur. Eylemler "Durumu
-// değiştir" ve "Başka arılığa taşı" (T2.6); etiket basma (T2.7) ileride buraya eklenir.
+// değiştir", yan yana "Taşı" (T2.6) ve "QR etiket" (T2.7), en altta "Vazgeç".
 
 export type BulkHiveStatus = 'active' | 'dead' | 'sold' | 'merged';
 
@@ -23,6 +23,8 @@ export interface BulkActionBarProps {
   onChooseStatus: (status: BulkHiveStatus) => void;
   /** Seçilenleri taşıma ekranında açar (T2.6). */
   onRelocate: () => void;
+  /** Seçilenlerin QR etiket ekranını açar (T2.7). */
+  onPrintLabels: () => void;
 }
 
 export function BulkActionBar(props: BulkActionBarProps) {
@@ -46,13 +48,26 @@ export function BulkActionBar(props: BulkActionBarProps) {
         onPress={props.onOpenStatus}
         disabled={props.selectedCount === 0}
       />
-      <Button
-        variant="secondary"
-        icon="truck-outline"
-        label={t('hive.selection.relocate')}
-        onPress={props.onRelocate}
-        disabled={props.selectedCount === 0}
-      />
+      <View style={styles.pair}>
+        <View style={styles.half}>
+          <Button
+            variant="secondary"
+            icon="truck-outline"
+            label={t('hive.selection.relocate')}
+            onPress={props.onRelocate}
+            disabled={props.selectedCount === 0}
+          />
+        </View>
+        <View style={styles.half}>
+          <Button
+            variant="secondary"
+            icon="qrcode"
+            label={t('hive.selection.printLabels')}
+            onPress={props.onPrintLabels}
+            disabled={props.selectedCount === 0}
+          />
+        </View>
+      </View>
       <Button variant="text" label={t('hive.selection.cancel')} onPress={props.onCancel} />
       <BottomSheet
         visible={props.sheetVisible}
@@ -87,4 +102,6 @@ const styles = StyleSheet.create({
   count: { ...typography.bodyStrong, color: colors.text },
   error: { ...typography.captionStrong, color: colors.danger },
   options: { gap: spacing.sm },
+  pair: { flexDirection: 'row', gap: spacing.sm },
+  half: { flex: 1 },
 });
