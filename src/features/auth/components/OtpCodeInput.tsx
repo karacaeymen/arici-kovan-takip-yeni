@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import {
   colors,
@@ -12,6 +13,11 @@ import {
 
 // Doğrulama kodu girişi: hane hane kutular görünür, altta tek bir metin kutusu yazmayı alır.
 // iOS'ta SMS'ten gelen kod klavyenin üstünde önerilir (`oneTimeCode`), Android'de otomatik doldurulur.
+// Kutulara dokunmak metin kutusuna odaklanır. Android'de görünmeye yakın metin kutusu dokunuşu her
+// zaman almadığı ve ekran geçişi sırasında `autoFocus` kaçtığı için odak elle de verilir.
+
+/** Ekran geçişi bitmeden verilen odak Android'de klavyeyi açmaz. */
+const FOCUS_DELAY_MS = 350;
 
 export interface OtpCodeInputProps {
   label: string;
@@ -32,6 +38,20 @@ export function OtpCodeInput({
   error,
   editable = true,
 }: OtpCodeInputProps) {
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const focus = () => {
+    if (!editable) return;
+    // Klavye kapatılmışsa `focus()` tek başına yeniden açmaz; önce bırakılır.
+    if (input.current?.isFocused()) input.current.blur();
+    input.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!editable) return;
+    const timer = setTimeout(() => input.current?.focus(), FOCUS_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [editable]);
+
   const handleChange = (text: string) => {
     const code = text.replace(/\D/g, '').slice(0, length);
     onChange(code);
@@ -41,7 +61,7 @@ export function OtpCodeInput({
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.boxes}>
+      <Pressable accessible={false} onPress={focus} disabled={!editable} style={styles.boxes}>
         {Array.from({ length }, (_, i) => (
           <View
             key={i}
@@ -55,6 +75,7 @@ export function OtpCodeInput({
           </View>
         ))}
         <TextInput
+          ref={input}
           accessibilityLabel={label}
           value={value}
           onChangeText={handleChange}
@@ -65,9 +86,10 @@ export function OtpCodeInput({
           editable={editable}
           autoFocus
           caretHidden
+          showSoftInputOnFocus
           style={styles.hiddenInput}
         />
-      </View>
+      </Pressable>
       {error ? (
         <View style={styles.errorRow}>
           <MaterialCommunityIcons name="alert-circle-outline" size={22} color={colors.danger} />
