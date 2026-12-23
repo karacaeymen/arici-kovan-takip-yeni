@@ -510,5 +510,60 @@
     },
     "missingTitle": "Kovan bulunamadı",
     "missingMessage": "Denetlenecek kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+  },
+  "treatment": {
+    "title": "İlaçlama",
+    "count": "{{count}} kovan ilaçlanacak",
+    "numbers": "No. {{numbers}}",
+    "numbersMore": "No. {{numbers}} ve {{count}} kovan daha",
+    "intro": "Seçilen her kovana aynı ilaçlama kaydedilir.",
+    "save": "İlaçlamayı kaydet",
+    "product": {
+      "label": "İlaç",
+      "placeholder": "İlaç seç",
+      "sheetTitle": "İlaç seç",
+      "manual": "Listede yok, adını yaz",
+      "fromList": "Listeden seç",
+      "nameLabel": "İlacın adı",
+      "namePlaceholder": "Ör. Oksalik asit",
+      "unavailable": "İlaç listesi henüz inmedi; adını yaz, arınma süresini etiketinden gir.",
+      "hint": "Seçince arınma süresi üründen gelir.",
+      "days": "Arınma: {{days}} gün",
+      "daysUnknown": "Arınma süresi listede yok"
+    },
+    "startedOn": "Başlangıç",
+    "endedOn": "Bitiş (isteğe bağlı)",
+    "dateHint": "GG.AA.YYYY",
+    "endedOnHint": "Şerit hâlâ kovandaysa boş bırak; arınma başlangıçtan sayılır.",
+    "dose": "Doz (isteğe bağlı)",
+    "dosePlaceholder": "Ör. 2 şerit",
+    "withdrawalDays": "Arınma süresi (gün)",
+    "withdrawalDaysHint": "İlacın etiketinde yazar; gerek yoksa 0 yaz.",
+    "preview": {
+      "until": "Bal hasadı şu tarihe kadar yapılmamalı: {{date}}",
+      "none": "Bu ilaç için arınma süresi yok."
+    },
+    "notes": {
+      "label": "Notlar",
+      "placeholder": "Ör. Sonbahar ilaçlaması",
+      "hint": "İsteğe bağlı"
+    },
+    "errors": {
+      "productCode_required": "İlacı seç ya da adını yaz.",
+      "productCode_too_long": "İlacın adı en fazla 50 karakter olabilir.",
+      "startedOn_invalid": "Tarihi GG.AA.YYYY olarak yaz.",
+      "startedOn_future": "Başlangıç bugünden sonra olamaz.",
+      "endedOn_invalid": "Tarihi GG.AA.YYYY olarak yaz.",
+      "endedOn_future": "Bitiş bugünden sonra olamaz.",
+      "endedOn_before_start": "Bitiş başlangıçtan önce olamaz.",
+      "dose_too_long": "Doz en fazla 100 karakter olabilir.",
+      "withdrawalDays_required": "Arınma süresini yaz.",
+      "withdrawalDays_invalid": "Yalnızca rakam yaz (0–365).",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "form_no_hives": "İlaçlanacak kovan bulunamadı.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "missingTitle": "Kovan bulunamadı",
+    "missingMessage": "İlaçlanacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir."
   }
 }
