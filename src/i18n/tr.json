@@ -510,5 +510,44 @@
     },
     "missingTitle": "Kovan bulunamadı",
     "missingMessage": "Denetlenecek kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+  },
+  "harvest": {
+    "title": "Bal sağımı",
+    "hive": "No. {{number}} kovanı",
+    "hives": "{{count}} kovan: No. {{numbers}}",
+    "hivesMore": "{{count}} kovan: No. {{numbers}} ve {{rest}} kovan daha",
+    "intro": "Miktarı kovan başına yaz; çerçeve ya da kilodan biri yeter.",
+    "harvestedOn": "Sağım günü",
+    "harvestedOnHint": "GG.AA.YYYY",
+    "frameCount": "Sağılan çerçeve",
+    "frameCountHint": "Kovan başına",
+    "weightKg": "Bal (kg)",
+    "weightKgHint": "Kovan başına, ör. 12,5",
+    "notes": {
+      "label": "Notlar",
+      "placeholder": "Ör. Kestane balı, petekler dolu",
+      "hint": "İsteğe bağlı"
+    },
+    "save": "Sağımı kaydet",
+    "errors": {
+      "harvestedOn_invalid": "Tarihi GG.AA.YYYY düzeninde yaz (ör. 20.08.2026).",
+      "harvestedOn_future": "Sağım günü gelecekte olamaz.",
+      "frameCount_invalid": "Yalnızca rakam yaz (1–100).",
+      "weightKg_invalid": "Kilo olarak yaz, ör. 12,5 (en fazla 1000).",
+      "amount_required": "Çerçeve sayısını ya da kiloyu yaz.",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "missingTitle": "Kovan bulunamadı",
+    "missingMessage": "Sağılacak kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+    "conflict": {
+      "title": "Arınma süresi dolmadı",
+      "message": "İlaç kalıntısı bala geçebilir. Güvenli güne kadar beklemen önerilir.",
+      "row": "No. {{number}} · {{product}}",
+      "safeOn": "En erken {{date}} günü sağılabilir",
+      "ongoing": "İlaçlama sürüyor; önce bitiş gününü gir",
+      "confirm": "Yine de kaydet",
+      "cancel": "Vazgeç"
+    }
   }
 }
