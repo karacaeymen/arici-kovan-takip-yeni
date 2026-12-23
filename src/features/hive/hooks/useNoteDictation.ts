@@ -6,7 +6,7 @@ import { getSpeechService } from '../../../services/speech';
 /**
  * Not alanına sesle yazma. Söylenenler canlı olarak notun sonuna eklenir; ekran kapanınca dinleme
  * kesilir. Telefonda konuşma tanıma yoksa `available: false` döner ve mikrofon gösterilmez.
- * (Aynı hook arılık, kovan ve kraliçe formlarında var: hook'lar başka feature'dan import edemez.)
+ * (Aynı hook arılık, kovan, kraliçe ve denetim formlarında var: hook'lar başka feature'dan import edemez.)
  */
 export function useNoteDictation(notes: string, setNotes: (notes: string) => void) {
   const service = getSpeechService();

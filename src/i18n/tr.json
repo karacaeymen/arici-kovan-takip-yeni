@@ -456,5 +456,199 @@
       "notes_too_long": "Not çok uzun.",
       "unknown": "Kaydedilemedi. Tekrar dene."
     }
+  },
+  "inspection": {
+    "title": "Kovan denetimi",
+    "hive": "No. {{number}} kovanı",
+    "intro": "Bildiklerini doldur, gerisini boş bırakabilirsin.",
+    "save": "Denetimi kaydet",
+    "frames": {
+      "title": "Çerçeveler",
+      "bee": "Arılı çerçeve",
+      "brood": "Yavrulu çerçeve",
+      "honey": "Ballı çerçeve"
+    },
+    "queen": {
+      "title": "Kraliçe",
+      "seen": "Görüldü",
+      "eggs_seen": "Yumurta var",
+      "not_seen": "Görülmedi",
+      "queenless": "Kraliçesiz"
+    },
+    "temperament": {
+      "title": "Koloni huyu",
+      "calm": "Sakin",
+      "nervous": "Huysuz",
+      "aggressive": "Saldırgan"
+    },
+    "varroa": {
+      "title": "Varroa sayımı",
+      "method": "Yöntem",
+      "alcohol_wash": "Alkol yıkama",
+      "sugar_roll": "Pudra şekeri",
+      "sticky_board": "Yapışkan tabla",
+      "mites": "Sayılan akar",
+      "sample": "Örnekteki arı",
+      "sampleHint": "Yarım bardak arı yaklaşık 300 arıdır.",
+      "stickyHint": "Yapışkan tablada oran hesaplanmaz; sayım kaydedilir.",
+      "rate": "Bulaşıklık: yüz arıda {{rate}} akar",
+      "level_low": "Düşük",
+      "level_moderate": "İzlenmeli",
+      "level_high": "Yüksek: ilaçlamayı düşün"
+    },
+    "notes": {
+      "label": "Notlar",
+      "placeholder": "Ör. Petek ördürüldü, oğul hücresi yok",
+      "hint": "İsteğe bağlı"
+    },
+    "errors": {
+      "count_required": "Sayıyı yaz.",
+      "count_invalid": "Yalnızca rakam yaz (0–10000).",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "form_empty": "Kaydetmek için en az bir bilgi gir.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "missingTitle": "Kovan bulunamadı",
+    "missingMessage": "Denetlenecek kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+  },
+  "treatment": {
+    "title": "İlaçlama",
+    "count": "{{count}} kovan ilaçlanacak",
+    "numbers": "No. {{numbers}}",
+    "numbersMore": "No. {{numbers}} ve {{count}} kovan daha",
+    "intro": "Seçilen her kovana aynı ilaçlama kaydedilir.",
+    "save": "İlaçlamayı kaydet",
+    "product": {
+      "label": "İlaç",
+      "placeholder": "İlaç seç",
+      "sheetTitle": "İlaç seç",
+      "manual": "Listede yok, adını yaz",
+      "fromList": "Listeden seç",
+      "nameLabel": "İlacın adı",
+      "namePlaceholder": "Ör. Oksalik asit",
+      "unavailable": "İlaç listesi henüz inmedi; adını yaz, arınma süresini etiketinden gir.",
+      "hint": "Seçince arınma süresi üründen gelir.",
+      "days": "Arınma: {{days}} gün",
+      "daysUnknown": "Arınma süresi listede yok"
+    },
+    "startedOn": "Başlangıç",
+    "endedOn": "Bitiş (isteğe bağlı)",
+    "dateHint": "GG.AA.YYYY",
+    "endedOnHint": "Şerit hâlâ kovandaysa boş bırak; arınma başlangıçtan sayılır.",
+    "dose": "Doz (isteğe bağlı)",
+    "dosePlaceholder": "Ör. 2 şerit",
+    "withdrawalDays": "Arınma süresi (gün)",
+    "withdrawalDaysHint": "İlacın etiketinde yazar; gerek yoksa 0 yaz.",
+    "preview": {
+      "until": "Bal hasadı şu tarihe kadar yapılmamalı: {{date}}",
+      "none": "Bu ilaç için arınma süresi yok."
+    },
+    "notes": {
+      "label": "Notlar",
+      "placeholder": "Ör. Sonbahar ilaçlaması",
+      "hint": "İsteğe bağlı"
+    },
+    "errors": {
+      "productCode_required": "İlacı seç ya da adını yaz.",
+      "productCode_too_long": "İlacın adı en fazla 50 karakter olabilir.",
+      "startedOn_invalid": "Tarihi GG.AA.YYYY olarak yaz.",
+      "startedOn_future": "Başlangıç bugünden sonra olamaz.",
+      "endedOn_invalid": "Tarihi GG.AA.YYYY olarak yaz.",
+      "endedOn_future": "Bitiş bugünden sonra olamaz.",
+      "endedOn_before_start": "Bitiş başlangıçtan önce olamaz.",
+      "dose_too_long": "Doz en fazla 100 karakter olabilir.",
+      "withdrawalDays_required": "Arınma süresini yaz.",
+      "withdrawalDays_invalid": "Yalnızca rakam yaz (0–365).",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "form_no_hives": "İlaçlanacak kovan bulunamadı.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "missingTitle": "Kovan bulunamadı",
+    "missingMessage": "İlaçlanacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+  },
+  "feeding": {
+    "title": "Besleme",
+    "count": "{{count}} kovan beslenecek",
+    "numbers": "No. {{numbers}}",
+    "numbersMore": "No. {{numbers}} ve {{count}} kovan daha",
+    "type": {
+      "label": "Ne verildi?",
+      "sugar_syrup": "Şeker şurubu",
+      "fondant": "Kek (fondan)",
+      "pollen_patty": "Polen keki",
+      "honey": "Bal",
+      "other": "Diğer"
+    },
+    "amount": {
+      "label": "Kovan başına miktar",
+      "placeholder": "Ör. 1,5",
+      "hint": "Her kovana verilen miktar"
+    },
+    "unit": {
+      "label": "Birim",
+      "kg": "kg",
+      "l": "L"
+    },
+    "total": "{{hives}} kovan × {{amount}} {{unit}} = {{total}} {{unit}}",
+    "fedOn": {
+      "label": "Besleme günü",
+      "hint": "GG.AA.YYYY"
+    },
+    "notes": {
+      "label": "Notlar",
+      "placeholder": "Ör. 1:1 şurup, akşam verildi",
+      "hint": "İsteğe bağlı"
+    },
+    "save": "Beslemeyi kaydet",
+    "errors": {
+      "feedType_required": "Ne verildiğini seç.",
+      "amount_required": "Kovan başına miktarı yaz.",
+      "amount_invalid": "Miktarı rakamla yaz (ör. 1,5; en çok 1000).",
+      "fedOn_invalid": "Tarihi GG.AA.YYYY düzeninde yaz (ör. 12.05.2026).",
+      "fedOn_future": "Besleme günü gelecekte olamaz.",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "missingTitle": "Kovan bulunamadı",
+    "missingMessage": "Beslenecek kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+  },
+  "harvest": {
+    "title": "Bal sağımı",
+    "hive": "No. {{number}} kovanı",
+    "hives": "{{count}} kovan: No. {{numbers}}",
+    "hivesMore": "{{count}} kovan: No. {{numbers}} ve {{rest}} kovan daha",
+    "intro": "Miktarı kovan başına yaz; çerçeve ya da kilodan biri yeter.",
+    "harvestedOn": "Sağım günü",
+    "harvestedOnHint": "GG.AA.YYYY",
+    "frameCount": "Sağılan çerçeve",
+    "frameCountHint": "Kovan başına",
+    "weightKg": "Bal (kg)",
+    "weightKgHint": "Kovan başına, ör. 12,5",
+    "notes": {
+      "label": "Notlar",
+      "placeholder": "Ör. Kestane balı, petekler dolu",
+      "hint": "İsteğe bağlı"
+    },
+    "save": "Sağımı kaydet",
+    "errors": {
+      "harvestedOn_invalid": "Tarihi GG.AA.YYYY düzeninde yaz (ör. 20.08.2026).",
+      "harvestedOn_future": "Sağım günü gelecekte olamaz.",
+      "frameCount_invalid": "Yalnızca rakam yaz (1–100).",
+      "weightKg_invalid": "Kilo olarak yaz, ör. 12,5 (en fazla 1000).",
+      "amount_required": "Çerçeve sayısını ya da kiloyu yaz.",
+      "notes_too_long": "Notlar en fazla 2000 karakter olabilir.",
+      "unknown": "Kaydedilemedi. Tekrar dene."
+    },
+    "missingTitle": "Kovan bulunamadı",
+    "missingMessage": "Sağılacak kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+    "conflict": {
+      "title": "Arınma süresi dolmadı",
+      "message": "İlaç kalıntısı bala geçebilir. Güvenli güne kadar beklemen önerilir.",
+      "row": "No. {{number}} · {{product}}",
+      "safeOn": "En erken {{date}} günü sağılabilir",
+      "ongoing": "İlaçlama sürüyor; önce bitiş gününü gir",
+      "confirm": "Yine de kaydet",
+      "cancel": "Vazgeç"
+    }
   }
 }
