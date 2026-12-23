@@ -26,6 +26,12 @@ export function createTreatmentRepository(db: LocalDatabase, clock: RepositoryCl
           desc(treatments.createdAt),
         ])
         .all(),
+    /** İşletmenin tüm ilaçlamaları, en yeniden eskiye (arılık özet paneli, T3.7). */
+    watchByBusiness: (businessId: string) =>
+      base.query(eq(treatments.businessId, businessId), [
+        desc(treatments.startedOn),
+        desc(treatments.createdAt),
+      ]),
   };
 }
 

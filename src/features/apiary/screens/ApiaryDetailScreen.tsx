@@ -48,6 +48,12 @@ export function ApiaryDetailScreen({ id }: { id: string }) {
           climateLabel={climateLabel}
           notes={apiary.notes}
         />
+        <Button
+          variant="secondary"
+          icon="view-dashboard-outline"
+          label={t('apiary.detail.openDashboard')}
+          onPress={() => router.push({ pathname: '/apiaries/[id]/dashboard', params: { id } })}
+        />
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('apiary.detail.hives')}
         </Text>
