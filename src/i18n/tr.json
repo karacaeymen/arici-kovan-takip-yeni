@@ -47,6 +47,28 @@
       "unknown": "Bir şeyler ters gitti. Tekrar dene."
     }
   },
+  "scanner": {
+    "open": "QR okut",
+    "instruction": "Kovanın QR etiketini çerçevenin içine getir.",
+    "retry": "Tekrar okut",
+    "permission": {
+      "title": "Kamera izni gerekli",
+      "message": "Kamera yalnızca kovan etiketindeki QR kodu okumak için kullanılır; görüntü kaydedilmez.",
+      "blocked": "Kamera izni kapalı. Telefonun ayarlarından kamera iznini aç, sonra buraya dön.",
+      "allow": "İzin ver",
+      "openSettings": "Ayarları aç"
+    },
+    "errors": {
+      "unknown_title": "Bu bir kovan etiketi değil",
+      "unknown_message": "Uygulamadan bastığın kovan etiketini okut.",
+      "not_found_title": "Kovan bulunamadı",
+      "not_found_message": "Bu kovan senin kayıtlarında yok. Başka bir işletmeye ait olabilir, silinmiş olabilir ya da henüz bu telefona inmemiş olabilir.",
+      "failed_title": "Kovan açılamadı",
+      "failed_message": "Beklenmedik bir sorun oldu. Tekrar dene.",
+      "camera_title": "Kamera açılamadı",
+      "camera_message": "Kamerayı kullanan başka bir uygulama varsa kapat, sonra tekrar dene."
+    }
+  },
   "tabs": {
     "home": "Ana Sayfa",
     "apiaries": "Arılıklar",

@@ -60,6 +60,14 @@ export function createAppConfig(env: Record<string, string | undefined>): ExpoCo
           androidSpeechServicePackages: ['com.google.android.googlequicksearchbox'],
         },
       ],
+      [
+        'expo-camera',
+        {
+          // Kovan etiketindeki QR'ı okumak için (T2.8). Görüntü kaydedilmez, ses alınmaz.
+          cameraPermission: 'Kovan etiketindeki QR kodu okumak için kamera kullanılır.',
+          recordAudioAndroid: false,
+        },
+      ],
     ],
     experiments: { typedRoutes: true },
     extra: {

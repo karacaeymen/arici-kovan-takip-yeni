@@ -46,6 +46,9 @@ describe('ApiaryListScreen', () => {
 
     await fireEvent.press(screen.getByRole('button', { name: 'Arılık ekle' }));
     expect(mockRouter.push).toHaveBeenCalledWith('/apiaries/new');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'QR okut' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/scanner');
   });
 
   it('arılık yoksa boş durumdan eklemeye yönlendirir', async () => {
