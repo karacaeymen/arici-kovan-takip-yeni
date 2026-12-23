@@ -1,7 +1,9 @@
 import type { TextStyle } from 'react-native';
 
-// Yazı (tasarım v5 "Petek ve cam", 2026-12-23; docs/tasarim/MOBILE-DESIGN.md). İki aile, ikisi de
-// Türkçe karakterleri destekler: başlık ve sayılar Fredoka (yuvarlak, sıcak), gövde Nunito.
+// Yazı (tasarım v5 "Petek ve cam", 2026-12-23; docs/tasarim/MOBILE-DESIGN.md). Tek aile, Nunito
+// (yuvarlak uçlu, Türkçe karakterlerin hepsi var): başlık ve sayılar Nunito 900, gövde 400/700/800.
+// Fredoka kaldırıldı: paketteki dosyada ğ, Ğ, İ, ş, Ş yok; Android bu harfleri başka yazı tipiyle
+// çiziyordu (cihaz testi, 2026-12-23).
 // Kalınlık `fontWeight` ile değil yazı tipi dosyasıyla verilir: Android'de özel yazı tipiyle
 // `fontWeight` birlikte kullanılınca yanlış dosya seçilebilir. Gövde en az 17.
 
@@ -10,7 +12,7 @@ export const fonts = {
   semibold: 'Nunito_700Bold',
   bold: 'Nunito_800ExtraBold',
   /** Ekran, bölüm ve kart başlıkları; sayılar. */
-  display: 'Fredoka_600SemiBold',
+  display: 'Nunito_900Black',
 } as const;
 
 export const typography = {
