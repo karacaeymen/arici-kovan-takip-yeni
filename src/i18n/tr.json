@@ -337,7 +337,8 @@
       "changeStatus": "Durumu değiştir",
       "sheetTitle": "Seçilen kovanların durumu",
       "failed": "Durum değiştirilemedi. Tekrar dene.",
-      "relocate": "Başka arılığa taşı"
+      "relocate": "Taşı",
+      "printLabels": "QR etiket"
     },
     "relocate": {
       "title": "Kovan taşı",
@@ -361,6 +362,22 @@
         "notes_too_long": "Not en fazla 2000 karakter olabilir.",
         "unknown": "Taşınamadı. Tekrar dene."
       }
+    },
+    "qr": {
+      "title": "QR etiket",
+      "count": "{{count}} kovan için etiket",
+      "intro": "Etiketi kovanın ön yüzüne yapıştır. Uygulamada QR okutunca kovan açılır.",
+      "preview": "Önizleme",
+      "previewLabel": "No. {{number}} kovanının etiket önizlemesi",
+      "layout": "Etiket boyu",
+      "layoutLarge": "Büyük (sayfada 8)",
+      "layoutSmall": "Küçük (sayfada 21)",
+      "pages": "{{count}} sayfa A4",
+      "export": "PDF oluştur ve paylaş",
+      "failed": "PDF oluşturulamadı. Tekrar dene.",
+      "pdfTitle": "Kovan QR etiketleri",
+      "missingTitle": "Kovan bulunamadı",
+      "missingMessage": "Etiketi basılacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir."
     }
   },
   "queen": {

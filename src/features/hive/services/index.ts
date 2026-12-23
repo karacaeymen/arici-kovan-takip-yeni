@@ -1,10 +1,14 @@
 import { randomUUID } from 'expo-crypto';
+import { printToFileAsync } from 'expo-print';
+import { shareAsync } from 'expo-sharing';
+import QRCode from 'qrcode';
 
 import { getRepositories } from '../../../data/repositories';
 import { systemClock } from '../../../lib/clock';
 
 import { createHiveRelocationService, type HiveRelocationService } from './HiveRelocationService';
 import { createHiveService, type HiveService } from './HiveService';
+import { createPdfExportService, type PdfExportService } from './PdfExportService';
 
 // Kovan servisinin gerçek bağımlılıklarla kurulduğu yer (TODO.md T2.3).
 
@@ -41,6 +45,25 @@ export function getHiveRelocationService(): HiveRelocationService {
   return relocationService;
 }
 
+let pdfExportService: PdfExportService | undefined;
+
+/** QR etiket PDF'i (T2.7): telefonun yazdırma motoru ve paylaşım penceresiyle. */
+export function getPdfExportService(): PdfExportService {
+  pdfExportService ??= createPdfExportService({
+    qrSvg: (text) => QRCode.toString(text, { type: 'svg', errorCorrectionLevel: 'M', margin: 1 }),
+    printToPdf: async (html) => (await printToFileAsync({ html })).uri,
+    share: (uri, title) =>
+      shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: title }),
+  });
+  return pdfExportService;
+}
+
+export type { PdfExportService, QrLabel, QrLabelTexts } from './PdfExportService';
+export {
+  QR_LABEL_LAYOUT_IDS,
+  QR_LABEL_LAYOUTS,
+  type QrLabelLayoutId,
+} from '../../../domain/hive/qr-label-layout';
 export type {
   HiveRelocationService,
   RelocationErrors,

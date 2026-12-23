@@ -25,7 +25,7 @@ const STATUS_FILTERS: readonly HiveStatusFilterValue[] = [
 const STATUSES: readonly BulkHiveStatus[] = ['active', 'dead', 'sold', 'merged'];
 
 /**
- * Kovan listesi (TODO.md T2.4): arama, durum filtresi, toplu durum değişikliği ve taşıma (T2.6). `apiaryId`
+ * Kovan listesi (TODO.md T2.4): arama, durum filtresi, toplu durum değişikliği, taşıma (T2.6) ve QR etiket (T2.7). `apiaryId`
  * verilirse yalnızca o arılığın kovanları. Sanal listedir; satırlar `memo`'lu `HiveCard`.
  */
 export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
@@ -41,10 +41,10 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
     [router],
   );
 
-  const relocate = () => {
+  const openWithSelection = (pathname: '/hives/relocate' | '/hives/qr-print') => {
     const ids = selection.selectedIds.join(',');
     selection.cancel();
-    router.push({ pathname: '/hives/relocate', params: { ids } });
+    router.push({ pathname, params: { ids } });
   };
 
   if (!list.loaded) return <View style={styles.screen} />;
@@ -115,7 +115,8 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
           onOpenStatus={selection.openStatusSheet}
           onCloseStatus={selection.closeStatusSheet}
           onChooseStatus={selection.applyStatus}
-          onRelocate={relocate}
+          onRelocate={() => openWithSelection('/hives/relocate')}
+          onPrintLabels={() => openWithSelection('/hives/qr-print')}
         />
       ) : apiaryId ? (
         <View style={[styles.dock, { paddingBottom: insets.bottom + spacing.md }]}>
