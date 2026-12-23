@@ -2,7 +2,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useState } from 'react';
 
 import type { Hive } from '../../../domain/entities/hive';
-import type { VarroaMethod } from '../../../domain/entities/inspection';
+import type { Inspection, VarroaMethod } from '../../../domain/entities/inspection';
 import {
   DEFAULT_VARROA_SAMPLE,
   EMPTY_INSPECTION_FORM,
@@ -15,7 +15,13 @@ import { useNoteDictation } from './useNoteDictation';
 // Hızlı denetim formu (TODO.md T3.1): form durumu ve doğrulama sonucu burada; doğrulama ve kayıt
 // `InspectionService`'te. Bölümler (`FrameCounterSection` …) yalnızca props alır.
 
-export function useInspectionForm(hiveId: string) {
+export interface InspectionFormOptions {
+  /** Toplu denetimde (T3.2) kayıt bu oturumla gruplanır. */
+  sessionId?: string;
+  onSaved?: (inspection: Inspection) => void;
+}
+
+export function useInspectionForm(hiveId: string, options: InspectionFormOptions = {}) {
   const service = getInspectionService();
   const hiveQuery = useMemo(() => service.watchHive(hiveId), [service, hiveId]);
   const hiveResult = useLiveQuery(hiveQuery, [hiveId]);
@@ -24,6 +30,15 @@ export function useInspectionForm(hiveId: string) {
   const [values, setValues] = useState<InspectionFormValues>(EMPTY_INSPECTION_FORM);
   const [errors, setErrors] = useState<InspectionFormErrors>({});
   const [failed, setFailed] = useState(false);
+
+  // Toplu denetimde kovan değişince form boşalır (önceki kovanın değerleri taşınmaz).
+  const [formHiveId, setFormHiveId] = useState(hiveId);
+  if (formHiveId !== hiveId) {
+    setFormHiveId(hiveId);
+    setValues(EMPTY_INSPECTION_FORM);
+    setErrors({});
+    setFailed(false);
+  }
 
   const change = (patch: Partial<InspectionFormValues>) => {
     setValues((current) => ({ ...current, ...patch }));
@@ -53,9 +68,13 @@ export function useInspectionForm(hiveId: string) {
       return false;
     }
     try {
-      const result = service.create(hive, values);
-      if (!result.ok) setErrors(result.errors);
-      return result.ok;
+      const result = service.create(hive, values, { sessionId: options.sessionId });
+      if (!result.ok) {
+        setErrors(result.errors);
+        return false;
+      }
+      options.onSaved?.(result.inspection);
+      return true;
     } catch {
       setFailed(true);
       return false;

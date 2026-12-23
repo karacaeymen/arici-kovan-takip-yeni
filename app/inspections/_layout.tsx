@@ -3,6 +3,8 @@ import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import { ErrorBoundary as ErrorScreen } from '@/components/ui/ErrorBoundary/ErrorBoundary';
 import { SessionGate } from '@/features/auth/screens/SessionGate';
 import { inspectionCreateTitle } from '@/features/inspection/screens/InspectionCreateScreen';
+import { inspectionSessionTitle } from '@/features/inspection/screens/InspectionSessionScreen';
+import { inspectionSummaryTitle } from '@/features/inspection/screens/InspectionSummaryScreen';
 import { stackProps } from '@/features/settings/screens/StackHeader';
 import { reportScreenError } from '@/lib/observability/report';
 
@@ -17,6 +19,8 @@ export default function InspectionsLayout() {
     <SessionGate require="signedIn">
       <Stack {...stackProps()}>
         <Stack.Screen name="[hiveId]/new" options={{ title: inspectionCreateTitle() }} />
+        <Stack.Screen name="session" options={{ title: inspectionSessionTitle() }} />
+        <Stack.Screen name="summary" options={{ title: inspectionSummaryTitle() }} />
       </Stack>
     </SessionGate>
   );

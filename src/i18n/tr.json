@@ -249,7 +249,8 @@
       "notFoundTitle": "Arılık bulunamadı",
       "notFoundMessage": "Silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
       "viewHives": "Kovanları gör",
-      "openDashboard": "Özet panel"
+      "openDashboard": "Özet panel",
+      "startSession": "Toplu denetim"
     },
     "dashboard": {
       "title": "Özet panel",
@@ -629,7 +630,39 @@
       "unknown": "Kaydedilemedi. Tekrar dene."
     },
     "missingTitle": "Kovan bulunamadı",
-    "missingMessage": "Denetlenecek kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+    "missingMessage": "Denetlenecek kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+    "session": {
+      "title": "Toplu denetim",
+      "summaryTitle": "Denetim özeti",
+      "progress": "{{done}} / {{total}} kovan tamam",
+      "position": "{{position}} / {{total}}",
+      "previous": "Önceki",
+      "next": "Sonraki",
+      "skip": "Bu kovanı atla",
+      "scan": "QR ile kovan seç",
+      "save": "Kaydet ve sıradakine geç",
+      "status": {
+        "inspected": "Denetlendi",
+        "skipped": "Atlandı",
+        "pending": "Bakılmadı"
+      },
+      "alreadyInspected": "Bu kovan bu denetimde kaydedildi. Yeniden kaydedersen yeni bir denetim eklenir.",
+      "allDone": "Bütün kovanlara bakıldı.",
+      "finish": "Bitir ve özeti gör",
+      "notices": {
+        "no_hives": "Bu arılıkta aktif kovan yok. Toplu denetim için önce kovan ekle.",
+        "no_session": "Devam eden toplu denetim yok. Arılık sayfasından başlat.",
+        "not_in_session": "Okutulan kovan bu denetimde yok; başka bir arılığın kovanı olabilir."
+      },
+      "dismiss": "Tamam",
+      "emptyTitle": "Devam eden denetim yok",
+      "emptyMessage": "Toplu denetimi arılık sayfasındaki düğmeyle başlat.",
+      "counts": "{{inspected}} denetlendi · {{skipped}} atlandı · {{pending}} bakılmadı",
+      "backToSession": "Denetime dön",
+      "close": "Denetimi bitir",
+      "queen": "Kraliçe: {{status}}",
+      "varroa": "Varroa %{{rate}}"
+    }
   },
   "treatment": {
     "title": "İlaçlama",

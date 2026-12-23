@@ -5,7 +5,12 @@ import { type QrScanView, useQrScan } from '../hooks/useQrScan';
 import { ScannerScreen } from './ScannerScreen';
 
 jest.mock('../hooks/useQrScan', () => ({ useQrScan: jest.fn() }));
-const mockRouter = { back: jest.fn(), replace: jest.fn(), canGoBack: jest.fn(() => true) };
+const mockRouter = {
+  back: jest.fn(),
+  replace: jest.fn(),
+  dismissTo: jest.fn(),
+  canGoBack: jest.fn(() => true),
+};
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 type CameraProps = { onBarcodeScanned: (r: { data: string }) => void; onMountError: () => void };
 let mockCamera: CameraProps | null;
@@ -45,6 +50,18 @@ describe('ScannerScreen', () => {
     const route = { pathname: '/hives/[id]' as const, params: { id: 'k1' } };
     mockUseQrScan.mock.calls[0]?.[0](route);
     expect(mockRouter.replace).toHaveBeenCalledWith(route);
+  });
+
+  it('toplu denetimden açıldıysa okunan kovanla denetim ekranına geri döner', async () => {
+    mockUseQrScan.mockReturnValue(view());
+    await renderWithProviders(<ScannerScreen purpose="session" />);
+
+    mockUseQrScan.mock.calls[0]?.[0]({ pathname: '/hives/[id]', params: { id: 'k1' } });
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith({
+      pathname: '/inspections/session',
+      params: { hiveId: 'k1' },
+    });
+    expect(mockRouter.replace).not.toHaveBeenCalled();
   });
 
   it.each([

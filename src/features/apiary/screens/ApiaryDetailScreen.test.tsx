@@ -83,5 +83,10 @@ describe('ApiaryDetailScreen', () => {
       pathname: '/apiaries/[id]/dashboard',
       params: { id: IDS.apiary },
     });
+    await fireEvent.press(screen.getByRole('button', { name: 'Toplu denetim' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/inspections/session',
+      params: { apiaryId: IDS.apiary },
+    });
   });
 });

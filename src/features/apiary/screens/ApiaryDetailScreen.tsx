@@ -12,7 +12,8 @@ import { useClimateProfiles } from '../hooks/useClimateProfiles';
 
 export const apiaryDetailTitle = () => t('apiary.detail.title');
 
-/** Arılık detayı (TODO.md T2.2): konum, iklim bölgesi, notlar; kovan sayısı ve ekleme (T2.3). */
+/** Arılık detayı (TODO.md T2.2): konum, iklim bölgesi, notlar; kovan sayısı ve ekleme (T2.3);
+ * özet panel (T3.7) ve toplu denetim (T3.2). */
 export function ApiaryDetailScreen({ id }: { id: string }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -54,6 +55,15 @@ export function ApiaryDetailScreen({ id }: { id: string }) {
           label={t('apiary.detail.openDashboard')}
           onPress={() => router.push({ pathname: '/apiaries/[id]/dashboard', params: { id } })}
         />
+        {hives.count > 0 ? (
+          <Button
+            icon="clipboard-check-multiple-outline"
+            label={t('apiary.detail.startSession')}
+            onPress={() =>
+              router.push({ pathname: '/inspections/session', params: { apiaryId: id } })
+            }
+          />
+        ) : null}
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('apiary.detail.hives')}
         </Text>
