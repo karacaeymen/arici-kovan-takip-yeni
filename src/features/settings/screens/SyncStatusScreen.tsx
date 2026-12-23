@@ -40,7 +40,7 @@ export function SyncStatusScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   content: { padding: spacing.screen, gap: spacing.lg },
   sectionTitle: { ...typography.subtitle, color: colors.text, marginTop: spacing.sm },
 });

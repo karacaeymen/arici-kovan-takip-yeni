@@ -74,7 +74,7 @@ export function ApiaryListScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   center: { justifyContent: 'center' },
   content: { paddingHorizontal: spacing.screen },
   count: { ...typography.caption, color: colors.textMuted, marginBottom: spacing.md },

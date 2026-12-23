@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { HoneycombBackdrop } from '../../../components/ui/HoneycombBackdrop/HoneycombBackdrop';
 import { colors, spacing, typography } from '../../../theme';
 
 import { OnboardingProgress } from './OnboardingProgress';
@@ -28,6 +29,7 @@ export function OnboardingStepLayout({
 }: OnboardingStepLayoutProps) {
   return (
     <SafeAreaView style={styles.safeArea}>
+      <HoneycombBackdrop />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

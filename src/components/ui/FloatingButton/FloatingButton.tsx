@@ -1,6 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { HoneyFill } from '../HoneyFill/HoneyFill';
+
 import {
   colors,
   CONTROL_HEIGHT,
@@ -12,8 +14,8 @@ import {
 } from '../../../theme';
 import type { IconName } from '../Button/Button';
 
-// Yüzen ana eylem düğmesi (tasarım v4 "Bal, cam"): sağ altta, cam sekme çubuğunun üstünde,
-// bal dolgulu hap biçiminde. Konumunu ekran verir (`style` yok; ekran bir kapsayıcıyla yerleştirir).
+// Yüzen ana eylem düğmesi (tasarım v4–v5): sağ altta, cam sekme çubuğunun üstünde,
+// bal geçişli hap biçiminde. Konumunu ekran verir (`style` yok; ekran bir kapsayıcıyla yerleştirir).
 
 export interface FloatingButtonProps {
   label: string;
@@ -29,8 +31,13 @@ export function FloatingButton({ label, icon, onPress }: FloatingButtonProps) {
       onPress={onPress}
       style={({ pressed }) => [styles.button, pressed && styles.pressed]}
     >
-      <MaterialCommunityIcons name={icon} size={24} color={colors.onPrimary} />
-      <Text style={styles.label}>{label}</Text>
+      {({ pressed }) => (
+        <>
+          <HoneyFill pressed={pressed} />
+          <MaterialCommunityIcons name={icon} size={24} color={colors.onPrimary} />
+          <Text style={styles.label}>{label}</Text>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -45,7 +52,7 @@ const styles = StyleSheet.create({
     paddingRight: spacing.xl,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.glassBorder,
+    borderColor: colors.honeyEdge,
     backgroundColor: colors.primary,
     ...shadows.floating,
   },

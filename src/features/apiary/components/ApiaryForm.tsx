@@ -92,7 +92,7 @@ export function ApiaryForm(props: ApiaryFormProps) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   content: { padding: spacing.screen, gap: spacing.xl },
   dock: {
     gap: spacing.sm,

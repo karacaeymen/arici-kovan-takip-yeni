@@ -2,11 +2,22 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Hexagon } from '../../../components/ui/Hexagon/Hexagon';
+import { Enter } from '../../../components/ui/Motion/Enter';
 import { t } from '../../../i18n';
-import { colors, CONTROL_BORDER, radius, shadows, spacing, typography } from '../../../theme';
+import {
+  colors,
+  CONTROL_BORDER,
+  PRESS_SCALE,
+  radius,
+  shadows,
+  spacing,
+  typography,
+} from '../../../theme';
 
-// Kovan listesindeki kart (TODO.md T2.4; tasarım v2): açık bal "plaka" içinde büyük numara, durum
-// etiketi (her durumda yazılı), ad ve arılık. `memo`'ludur:
+// Kovan listesindeki kart (TODO.md T2.4; tasarım v5 "Petek ve cam"): buzlu cam kart; solda altıgen
+// plaka içinde "No." ve büyük numara (aktif kovanda bal geçişli, diğerlerinde soluk), yanında ad,
+// durum etiketi (her durumda yazılı) ve arılık. Kart açılırken aşağıdan kayarak belirir. `memo`'ludur:
 // 200 kovanlık listede yalnızca değişen satır yeniden çizilir. Bu yüzden eylemler kovan
 // kimliğiyle çağrılır ve ekran aynı fonksiyonu tüm satırlara verir.
 
@@ -36,16 +47,20 @@ export const HiveCard = memo(function HiveCard(props: HiveCardProps) {
   const details = [props.name, props.apiaryName, status === 'active' ? null : statusLabel];
   const label = [number, ...details].filter(Boolean).join(', ');
   return (
-    <Pressable
-      accessibilityRole={selecting ? 'checkbox' : 'button'}
-      accessibilityState={selecting ? { checked: selected } : undefined}
-      accessibilityLabel={label}
-      accessibilityHint={selecting ? undefined : t('hive.list.openHint')}
-      onPress={() => (selecting ? props.onToggle(id) : props.onOpen(id))}
-      onLongPress={() => props.onLongPress(id)}
-      style={({ pressed }) => [styles.card, selected && styles.selected, pressed && styles.pressed]}
-    >
-      <View style={styles.top}>
+    <Enter>
+      <Pressable
+        accessibilityRole={selecting ? 'checkbox' : 'button'}
+        accessibilityState={selecting ? { checked: selected } : undefined}
+        accessibilityLabel={label}
+        accessibilityHint={selecting ? undefined : t('hive.list.openHint')}
+        onPress={() => (selecting ? props.onToggle(id) : props.onOpen(id))}
+        onLongPress={() => props.onLongPress(id)}
+        style={({ pressed }) => [
+          styles.card,
+          selected && styles.selected,
+          pressed && styles.pressed,
+        ]}
+      >
         {selecting ? (
           <MaterialCommunityIcons
             name={selected ? 'checkbox-marked' : 'checkbox-blank-outline'}
@@ -53,28 +68,30 @@ export const HiveCard = memo(function HiveCard(props: HiveCardProps) {
             color={selected ? colors.secondary : colors.borderStrong}
           />
         ) : null}
-        <View style={styles.plate}>
-          <Text style={styles.number}>{number}</Text>
-        </View>
-        <View style={styles.spacer} />
-        <View style={[styles.tag, TAG[status]]}>
-          <Text style={[styles.tagText, TAG_TEXT[status]]}>{statusLabel}</Text>
+        <Hexagon size={56} height={64} fill={status === 'active' ? 'honey' : colors.emptyCell}>
+          <Text style={styles.plateLabel}>{t('hive.card.plateLabel')}</Text>
+          <Text style={styles.number}>{props.number}</Text>
+        </Hexagon>
+        <View style={styles.body}>
+          <View style={styles.top}>
+            <Text style={[styles.name, !props.name && styles.nameMuted]} numberOfLines={1}>
+              {props.name ?? number}
+            </Text>
+            <View style={[styles.tag, TAG[status]]}>
+              <Text style={[styles.tagText, TAG_TEXT[status]]}>{statusLabel}</Text>
+            </View>
+          </View>
+          {props.apiaryName ? (
+            <Text style={styles.apiary} numberOfLines={1}>
+              {props.apiaryName}
+            </Text>
+          ) : null}
         </View>
         {selecting ? null : (
-          <MaterialCommunityIcons name="chevron-right" size={26} color={colors.textMuted} />
+          <MaterialCommunityIcons name="chevron-right" size={24} color={colors.textMuted} />
         )}
-      </View>
-      {props.name ? (
-        <Text style={styles.name} numberOfLines={1}>
-          {props.name}
-        </Text>
-      ) : null}
-      {props.apiaryName ? (
-        <Text style={styles.apiary} numberOfLines={1}>
-          {props.apiaryName}
-        </Text>
-      ) : null}
-    </Pressable>
+      </Pressable>
+    </Enter>
   );
 });
 
@@ -94,12 +111,15 @@ const TAG_TEXT = {
 
 const styles = StyleSheet.create({
   card: {
-    gap: spacing.sm,
-    padding: spacing.screen,
-    borderRadius: radius.lg,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 14,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassCard,
     ...shadows.card,
   },
   selected: {
@@ -107,19 +127,14 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     backgroundColor: colors.primarySoft,
   },
-  pressed: { backgroundColor: colors.surfaceAlt },
+  pressed: { backgroundColor: colors.glassButtonPressed, transform: [{ scale: PRESS_SCALE }] },
+  body: { flex: 1, minWidth: 0, gap: spacing.xs },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  spacer: { flex: 1 },
-  plate: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: radius.plate,
-    backgroundColor: colors.honeySoft,
-  },
-  // Tek numara hizalanmaz; tabular-nums Schibsted'de noktayı genişletip "No . 1" yapıyordu.
-  number: { ...typography.number, fontVariant: [], color: colors.onHoneySoft },
-  name: { ...typography.subtitle, color: colors.text },
+  plateLabel: { ...typography.label, fontSize: 11, lineHeight: 12, color: colors.onHoneySoft },
+  number: { ...typography.number, lineHeight: 24, color: colors.text },
+  name: { ...typography.bodyStrong, fontSize: 18, flex: 1, color: colors.text },
+  nameMuted: { color: colors.textMuted },
   apiary: { ...typography.body, color: colors.textMuted },
-  tag: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.full },
+  tag: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.full },
   tagText: { ...typography.label },
 });

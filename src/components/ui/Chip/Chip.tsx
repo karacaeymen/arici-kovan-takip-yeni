@@ -1,6 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, StyleSheet, Text } from 'react-native';
 
+import { HoneyFill } from '../HoneyFill/HoneyFill';
+
 import {
   colors,
   CONTROL_BORDER,
@@ -10,7 +12,8 @@ import {
   typography,
 } from '../../../theme';
 
-// Seçilebilir etiket (TODO.md T0.8): mizaç, süzgeç gibi. Seçiliyken bal sarısı ve onay işaretli
+// Seçilebilir etiket (TODO.md T0.8; tasarım v5 hap): mizaç, süzgeç gibi. Seçiliyken bal geçişli ve onay işaretli;
+// seçili değilken buzlu cam
 // (renk tek başına anlam taşımasın); ekran okuyucuya "seçili" bildirilir. En az 56 dp.
 
 export interface ChipProps {
@@ -35,6 +38,7 @@ export function Chip({ label, selected = false, onPress, disabled }: ChipProps) 
         disabled && styles.disabled,
       ]}
     >
+      {selected && !disabled ? <HoneyFill /> : null}
       {selected ? <MaterialCommunityIcons name="check" size={20} color={colors.onPrimary} /> : null}
       <Text style={[styles.text, selected && styles.selectedText, disabled && styles.disabledText]}>
         {label}
@@ -53,14 +57,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: CONTROL_BORDER,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderRadius: radius.full,
+    borderWidth: CONTROL_BORDER - 1,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassButton,
+    overflow: 'hidden',
   },
-  pressed: { backgroundColor: colors.surfaceAlt, borderColor: colors.borderStrong },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primaryBorder },
-  selectedPressed: { backgroundColor: colors.primaryPressed, borderColor: colors.primaryBorder },
+  pressed: { backgroundColor: colors.glassButtonPressed, borderColor: colors.borderStrong },
+  selected: { backgroundColor: colors.primary, borderColor: colors.honeyEdge },
+  selectedPressed: { backgroundColor: colors.primaryPressed, borderColor: colors.honeyEdge },
   disabled: { backgroundColor: colors.disabledBackground, borderColor: colors.border },
   text: { ...typography.button, color: colors.text },
   selectedText: { color: colors.onPrimary },

@@ -3,10 +3,15 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppLogo } from '../../../components/ui/AppLogo/AppLogo';
+import { FlyingBee } from '../../../components/ui/Bee/FlyingBee';
+import { HoneycombBackdrop } from '../../../components/ui/HoneycombBackdrop/HoneycombBackdrop';
+
+import { FloatingHexes } from './FloatingHexes';
 import { colors, radius, shadows, spacing, typography } from '../../../theme';
 
-// Giriş ekranlarının ortak düzeni (tasarım v2): üstte logo, ortada beyaz kart içinde başlık,
-// açıklama ve form; kartın altında isteğe bağlı ek (ör. "E-postayı değiştir").
+// Giriş ekranlarının ortak düzeni (tasarım v5 "Petek ve cam"): petek desenli zemin, süzülen süs
+// altıgenleri ve uçan arı; üstte altıgen logo, ortada buzlu cam kart içinde başlık, açıklama ve
+// form; kartın altında isteğe bağlı ek (ör. "E-postayı değiştir").
 
 export interface AuthLayoutProps {
   title: string;
@@ -20,6 +25,9 @@ export interface AuthLayoutProps {
 export function AuthLayout({ title, subtitle, meta, children, footer }: AuthLayoutProps) {
   return (
     <SafeAreaView style={styles.safeArea}>
+      <HoneycombBackdrop />
+      <FloatingHexes />
+      <FlyingBee style={styles.bee} />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -46,20 +54,21 @@ export function AuthLayout({ title, subtitle, meta, children, footer }: AuthLayo
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: colors.background },
+  safeArea: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   flex: { flex: 1 },
   content: { flexGrow: 1, padding: spacing.screen, paddingTop: spacing.xxl, gap: spacing.xl },
   main: { flex: 1, justifyContent: 'center', gap: spacing.lg },
   card: {
     padding: spacing.xl,
     gap: spacing.xl,
-    borderRadius: radius.lg,
+    borderRadius: radius.xl,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.glassBorder,
+    backgroundColor: colors.glassCard,
     ...shadows.card,
   },
+  bee: { top: 84 },
   header: { gap: spacing.sm },
-  title: { ...typography.title, color: colors.text },
+  title: { ...typography.title, fontSize: 26, lineHeight: 32, color: colors.text },
   subtitle: { ...typography.body, color: colors.textMuted },
 });

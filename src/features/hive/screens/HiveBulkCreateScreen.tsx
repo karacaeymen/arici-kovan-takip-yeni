@@ -76,7 +76,7 @@ export function HiveBulkCreateScreen({ apiaryId }: { apiaryId: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   center: { justifyContent: 'center' },
   content: { padding: spacing.screen, gap: spacing.xl },
   intro: { ...typography.body, color: colors.textMuted },

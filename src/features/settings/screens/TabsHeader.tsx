@@ -9,6 +9,7 @@ import { t } from '../../../i18n';
 import type { IconName } from '../../../components/ui/Button/Button';
 import { GlassSurface } from '../../../components/ui/GlassSurface/GlassSurface';
 import { GlassTarget, GlassTargetProvider } from '../../../components/ui/GlassSurface/GlassTarget';
+import { HoneycombBackdrop } from '../../../components/ui/HoneycombBackdrop/HoneycombBackdrop';
 import { colors, spacing, typography } from '../../../theme';
 import { GlassTabBar } from '../components/GlassTabBar';
 import { SyncBanner } from '../components/SyncBanner';
@@ -29,7 +30,7 @@ const TABS: Record<Tab, { title: () => string; icon: IconName }> = {
 
 /** Sekme ikonu; rengini cam sekme çubuğu verir (etkin sekme koyu, diğerleri soluk). */
 function TabIcon({ name, color }: { name: IconName; color: string }) {
-  return <MaterialCommunityIcons name={name} size={24} color={color} />;
+  return <MaterialCommunityIcons name={name} size={22} color={color} />;
 }
 
 /**
@@ -58,10 +59,17 @@ export const renderTabBar = (props: BottomTabBarProps) => <GlassTabBar {...props
 export const TabsGlass = GlassTargetProvider;
 
 function TabScene({ children }: { children: ReactNode }) {
-  return <GlassTarget focused={useIsFocused()}>{children}</GlassTarget>;
+  return (
+    <GlassTarget focused={useIsFocused()}>
+      <View style={styles.scene}>
+        <HoneycombBackdrop />
+        {children}
+      </View>
+    </GlassTarget>
+  );
 }
 
-/** Her sekme ekranını bulanıklık hedefine sarar (`<Tabs screenLayout={renderTabScene}>`). */
+/** Her sekme ekranını petek desenli zemine ve bulanıklık hedefine sarar (`<Tabs screenLayout={renderTabScene}>`). */
 export const renderTabScene = ({ children }: { children: ReactNode }) => (
   <TabScene>{children}</TabScene>
 );
@@ -109,6 +117,7 @@ export function TabsHeader({ title }: TabsHeaderProps) {
 }
 
 const styles = StyleSheet.create({
+  scene: { flex: 1 },
   container: { borderBottomWidth: 1, borderBottomColor: colors.glassHairline },
   titleBar: { paddingHorizontal: spacing.screen, paddingVertical: spacing.md },
   title: { ...typography.title, color: colors.text },

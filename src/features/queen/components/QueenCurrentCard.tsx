@@ -9,10 +9,10 @@ import { t } from '../../../i18n';
 import { formatCalendarDate } from '../../../lib/format';
 import { colors, spacing, typography } from '../../../theme';
 
-import { QueenBadge } from './QueenBadge';
+import { QueenCrest } from './QueenCrest';
 import { type QueenEndReasonValue, queenBornText, type QueenItemData } from './QueenHistoryItem';
 
-// Şu anki kraliçe kartı (TODO.md T2.5; tasarım v2): büyük disk ve yaş, altında ikonlu satırlar
+// Şu anki kraliçe kartı (TODO.md T2.5; tasarım v5): altıgen içinde taçlı büyük disk ve yaş, altında ikonlu satırlar
 // (işaret, kaynak, veriliş günü); "Kraliçe değiştir"
 // ve "Kraliçe yok" (öldü / oğul verdi) eylemleri. Kraliçe yoksa boş durum ve "Kraliçe ekle".
 
@@ -68,8 +68,7 @@ export function QueenCurrentCard(props: QueenCurrentCardProps) {
     <View style={styles.container}>
       <Card>
         <View style={styles.row}>
-          <QueenBadge
-            size="lg"
+          <QueenCrest
             color={current.color}
             yearLabel={current.yearLabel}
             birthYear={queen.birthYear}
@@ -122,9 +121,9 @@ const styles = StyleSheet.create({
   container: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   texts: { flex: 1, gap: 2 },
-  title: { ...typography.subtitle, color: colors.text },
+  title: { ...typography.heading, fontSize: 26, lineHeight: 30, color: colors.text },
   detail: { ...typography.body, color: colors.textMuted },
-  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.xs },
   fact: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   factText: { ...typography.body, flex: 1, color: colors.text },
   notes: { ...typography.body, color: colors.text, marginTop: spacing.sm },

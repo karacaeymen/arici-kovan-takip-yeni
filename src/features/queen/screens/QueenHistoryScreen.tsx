@@ -87,7 +87,7 @@ export function QueenHistoryScreen({ hiveId }: { hiveId: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, backgroundColor: 'transparent' },
   center: { justifyContent: 'center' },
   content: { padding: spacing.screen, gap: spacing.md },
   section: { ...typography.heading, color: colors.text, marginTop: spacing.md },

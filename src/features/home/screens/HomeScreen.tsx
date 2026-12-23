@@ -3,20 +3,23 @@ import { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText } from '../../../components/ui/AppText/AppText';
-import { t } from '../../../i18n';
-import { colors, spacing, TAB_BAR_CLEARANCE } from '../../../theme';
+import { AppLogo } from '../../../components/ui/AppLogo/AppLogo';
+import { FlyingBee } from '../../../components/ui/Bee/FlyingBee';
+import { Enter } from '../../../components/ui/Motion/Enter';
+import { spacing, TAB_BAR_CLEARANCE } from '../../../theme';
 
-// İskelet ekran. Bugünün görevleri T4.7'de eklenecek.
+// İskelet ekran (tasarım v5 "Petek ve cam"): petek zeminde altıgen logo ve üstünden geçen arı.
+// Bugünün görevleri T4.7'de, hava kartı hava özelliğiyle eklenecek.
 export function HomeScreen() {
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
   const insets = useSafeAreaInsets();
   const padding = { paddingTop: headerHeight, paddingBottom: insets.bottom + TAB_BAR_CLEARANCE };
   return (
     <View style={[styles.container, padding]}>
-      <AppText variant="title" header align="center">
-        {t('app.name')}
-      </AppText>
+      <FlyingBee size={34} style={{ top: headerHeight + spacing.lg }} />
+      <Enter>
+        <AppLogo />
+      </Enter>
     </View>
   );
 }
@@ -27,6 +30,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.screen,
-    backgroundColor: colors.background,
   },
 });

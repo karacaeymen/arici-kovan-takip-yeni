@@ -313,7 +313,8 @@
       "openHint": "Kraliçe bilgisini açar. Seçmek için basılı tut"
     },
     "card": {
-      "number": "No. {{number}}"
+      "number": "No. {{number}}",
+      "plateLabel": "No."
     },
     "status": {
       "active": "Aktif",

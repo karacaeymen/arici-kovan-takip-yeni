@@ -74,10 +74,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Büyük disk (tasarım v2): kraliçe ekranında yılın okunacağı kadar iri.
-  large: { width: 88, height: 88 },
+  // Büyük disk (tasarım v5): kraliçe ekranında, altıgenin içinde yılın okunacağı kadar iri.
+  large: { width: 76, height: 76, borderWidth: 3 },
   none: { borderStyle: 'dashed', borderColor: colors.borderStrong, backgroundColor: 'transparent' },
-  text: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 18, fontVariant: ['tabular-nums'] },
-  largeText: { fontFamily: fonts.display, fontSize: 24, lineHeight: 30 },
+  text: { fontFamily: fonts.display, fontSize: 16, lineHeight: 20, fontVariant: ['tabular-nums'] },
+  largeText: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34 },
   noneText: { color: colors.textMuted },
 });
