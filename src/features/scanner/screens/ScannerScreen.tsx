@@ -12,12 +12,17 @@ import { useQrScan } from '../hooks/useQrScan';
 
 /**
  * QR okut (TODO.md T2.8): kovan etiketini okuyup kovanın ekranını açar. Kovan ekranı tarayıcının
- * yerine geçer; oradan geri dönünce kamera yeniden açılmaz.
+ * yerine geçer; oradan geri dönünce kamera yeniden açılmaz. `purpose="session"`: toplu denetimden
+ * açılmıştır (T3.2); okunan kovanla denetim ekranına geri dönülür.
  */
-export function ScannerScreen() {
+export function ScannerScreen({ purpose }: { purpose?: 'session' }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const qr = useQrScan((route) => router.replace(route));
+  const qr = useQrScan((route) =>
+    purpose === 'session'
+      ? router.dismissTo({ pathname: '/inspections/session', params: { hiveId: route.params.id } })
+      : router.replace(route),
+  );
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (qr.granted === null) return <View style={styles.screen} />;

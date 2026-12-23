@@ -18,7 +18,7 @@ import { withServiceErrors } from '../../../lib/observability/withServiceErrors'
 
 // Hızlı kovan denetimi (TODO.md T3.1): form değerleri burada domain şemasıyla doğrulanır; ekran
 // yalnızca hata türünü gösterir. Denetim zamanı kaydedildiği andır. Varroa oranı saf domain
-// fonksiyonundan gelir. Toplu denetim oturumu (T3.2) aynı kaydı `sessionId` ile yazacak.
+// fonksiyonundan gelir. Toplu denetim oturumu (T3.2) aynı kaydı `sessionId` ile yazar.
 
 export interface InspectionFormValues {
   beeFrames: number | null;
@@ -125,7 +125,12 @@ export function createInspectionService(deps: InspectionServiceDeps) {
 
   const commands = withServiceErrors(
     {
-      create(hive: InspectionHive, values: InspectionFormValues): InspectionSaveResult {
+      /** Kaydeder; toplu denetimde (T3.2) kayıt oturumun `sessionId`'siyle gruplanır. */
+      create(
+        hive: InspectionHive,
+        values: InspectionFormValues,
+        options: { sessionId?: string } = {},
+      ): InspectionSaveResult {
         const { errors, mites, sample } = varroaCounts(values);
         const filled =
           values.beeFrames !== null ||
@@ -141,7 +146,7 @@ export function createInspectionService(deps: InspectionServiceDeps) {
           id: deps.createId(),
           businessId: hive.businessId,
           hiveId: hive.id,
-          sessionId: null,
+          sessionId: options.sessionId ?? null,
           inspectedAt: now,
           beeFrames: values.beeFrames,
           broodFrames: values.broodFrames,
