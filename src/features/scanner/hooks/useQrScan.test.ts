@@ -14,7 +14,7 @@ jest.mock('expo-camera', () => ({
   useCameraPermissions: () => [mockPermission, mockRequest, mockRefresh],
 }));
 
-const ROUTE = { pathname: '/hives/[id]/queen', params: { id: 'k1' } };
+const ROUTE = { pathname: '/hives/[id]', params: { id: 'k1' } };
 
 beforeEach(() => {
   jest.clearAllMocks();

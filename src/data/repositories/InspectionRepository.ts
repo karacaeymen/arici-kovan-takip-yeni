@@ -27,6 +27,13 @@ export function createInspectionRepository(db: LocalDatabase, clock: RepositoryC
         ])
         .all(),
 
+    /** İşletmenin tüm denetimleri, en yeniden eskiye (arılık özet paneli, T3.7). */
+    watchByBusiness: (businessId: string) =>
+      base.query(eq(inspections.businessId, businessId), [
+        desc(inspections.inspectedAt),
+        desc(inspections.createdAt),
+      ]),
+
     /** Toplu denetim oturumunun kayıtları (T3.2). */
     listBySession: (sessionId: string) =>
       base.query(eq(inspections.sessionId, sessionId), [asc(inspections.inspectedAt)]).all(),

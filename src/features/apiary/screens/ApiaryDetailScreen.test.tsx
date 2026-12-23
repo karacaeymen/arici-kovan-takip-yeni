@@ -78,5 +78,10 @@ describe('ApiaryDetailScreen', () => {
       pathname: '/hives/bulk-new',
       params: { apiaryId: IDS.apiary },
     });
+    await fireEvent.press(screen.getByRole('button', { name: 'Özet panel' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/apiaries/[id]/dashboard',
+      params: { id: IDS.apiary },
+    });
   });
 });

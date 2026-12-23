@@ -248,7 +248,36 @@
       "addHivesBulk": "Toplu ekle",
       "notFoundTitle": "Arılık bulunamadı",
       "notFoundMessage": "Silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
-      "viewHives": "Kovanları gör"
+      "viewHives": "Kovanları gör",
+      "openDashboard": "Özet panel"
+    },
+    "dashboard": {
+      "title": "Özet panel",
+      "statsTitle": "Durum",
+      "activeHives": "Aktif kovan",
+      "activeOfTotal": "{{active}} / {{total}}",
+      "inspectedRecently": "Son 14 günde bakılan",
+      "notInspectedRecently": "14 gündür bakılmayan",
+      "inWithdrawal": "Arınma süresinde",
+      "seasonHoney": "Bu sezon bal",
+      "honeyKg": "{{value}} kg",
+      "averageVarroa": "Ortalama varroa",
+      "varroaPercent": "%{{value}}",
+      "noMeasurement": "Ölçüm yok",
+      "alertsTitle": "Uyarılar",
+      "allGoodTitle": "Her şey yolunda",
+      "allGoodMessage": "Dikkat isteyen kovan yok.",
+      "hiveNumbers": "Kovan {{numbers}}",
+      "hiveSafeOn": "Kovan {{number}}: {{date}} gününden itibaren hasat",
+      "alerts": {
+        "queenless": "Kraliçesiz",
+        "highVarroa": "Varroa yüksek",
+        "queenNotSeen": "Kraliçe görülmedi",
+        "notInspected": "21 gündür bakılmadı",
+        "withdrawal": "Arınma süresinde: hasat yok"
+      },
+      "weatherTitle": "Hava durumu",
+      "weatherSoon": "Arılığın hava durumu yakında burada olacak."
     },
     "form": {
       "name": "Arılık adı",
@@ -332,7 +361,7 @@
       "emptyMessage": "Arılığın sayfasından tek tek ya da toplu kovan ekleyebilirsin.",
       "noMatchTitle": "Eşleşen kovan yok",
       "noMatchMessage": "Aramayı ya da durum filtresini değiştir.",
-      "openHint": "Kraliçe bilgisini açar. Seçmek için basılı tut"
+      "openHint": "Kovanı açar. Seçmek için basılı tut"
     },
     "card": {
       "number": "No. {{number}}",
@@ -400,6 +429,75 @@
       "pdfTitle": "Kovan QR etiketleri",
       "missingTitle": "Kovan bulunamadı",
       "missingMessage": "Etiketi basılacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+    },
+    "detail": {
+      "title": "Kovan",
+      "titleNumber": "No. {{number}} kovanı",
+      "notFoundTitle": "Kovan bulunamadı",
+      "notFoundMessage": "Bu kovan silinmiş ya da başka bir telefondan kaldırılmış olabilir. Kovan listesine dön.",
+      "plateLabel": "No.",
+      "queenNone": "Kayıtlı kraliçe yok",
+      "queenBorn": "Kraliçe: {{year}} doğumlu",
+      "queenBornUnknown": "Kraliçe: doğum yılı bilinmiyor",
+      "queenAge": "{{age}} yaşında",
+      "queenAgeNew": "Bu yıl doğdu",
+      "lastInspection": "Son denetim: {{date}}",
+      "lastInspectionNone": "Henüz denetim yok",
+      "withdrawalUntil": "Arınma süresi: {{date}} gününe kadar bal sağma ({{product}})",
+      "withdrawalOngoing": "İlaçlama sürüyor ({{product}}): bal sağma",
+      "actionsTitle": "Hızlı işlemler",
+      "actions": {
+        "inspect": "Denetle",
+        "treat": "İlaçla",
+        "feed": "Besle",
+        "harvest": "Bal sağ",
+        "relocate": "Taşı",
+        "qr": "QR etiket",
+        "queen": "Kraliçe"
+      },
+      "timelineTitle": "Geçmiş",
+      "emptyTitle": "Henüz kayıt yok",
+      "emptyMessage": "Denetim, ilaçlama, besleme ve sağım kayıtları burada en yeniden eskiye sıralanır."
+    },
+    "timeline": {
+      "inspection": {
+        "title": "Denetim",
+        "beeFrames": "{{count}} arılı çerçeve",
+        "broodFrames": "{{count}} yavrulu",
+        "honeyFrames": "{{count}} ballı",
+        "varroa": "Varroa: {{count}} akar"
+      },
+      "treatment": {
+        "title": "İlaçlama: {{product}}",
+        "dose": "Doz: {{dose}}",
+        "period": "{{from}} – {{to}}",
+        "ongoing": "Sürüyor",
+        "withdrawal": "Arınma {{date}} gününe kadar",
+        "noWithdrawal": "Arınma yok"
+      },
+      "feeding": {
+        "title": "Besleme",
+        "amount": "{{type}} · {{amount}} {{unit}}"
+      },
+      "harvest": {
+        "title": "Bal sağımı",
+        "frames": "{{count}} çerçeve",
+        "weight": "{{weight}} kg",
+        "acknowledged": "Arınma uyarısına rağmen kaydedildi"
+      },
+      "relocation": {
+        "title": "Taşındı",
+        "route": "{{from}} → {{to}}",
+        "unknownApiary": "Silinmiş arılık"
+      },
+      "queenIntroduced": {
+        "title": "Kraliçe verildi",
+        "origin": "Kaynak: {{origin}}"
+      },
+      "queenEnded": {
+        "title": "Kraliçe ayrıldı",
+        "reason": "Neden: {{reason}}"
+      }
     }
   },
   "queen": {

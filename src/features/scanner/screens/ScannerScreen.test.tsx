@@ -42,7 +42,7 @@ describe('ScannerScreen', () => {
     await act(async () => mockCamera?.onBarcodeScanned({ data: 'kod' }));
     expect(qr.scan).toHaveBeenCalledWith('kod');
 
-    const route = { pathname: '/hives/[id]/queen' as const, params: { id: 'k1' } };
+    const route = { pathname: '/hives/[id]' as const, params: { id: 'k1' } };
     mockUseQrScan.mock.calls[0]?.[0](route);
     expect(mockRouter.replace).toHaveBeenCalledWith(route);
   });

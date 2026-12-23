@@ -34,7 +34,7 @@ describe('DeepLinkRoutingService.resolveQr', () => {
   it('kendi kovanının etiketini kovan ekranına çözer', () => {
     expect(setup().service.resolveQr(QR)).toEqual({
       ok: true,
-      route: { pathname: '/hives/[id]/queen', params: { id: IDS.hive } },
+      route: { pathname: '/hives/[id]', params: { id: IDS.hive } },
     });
   });
 

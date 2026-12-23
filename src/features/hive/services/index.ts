@@ -8,6 +8,7 @@ import { systemClock } from '../../../lib/clock';
 
 import { createHiveRelocationService, type HiveRelocationService } from './HiveRelocationService';
 import { createHiveService, type HiveService } from './HiveService';
+import { createHiveTimelineService, type HiveTimelineService } from './HiveTimelineService';
 import { createPdfExportService, type PdfExportService } from './PdfExportService';
 
 // Kovan servisinin gerçek bağımlılıklarla kurulduğu yer (TODO.md T2.3).
@@ -45,6 +46,27 @@ export function getHiveRelocationService(): HiveRelocationService {
   return relocationService;
 }
 
+let timelineService: HiveTimelineService | undefined;
+
+/** Kovan detayı ve zaman çizelgesi (T3.6). */
+export function getHiveTimelineService(): HiveTimelineService {
+  if (!timelineService) {
+    const repositories = getRepositories(systemClock);
+    timelineService = createHiveTimelineService({
+      hives: repositories.hives,
+      apiaries: repositories.apiaries,
+      inspections: repositories.inspections,
+      treatments: repositories.treatments,
+      feedings: repositories.feedings,
+      harvests: repositories.harvests,
+      relocations: repositories.relocations,
+      queens: repositories.queens,
+      clock: systemClock,
+    });
+  }
+  return timelineService;
+}
+
 let pdfExportService: PdfExportService | undefined;
 
 /** QR etiket PDF'i (T2.7): telefonun yazdırma motoru ve paylaşım penceresiyle. */
@@ -58,6 +80,13 @@ export function getPdfExportService(): PdfExportService {
   return pdfExportService;
 }
 
+export type {
+  ActiveWithdrawal,
+  HiveOverview,
+  HiveTimelineEvent,
+  HiveTimelineEventKind,
+  HiveTimelineService,
+} from './HiveTimelineService';
 export type { PdfExportService, QrLabel, QrLabelTexts } from './PdfExportService';
 export {
   QR_LABEL_LAYOUT_IDS,

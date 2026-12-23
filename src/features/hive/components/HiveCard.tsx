@@ -34,7 +34,7 @@ export interface HiveCardProps {
   selected: boolean;
   /** Seçim modunda seçer/bırakır. */
   onToggle: (id: string) => void;
-  /** Seçim modu dışında kovanı açar (şimdilik kraliçe ekranı; kovan detayı T3.6). */
+  /** Seçim modu dışında kovanı açar (kovan detayı, T3.6). */
   onOpen: (id: string) => void;
   /** Basılı tutunca seçim modunu bu kovanla açar. */
   onLongPress: (id: string) => void;

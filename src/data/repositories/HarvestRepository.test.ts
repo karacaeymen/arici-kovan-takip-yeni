@@ -39,4 +39,28 @@ describe('HarvestRepository', () => {
     expect(list.map((h) => h.harvestedOn)).toEqual(['2026-08-01', '2026-06-01']);
     expect(list[0]?.withdrawalWarningAcknowledged).toBe(true);
   });
+
+  it('işletmenin sağımlarını yeniden eskiye verir; başka işletmeninkini vermez', () => {
+    const { repo } = setupRepository({ create: createHarvestRepository });
+    const harvest = (id: string, businessId: string, harvestedOn: string) => ({
+      id,
+      businessId,
+      hiveId: IDS.hive,
+      harvestedOn,
+      frameCount: null,
+      weightKg: 3,
+      withdrawalWarningAcknowledged: false,
+      notes: null,
+    });
+    repo.create(harvest(IDS.record, IDS.business, '2026-06-01'));
+    repo.create(harvest(IDS.session, IDS.business, '2026-08-01'));
+    repo.create(harvest(IDS.apiary, IDS.apiary2, '2026-09-01'));
+
+    expect(
+      repo
+        .watchByBusiness(IDS.business)
+        .all()
+        .map((h) => h.id),
+    ).toEqual([IDS.session, IDS.record]);
+  });
 });

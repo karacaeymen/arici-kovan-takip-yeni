@@ -6,8 +6,7 @@ import { withServiceErrors } from '../../lib/observability/withServiceErrors';
 // Okunan QR'dan açılacak ekrana (TODO.md T2.8). Kameradan bağımsızdır: metni alır, kovanın bu
 // kullanıcının işletmesinde kayıtlı olduğunu doğrular. Çevrimdışı çalışır (yerel veritabanı).
 
-// Kovan detayı (T3.6) gelince hedef yalnızca burada değişir.
-const HIVE_PATHNAME = '/hives/[id]/queen' as const;
+const HIVE_PATHNAME = '/hives/[id]' as const;
 
 export interface QrRoute {
   pathname: typeof HIVE_PATHNAME;
