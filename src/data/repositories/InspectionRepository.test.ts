@@ -56,4 +56,18 @@ describe('InspectionRepository', () => {
     ]);
     expect(repo.listBySession(IDS.session).map((i) => i.id)).toEqual([IDS.apiary2, IDS.apiary]);
   });
+
+  it('işletmenin denetimlerini yeniden eskiye verir; başka işletmeninkini vermez', () => {
+    const { repo } = setupRepository({ create: createInspectionRepository });
+    repo.create(inspection(IDS.record, '2026-09-01T08:00:00Z', null));
+    repo.create(inspection(IDS.apiary, '2026-10-01T08:00:00Z', null));
+    repo.create({ ...inspection(IDS.apiary2, '2026-11-01T08:00:00Z', null), businessId: IDS.user });
+
+    expect(
+      repo
+        .watchByBusiness(IDS.business)
+        .all()
+        .map((i) => i.id),
+    ).toEqual([IDS.apiary, IDS.record]);
+  });
 });

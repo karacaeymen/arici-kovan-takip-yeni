@@ -226,7 +226,36 @@
       "addHivesBulk": "Toplu ekle",
       "notFoundTitle": "Arılık bulunamadı",
       "notFoundMessage": "Silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
-      "viewHives": "Kovanları gör"
+      "viewHives": "Kovanları gör",
+      "openDashboard": "Özet panel"
+    },
+    "dashboard": {
+      "title": "Özet panel",
+      "statsTitle": "Durum",
+      "activeHives": "Aktif kovan",
+      "activeOfTotal": "{{active}} / {{total}}",
+      "inspectedRecently": "Son 14 günde bakılan",
+      "notInspectedRecently": "14 gündür bakılmayan",
+      "inWithdrawal": "Arınma süresinde",
+      "seasonHoney": "Bu sezon bal",
+      "honeyKg": "{{value}} kg",
+      "averageVarroa": "Ortalama varroa",
+      "varroaPercent": "%{{value}}",
+      "noMeasurement": "Ölçüm yok",
+      "alertsTitle": "Uyarılar",
+      "allGoodTitle": "Her şey yolunda",
+      "allGoodMessage": "Dikkat isteyen kovan yok.",
+      "hiveNumbers": "Kovan {{numbers}}",
+      "hiveSafeOn": "Kovan {{number}}: {{date}} gününden itibaren hasat",
+      "alerts": {
+        "queenless": "Kraliçesiz",
+        "highVarroa": "Varroa yüksek",
+        "queenNotSeen": "Kraliçe görülmedi",
+        "notInspected": "21 gündür bakılmadı",
+        "withdrawal": "Arınma süresinde: hasat yok"
+      },
+      "weatherTitle": "Hava durumu",
+      "weatherSoon": "Arılığın hava durumu yakında burada olacak."
     },
     "form": {
       "name": "Arılık adı",
