@@ -32,6 +32,8 @@ Node 22 kullanılır (CI böyle; README "20+" der). `package-lock.json` değişm
 
 Ek olarak servis veya domain değiştiyse kapsam eşiği: `npm run test:coverage` (domain < %90 ya da servis < %80 satır ise hata verir).
 
+2026-12-24'te Claude'un bulut ortamında `npm ci` sonrası ilk beş komut yerelde koştu ve geçti (typecheck, lint + format, 745 unit, 423 ui, 52 Edge Function testi). `test-db` orada koşmadı: `docker` komutu var ama Docker arka planda çalışmıyor (`/var/run/docker.sock` yok).
+
 Ortamda Docker yoksa `test-db` yerelde koşamaz; bunu raporda söyle ve PR'daki CI sonucuna bak. Deno `devDependencies`'te olduğu için `npx deno` ayrıca kurulum istemez.
 
 Sıra önerisi: önce `typecheck` ve `lint` (en hızlı hatayı onlar bulur), sonra testler. Bir kontrol kırmızıysa düzeltmeden devam etme; testi atlamak, `skip` eklemek ya da kuralı kapatmak çözüm değildir.
@@ -47,12 +49,21 @@ Sıra önerisi: önce `typecheck` ve `lint` (en hızlı hatayı onlar bulur), so
 
 ## 4. Ekranı görmek (web önizleme)
 
-> **Durum: bu repoda henüz denenip onaylanmadı.** `docs/tasarim/MOBILE-DESIGN.md` "web yok" der; yine de `react-native-web` kurulu ve `metro.config.js` web için hazırlık içeriyor (`expo-secure-store` → `web-shims/`, `expo-sqlite` için COOP/COEP başlıkları). Bu bölümü ilk kez deneyen oturum sonucu buraya yazsın.
+> **Durum (2026-12-24, Claude'un bulut ortamında denendi):** web derlemesi çalışıyor, sayfanın tarayıcıda doğru çizildiği **henüz görülmedi**. `docs/tasarim/MOBILE-DESIGN.md` "web yok" der; web yalnızca geliştirirken bakmak içindir. `metro.config.js` web için hazırlık içerir (`expo-secure-store` → `web-shims/`, `expo-sqlite` için COOP/COEP başlıkları).
 
 ```bash
 cp .env.example .env.local    # EXPO_PUBLIC_SUPABASE_URL ve EXPO_PUBLIC_SUPABASE_ANON_KEY dolu olmalı
-npm run web                   # expo start --web, varsayılan http://localhost:8081
+npm run web                   # expo start --web, http://localhost:8081
+# Etkileşimsiz ortamda (CI, bulut oturumu): CI=1 npx expo start --web --port 8081
+# Sunucusuz tek seferlik derleme: npx expo export --platform web --output-dir /tmp/webdist
 ```
+
+Denenenler ve sonuçları:
+- `CI=1 npx expo start --web --port 8081`: sayfa 200 döner, `Cross-Origin-Opener-Policy` ve `Cross-Origin-Embedder-Policy` başlıkları gelir, `expo-router/entry.bundle?platform=web…` derlenir (yaklaşık 12 MB, geliştirme modu). Yalnızca derlemeyi görmek için `.env.local`'a yer tutucu değerler yetiyor (ör. `http://127.0.0.1:54321` ve herhangi bir metin); bunlarla giriş yapılamaz.
+- `npx expo export --platform web` hatasız biter, her rota için ayrı parça üretir.
+- `expo-router` için "invalid package.json configuration" uyarısı çıkıyor; derlemeyi durdurmuyor.
+- Expo CLI `api.expo.dev` / `cdp.expo.dev`'e ulaşmaya çalışıyor; ağ kısıtlı ortamda bu bağlantılar reddediliyor ama derleme yine bitiyor.
+- **Ekran görüntüsü alınamadı:** Claude'un bulut ortamında tarayıcı yok ve Playwright'ın Chromium/Firefox indirmesi ağ ayarları yüzünden engellendi; oturumun tarayıcı aracı da `localhost`'u açamıyor. Tarayıcısı olan bir ortamda (Eymen'in ya da Faruk'un bilgisayarı, Claude Code masaüstü) `npm run web` açılıp bakılmalı ve sonuç buraya yazılmalı.
 
 - `getConfig()` bu iki değişken yoksa açılışta `ConfigError` verir. Yerel değerler `npm run db:start` çıktısındadır (Docker gerekir). Gerçek dev/prod anahtarını bir oturuma ya da dosyaya yazma; `.env.local` git'e girmez.
 - Oturum yoksa yalnızca giriş ekranı görünür. Giriş e-posta + kodla yapılır; yerel Supabase'de kod e-postası gerçekten gönderilmez, yerel e-posta test sunucusuna düşer (`supabase/config.toml` → `[local_smtp]`, arayüzü http://localhost:54324).
