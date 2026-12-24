@@ -76,6 +76,10 @@ const EXPECTED_COLUMNS: Record<string, string[]> = {
     'completed_at',
     'snoozed_until',
     'notes',
+    'kind',
+    'priority',
+    'window_ends_on',
+    'message',
   ],
 };
 
