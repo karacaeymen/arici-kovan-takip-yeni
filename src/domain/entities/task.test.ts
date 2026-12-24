@@ -58,4 +58,40 @@ describe('taskSchema', () => {
       'snoozedUntil',
     ]);
   });
+
+  it('öneri alanları olmayan eski satırı boş alanlarla okur', () => {
+    const parsed = taskSchema.parse(ruleTask);
+    expect(parsed).toMatchObject({ kind: null, priority: null, windowEndsOn: null, message: null });
+  });
+
+  it('kural görevinin öneri alanlarını kabul eder; pencere sonu görev gününden önce olamaz', () => {
+    const withFields = {
+      ...ruleTask,
+      kind: 'treatment',
+      priority: 'high',
+      windowEndsOn: '2026-09-30',
+      message: {
+        title: { key: 'calendar.rules.varroaHigh.title', params: { hiveNumber: 3 } },
+        reason: null,
+      },
+    };
+    expect(taskSchema.safeParse(withFields).success).toBe(true);
+    expect(issuePaths(taskSchema.safeParse({ ...withFields, windowEndsOn: '2026-09-01' }))).toEqual(
+      ['windowEndsOn'],
+    );
+    expect(
+      issuePaths(
+        taskSchema.safeParse({
+          ...withFields,
+          message: { title: { key: 'düz metin' }, reason: null },
+        }),
+      ),
+    ).toEqual(['message.title.key']);
+  });
+
+  it('elle eklenen görevde kural metni ve türü olamaz', () => {
+    expect(issuePaths(taskSchema.safeParse({ ...manualTask, kind: 'general' }))).toEqual([
+      'message',
+    ]);
+  });
 });

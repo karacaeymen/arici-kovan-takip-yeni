@@ -20,6 +20,10 @@ describeSyncedRepository({
     completedAt: null,
     snoozedUntil: null,
     notes: null,
+    kind: null,
+    priority: null,
+    windowEndsOn: null,
+    message: null,
   },
   changes: { status: 'done' as const, completedAt: '2026-11-20T10:00:00Z' },
 });
@@ -39,6 +43,10 @@ describe('TaskRepository', () => {
     completedAt: null,
     snoozedUntil: null,
     notes: null,
+    kind: null,
+    priority: null,
+    windowEndsOn: null,
+    message: null,
   });
 
   it('görevleri tarihe göre listeler ve tekilleştirme anahtarıyla bulur', async () => {
@@ -53,5 +61,29 @@ describe('TaskRepository', () => {
     expect(await repo.watchByHive(IDS.hive)).toHaveLength(2);
     expect(repo.findByDedupKey(IDS.business, 'winter-feeding:2026')?.id).toBe(IDS.session);
     expect(repo.findByDedupKey(IDS.user, 'winter-feeding:2026')).toBeUndefined();
+  });
+
+  it('kural görevinin metnini JSON olarak saklar ve nesne olarak geri verir', () => {
+    const { repo } = setupRepository({ create: createTaskRepository });
+    const message = {
+      title: { key: 'calendar.rules.harvest.title', params: { hive: 3 } },
+      reason: {
+        key: 'calendar.rules.harvest.withdrawal',
+        params: { withdrawalEndsOn: '2027-07-20' },
+      },
+    };
+    repo.create({
+      ...task(IDS.record, '2027-07-21', 'honey-harvest:hive:h3:2027-6'),
+      kind: 'harvest',
+      priority: 'normal',
+      windowEndsOn: '2027-08-04',
+      message,
+    });
+    expect(repo.listByBusiness(IDS.business)[0]).toMatchObject({
+      kind: 'harvest',
+      priority: 'normal',
+      windowEndsOn: '2027-08-04',
+      message,
+    });
   });
 });
