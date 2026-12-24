@@ -63,7 +63,13 @@ function setup() {
   repos.referenceCache.save(
     TREATMENT_PRODUCTS_TABLE,
     1,
-    [{ code: 'rulamit_va', sortOrder: 1, data: { name: 'Rulamit-Va', withdrawalDays: 30 } }],
+    [
+      {
+        code: 'rulamit_va',
+        sortOrder: 1,
+        data: { name: 'Rulamit-Va', withdrawalDays: 30, reviewStatus: 'verified' },
+      },
+    ],
     T0,
   );
   let next = 0;

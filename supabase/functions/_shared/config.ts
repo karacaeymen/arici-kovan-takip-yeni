@@ -10,6 +10,10 @@ const configSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   APP_ENV: z.enum(['local', 'dev', 'prod']).default('local'),
   APP_VERSION: z.string().default('0.0.0'),
+  // Hava tahmini (T5.1): sağlayıcı adı (`weather-forecast/providers/weather-provider.ts` kaydındaki
+  // adlardan biri) ve önbellek süresi (dakika).
+  WEATHER_PROVIDER: z.string().min(1).default('open-meteo'),
+  WEATHER_CACHE_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
 });
 
 export type Config = z.infer<typeof configSchema>;

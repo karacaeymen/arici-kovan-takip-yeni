@@ -62,8 +62,10 @@ select throws_ok(
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-8000-0000000000a1", "role": "authenticated"}', true);
 
+-- Yalnızca bu testin tabloları: seed'ler (supabase/seed/reference) de manifestte satır açar.
 select results_eq(
-  'select name, version from public.reference_tables order by name',
+  $$select name, version from public.reference_tables
+     where name in ('ornek_iklim', 'ornek_ilac') order by name$$,
   $$values ('ornek_iklim'::text, 3), ('ornek_ilac'::text, 0)$$,
   'kullanıcı manifesti okur'
 );

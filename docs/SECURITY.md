@@ -24,7 +24,7 @@ Belirsiz olanlar:
 
 - **Ortamlar:** yerel (Docker), dev ve prod Supabase projeleri, ikisi de Frankfurt. Proje kimlikleri `CLAUDE.md`'de.
 - **RLS:** her tabloda RLS açık; politikalar işletmenin sahibine (`businesses.owner_id = auth.uid()`) göre ve bağlı kayıtların aynı işletmede olmasını şart koşar (`supabase/migrations/*_rls_*.sql`). Her tablonun pgTAP testi `supabase/tests/database/` altında; CI'da `test-db` işi koşar.
-- **Edge Functions:** `sync` ve `reference-content` kullanıcının kendi JWT'siyle çalışır (`createUserClient`), yani RLS uygulanır. RLS'i atlayan `createServiceClient` yalnızca sistem işleri içindir (bugün yalnızca `health`).
+- **Edge Functions:** `sync` ve `reference-content` kullanıcının kendi JWT'siyle çalışır (`createUserClient`), yani RLS uygulanır. RLS'i atlayan `createServiceClient` yalnızca sistem işleri içindir: `health` ve `weather-forecast`'in ortak hava önbelleği (`weather_cache`; kullanıcılara kapalı tablo, 2026-12-24'te Eymen onayladı). `weather-forecast` arılığı yine kullanıcının JWT'siyle okur.
 - **Yükleme:** `main`'e gelen `supabase/**` değişikliği dev'e otomatik, prod'a GitHub `prod` ortamındaki onaydan sonra gider (`.github/workflows/deploy-functions.yml`).
 
 ## 3. Gizli değerler
