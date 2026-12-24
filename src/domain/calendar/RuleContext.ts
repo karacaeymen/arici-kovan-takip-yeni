@@ -6,6 +6,9 @@ import type { Hive } from '../entities/hive';
 import type { Inspection } from '../entities/inspection';
 import type { Queen } from '../entities/queen';
 import type { Treatment } from '../entities/treatment';
+import type { ClimateProfile } from '../reference/climate-profile';
+import type { NectarFlow } from '../reference/nectar-flow';
+import type { TreatmentProduct as TreatmentProductContent } from '../reference/treatment-product';
 import {
   type CalendarDate,
   calendarDateOf,
@@ -27,20 +30,18 @@ import {
 //   kopyalanmaz ve dondurulmaz; kurallar onları da yalnızca okur.
 
 /**
- * Referans içerik tipleri (T4.2) için yer tutucular: yalnızca `code` zorunludur, böylece T4.2'nin
- * `src/domain/reference/*` şemalarından çıkan tipler buraya olduğu gibi verilebilir. Alanlarını
- * okuyan ilk kural (T4.5) bu üç arayüzü T4.2'nin tipleriyle (`import type`) değiştirir; alan adı
- * tahmin edilmez.
+ * Referans öğesi: kod ve T4.2 şemasıyla (`src/domain/reference/*`) doğrulanmış içerik. Ham
+ * önbellek satırını şemadan geçirmek bağlamı kuran servisin (T4.6) işidir; şemaya uymayan öğe
+ * bağlama girmez. İçerik `reviewStatus` taşır; kurallar doğrulanmamış değeri kesin bilgi gibi
+ * sunmaz (`docs/icerik/README.md`).
  */
-export interface ClimateProfileReference {
+export interface ReferenceEntry<T> {
   readonly code: string;
+  readonly data: T;
 }
-export interface NectarFlowReference {
-  readonly code: string;
-}
-export interface TreatmentProductReference {
-  readonly code: string;
-}
+export type ClimateProfileReference = ReferenceEntry<ClimateProfile>;
+export type NectarFlowReference = ReferenceEntry<NectarFlow>;
+export type TreatmentProductReference = ReferenceEntry<TreatmentProductContent>;
 
 export interface RuleReferenceData {
   /** Arılığın iklim profili (`apiary.climateProfileCode`); seçilmediyse ya da içerik inmediyse `null`. */

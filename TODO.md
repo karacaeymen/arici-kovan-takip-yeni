@@ -619,7 +619,7 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T4.5: MVP kural seti
 - **Açıklama**: 13 MVP kuralı, her biri ayrı dosyada ve ayrı testle.
-- **Dosyalar**: `src/domain/calendar/rules/<Ad>Rule.ts` + `<Ad>Rule.test.ts` (13 adet; ör. `SpringCheckRule`, `VarroaTreatmentRule`), `src/domain/calendar/rules/index.ts` (kayıt), `src/domain/calendar/RuleContext.ts` (referans tipleri `src/domain/reference/*`'e bağlanır)
+- **Dosyalar**: `src/domain/calendar/rules/<Ad>Rule.ts` + `<Ad>Rule.test.ts` (13 adet; ör. `SpringCheckRule`, `VarroaTreatmentRule`), `src/domain/calendar/rules/index.ts` (kayıt), `src/domain/calendar/RuleContext.ts` (referans tipleri `src/domain/reference/*`'e bağlanır), `src/domain/calendar/season.ts` (+ test; profilden mevsim ayları, ülke geneli varsayılanlar, pencere ve tarih yardımcıları), `src/test-utils/rule-fixtures.ts` (kural testlerinin kurucuları), `src/i18n/tr.json` (`calendar.rules.*` başlık ve gerekçe metinleri)
 - **Bağımlılıklar**: T4.4, T4.2
 - **Kabul Kriterleri**:
   - [ ] Her kural kendi dosyasında, parametrik (iklim profili/referans veriden) çalışır

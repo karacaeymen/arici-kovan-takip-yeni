@@ -7,6 +7,7 @@ import {
   hiveId,
 } from '../../test-utils/apiary-dashboard-mock';
 import { IDS, SYNC_META } from '../../test-utils/domain-fixtures';
+import { climateProfile, nectarFlow, treatmentProduct } from '../../test-utils/rule-fixtures';
 import type { Apiary } from '../entities/apiary';
 import type { Feeding } from '../entities/feeding';
 import type { Queen } from '../entities/queen';
@@ -190,15 +191,15 @@ describe('createRuleContext', () => {
 
   it('iklim profilini arılığın koduyla seçer; referans yoksa boş verir', () => {
     const reference = {
-      climateProfiles: [{ code: 'ege' }, { code: 'karadeniz_dogu' }],
-      nectarFlows: [{ code: 'kestane_karadeniz' }],
-      treatmentProducts: [{ code: 'bayvarol' }],
+      climateProfiles: [climateProfile({}, 'ege'), climateProfile({}, 'karadeniz_dogu')],
+      nectarFlows: [nectarFlow('kestane_karadeniz')],
+      treatmentProducts: [treatmentProduct('bayvarol')],
     };
     const clock = createFixedClock(NOW);
     expect(createRuleContext(input({ reference }), clock).reference).toEqual({
-      climateProfile: { code: 'karadeniz_dogu' },
-      nectarFlows: [{ code: 'kestane_karadeniz' }],
-      treatmentProducts: [{ code: 'bayvarol' }],
+      climateProfile: climateProfile({}, 'karadeniz_dogu'),
+      nectarFlows: [nectarFlow('kestane_karadeniz')],
+      treatmentProducts: [treatmentProduct('bayvarol')],
     });
     const noCode = input({ apiary: apiary({ climateProfileCode: null }), reference });
     expect(createRuleContext(noCode, clock).reference.climateProfile).toBeNull();
