@@ -22,6 +22,10 @@ Gereksinim: Node.js 20+ ve telefonda Expo Go.
 - [`TODO.md`](./TODO.md) — görev listesi, katman kuralları, endpoint ve ekran haritaları
 - [`docs/YOL_HARITASI.md`](./docs/YOL_HARITASI.md) — aşamalar ve iki kişilik iş bölümü
 - [`docs/FARUK_BASLANGIC.md`](./docs/FARUK_BASLANGIC.md) — Faruk için başlangıç: kurulum, kurallar, durum ve görevler
+- [`docs/PRODUCT.md`](./docs/PRODUCT.md) — uygulama ne için, hangi ekranlar var, hangileri eksik
+- [`docs/DESIGN.md`](./docs/DESIGN.md) — tasarım v5 "Petek ve cam" kuralları (renk, yazı, cam, altıgen, hareket)
+- [`docs/SECURITY.md`](./docs/SECURITY.md) — tutulan veri, gizli değerler, neyin sorulmadan değiştirilmeyeceği
+- [`.claude/skills/verify`](./.claude/skills/verify/SKILL.md) — bir değişikliği doğrulama adımları (CI'daki 6 kontrol, web önizleme, cihaz listesi)
 
 ## Klasör yapısı (özet)
 
