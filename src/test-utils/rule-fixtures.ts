@@ -10,13 +10,14 @@ import {
 } from '../domain/calendar/RuleContext';
 import type { Apiary } from '../domain/entities/apiary';
 import type { Feeding } from '../domain/entities/feeding';
+import type { Inspection } from '../domain/entities/inspection';
 import type { Queen } from '../domain/entities/queen';
 import type { ClimateProfile } from '../domain/reference/climate-profile';
 import type { NectarFlow } from '../domain/reference/nectar-flow';
 import type { TreatmentProduct } from '../domain/reference/treatment-product';
 import { createFixedClock } from '../lib/clock';
 
-import { hiveId } from './apiary-dashboard-mock';
+import { dashboardInspection, hiveId } from './apiary-dashboard-mock';
 import { IDS, SYNC_META } from './domain-fixtures';
 
 // Takvim kuralı testleri için ortak kurucular (TODO.md T4.4–T4.5). Kovan, denetim, ilaçlama ve
@@ -27,11 +28,25 @@ import { IDS, SYNC_META } from './domain-fixtures';
 export {
   dashboardHarvest as harvest,
   dashboardHive as hive,
-  dashboardInspection as inspection,
   dashboardTreatment as treatment,
   hiveId,
   varroaSample,
 } from './apiary-dashboard-mock';
+
+/**
+ * Denetim; kimlik `:` içermez (`inspection-1-2027-05-10T090000Z`), böylece denetim kimliğini
+ * `period` olarak kullanan kurallar `periodSchema`'yı geçer.
+ */
+export function inspection(
+  number: number,
+  inspectedAt: string,
+  overrides: Partial<Inspection> = {},
+): Inspection {
+  return dashboardInspection(number, inspectedAt, {
+    id: `inspection-${number}-${inspectedAt.replaceAll(':', '')}`,
+    ...overrides,
+  });
+}
 
 export const PROFILE_CODE = 'test_profil';
 

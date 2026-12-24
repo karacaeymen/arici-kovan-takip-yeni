@@ -803,5 +803,78 @@
       "confirm": "Yine de kaydet",
       "cancel": "Vazgeç"
     }
+  },
+  "calendar": {
+    "rules": {
+      "springCheck": {
+        "title": "İlkbahar ilk kovan kontrolü",
+        "fromProfile": "İlk kontrol ayı {{profile}} iklim profilinize göre hesaplandı.",
+        "nationwide": "İklim profili seçilmediği için ülke geneli takvim kullanıldı."
+      },
+      "springFeeding": {
+        "title": "Kovanı açmadan kek stoğuna bak",
+        "fromProfile": "{{profile}} profiline göre kritik ilkbahar dönemi; kek azaldıysa üstten ekleyin.",
+        "nationwide": "Ülke geneli takvime göre kritik ilkbahar dönemi; kek azaldıysa üstten ekleyin."
+      },
+      "autumnFeeding": {
+        "title": "Sonbahar beslemesi ve kışlık yem",
+        "fromProfile": "{{profile}} profiline göre sonbahar bakımı dönemi; kışlık yemi kontrol edip eksiği tamamlayın.",
+        "nationwide": "Ülke geneli takvime göre sonbahar bakımı dönemi; kışlık yemi kontrol edip eksiği tamamlayın."
+      },
+      "wintering": {
+        "title": "Kovanları kışa hazırla",
+        "fromProfile": "Giriş daraltıcı, fare teli, havalandırma ve yemi kontrol edin; ay {{profile}} profilinden alındı.",
+        "derived": "Giriş daraltıcı, fare teli, havalandırma ve yemi kontrol edin; ay {{profile}} profilinin sonbahar ayından hesaplandı.",
+        "nationwide": "Giriş daraltıcı, fare teli, havalandırma ve yemi kontrol edin; ay ülke geneli takvimden alındı."
+      },
+      "nectarFlow": {
+        "title": "{{flow}} akımına hazırlık",
+        "verifiedHoney": "{{startsOn}} itibarıyla {{honeyType}} için ballık ekleyin; ilaçlamayı akım başlamadan bitirin.",
+        "verified": "Akım {{startsOn}} itibarıyla başlar; ballık ekleyin, ilaçlamayı akım başlamadan bitirin.",
+        "unverified": "Akımın zamanı ({{startsOn}}) henüz uzman onaylı değil; ballık ve ilaçlamayı yerel gözleminize göre planlayın."
+      },
+      "inspectionDue": {
+        "title": "Kovan {{hiveNumber}}: denetim zamanı",
+        "lastInspected": "Son denetim {{lastInspectedOn}} tarihinde, {{days}} gün önce yapıldı.",
+        "neverInspected": "Bu kovanın henüz denetim kaydı yok."
+      },
+      "varroaHigh": {
+        "title": "Kovan {{hiveNumber}}: varroa mücadelesi planla",
+        "measured": "{{measuredOn}} ölçümünde varroa %{{rate}} çıktı; mücadeleyi ilacın etiketindeki talimata göre planlayın.",
+        "afterFlow": "{{measuredOn}} ölçümünde varroa %{{rate}} çıktı; bal akımında ilaç kullanılmaz, akım bitince etiketteki talimata göre uygulayın."
+      },
+      "queenlessFollowUp": {
+        "title": "Kovan {{hiveNumber}}: kraliçe takibi",
+        "queenless": "{{inspectedOn}} denetiminde kovan kraliçesizdi; kraliçe ya da yumurtalı çerçeve verin.",
+        "notSeen": "{{inspectedOn}} denetiminde kraliçe görülmedi; yumurta ve kraliçeyi yeniden kontrol edin."
+      },
+      "queenReplacement": {
+        "title": "Kovan {{hiveNumber}}: kraliçe değişimi",
+        "age": "Kraliçe {{birthYear}} doğumlu, {{age}} yaşında; bu mevsim yenilemeyi düşünün."
+      },
+      "treatmentFollowUp": {
+        "title": "İlacı kovandan çıkar: {{product}}",
+        "labelDays": "Uygulama {{startedOn}} günü başladı; etikete göre ilaç {{min}}–{{max}} gün kovanda kalır.",
+        "labelDay": "Uygulama {{startedOn}} günü başladı; etikete göre ilaç {{days}} gün kovanda kalır.",
+        "checkLabel": "Uygulama {{startedOn}} günü başladı; süre bilinmediği için {{days}} gün varsayıldı, etiketten kontrol edin."
+      },
+      "autumnTreatment": {
+        "title": "Sonbahar varroa mücadelesini planla",
+        "afterFlow": "Ana akım {{flowEndsOn}} günü bitiyor; balı aldıktan sonra ilacı etiketteki talimata göre uygulayın.",
+        "autumnCare": "Ana akım bilinmediği için sonbahar bakımı ayına göre planlandı; ilacı etiketteki talimata göre uygulayın."
+      },
+      "harvest": {
+        "title": "Kovan {{hive}}: bal sağımı",
+        "afterFlow": "Ana akım {{flowEndsOn}} günü bitiyor; sırlı çerçeveleri kontrol edip balı sağın.",
+        "withdrawal": "İlacın arınma süresi {{withdrawalEndsOn}} günü bitiyor; bal ertesi günden itibaren sağılabilir."
+      },
+      "swarmPrevention": {
+        "title": "Kovan {{hive}}: oğul önlemi al",
+        "strongColony": "Son denetimde {{beeFrames}} çerçeve arı, {{broodFrames}} çerçeve yavru vardı; yer açıp ana arı hücrelerine bakın.",
+        "strongBees": "Son denetimde {{beeFrames}} çerçeve arı vardı; yer açıp ana arı hücrelerine bakın.",
+        "strongBrood": "Son denetimde {{broodFrames}} çerçeve yavru vardı; yer açıp ana arı hücrelerine bakın.",
+        "approximate": "Koloni güçlü; ana akım bilinmediği için oğul dönemi yaklaşıktır."
+      }
+    }
   }
 }
