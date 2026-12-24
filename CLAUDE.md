@@ -52,6 +52,10 @@ Route 30 · backend `index.ts` 25 · backend `*.route.ts` 80 · Screen/Component
 - Gizli değerler yalnızca `.env.local` / EAS secrets'ta; repoda yalnızca değersiz `.env.example`.
 - Satır sonları LF (`.gitattributes`).
 
+## Doğrulama ve proje belgeleri
+- Bir değişikliği "bitti" saymadan önce `.claude/skills/verify/SKILL.md`'deki adımlar izlenir; koşamayan kontrol ve cihazda bakılacaklar raporda ayrıca yazılır.
+- `docs/PRODUCT.md` (ne var, ne eksik), `docs/DESIGN.md` (v5 tasarım kuralları) ve `docs/SECURITY.md` (veri, gizli değerler, sorulmadan değiştirilmeyenler). Çelişkide `TODO.md`, `src/theme/*` ve `docs/tasarim/MOBILE-DESIGN.md` esastır.
+
 ## Tasarım skill'leri
 `.claude/skills/` altında iki dış skill var: `emil-design-eng` ve `make-interfaces-feel-better` (bkz. `.claude/skills/README.md`). İkisi de web için yazılmıştır; bu projede yalnızca cilalama ve inceleme için kullanılır ve aşağıdaki kurallar onlardan önce gelir:
 - **Tema değişmez.** Renk, yazı tipi, boyut, köşe, gölge ve boşluk yalnızca `src/theme/*`'tan gelir; tasarım kaynağı `docs/tasarim/MOBILE-DESIGN.md`'dir. Skill yeni bir renk, yazı tipi ya da ölçek önerirse uygulanmaz; en yakın tema değeri kullanılır, tema eksikse önce tasarım dosyası güncellenir.
