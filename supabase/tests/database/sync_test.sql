@@ -4,13 +4,14 @@ begin;
 select plan(30);
 
 -- Tablolar ve fonksiyonlar
--- public şemasında senkron tabloları ve (senkronlanmayan) referans içerik tabloları (T4.1) vardır.
+-- public şemasında senkron tabloları, (senkronlanmayan) referans içerik tabloları (T4.1) ve
+-- yalnızca sunucunun kullandığı hava tahmini önbelleği (T5.1) vardır.
 select tables_are(
   'public',
   array['businesses', 'apiaries', 'hives', 'queens', 'inspections',
         'treatments', 'feedings', 'harvests', 'relocations', 'tasks',
-        'reference_tables', 'reference_items'],
-  'Senkron tabloları ve referans içerik tabloları mevcut'
+        'reference_tables', 'reference_items', 'weather_cache'],
+  'Senkron tabloları, referans içerik tabloları ve hava önbelleği mevcut'
 );
 select ok(
   (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid = c.relnamespace
