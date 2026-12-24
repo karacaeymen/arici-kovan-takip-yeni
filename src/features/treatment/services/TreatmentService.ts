@@ -116,16 +116,26 @@ export function createTreatmentService(deps: TreatmentServiceDeps) {
     watchHives: (businessId: string) => deps.hives.watchByBusiness(businessId),
     /** Ürün listesinin canlı sorgusu; sonucu `toProducts` ile ürünlere çevrilir. */
     watchProducts: () => deps.referenceCache.watch(TREATMENT_PRODUCTS_TABLE),
-    /** Önbellek satırından ürünler. Ad `data.name`, arınma süresi `data.withdrawalDays`'tir. */
+    /**
+     * Önbellek satırından ürünler. Ad `data.name`, arınma süresi `data.withdrawalDays`'tir.
+     * Arınma süresi yalnızca birincil kaynakta doğrulanmış üründe (`reviewStatus: 'verified'`)
+     * forma kopyalanır; ikincil kaynaktan ya da uzman onayı bekleyen değer gösterilmez, arıcı
+     * etiketten elle girer (`docs/icerik/README.md`).
+     */
     toProducts(rows: readonly { items: string }[]): TreatmentProduct[] {
       if (!rows[0]) return [];
       return deps.referenceCache.parseItems(rows[0].items).map((item) => {
         const days = item.data.withdrawalDays;
+        const verified = item.data.reviewStatus === 'verified';
         return {
           code: item.code,
           name: typeof item.data.name === 'string' ? item.data.name : item.code,
           withdrawalDays:
-            typeof days === 'number' && Number.isInteger(days) && days >= 0 && days <= 365
+            verified &&
+            typeof days === 'number' &&
+            Number.isInteger(days) &&
+            days >= 0 &&
+            days <= 365
               ? days
               : null,
         };

@@ -149,14 +149,47 @@ describe('TreatmentService sorguları', () => {
       TREATMENT_PRODUCTS_TABLE,
       1,
       [
-        { code: 'rulamit_va', sortOrder: 1, data: { name: 'Rulamit-Va', withdrawalDays: 30 } },
-        { code: 'varroset', sortOrder: 2, data: { withdrawalDays: 'bilinmiyor' } },
+        {
+          code: 'apivar',
+          sortOrder: 1,
+          data: { name: 'Apivar', withdrawalDays: 0, reviewStatus: 'verified' },
+        },
+        {
+          code: 'varroset',
+          sortOrder: 2,
+          data: { withdrawalDays: 'bilinmiyor', reviewStatus: 'verified' },
+        },
       ],
       T0,
     );
     expect(service.toProducts(service.watchProducts().all())).toEqual([
-      { code: 'rulamit_va', name: 'Rulamit-Va', withdrawalDays: 30 },
+      { code: 'apivar', name: 'Apivar', withdrawalDays: 0 },
       { code: 'varroset', name: 'varroset', withdrawalDays: null },
+    ]);
+  });
+
+  it('doğrulanmamış üründe arınma süresini forma taşımaz', () => {
+    const { repos, service } = setup();
+    repos.referenceCache.save(
+      TREATMENT_PRODUCTS_TABLE,
+      1,
+      [
+        {
+          code: 'rulamit_va',
+          sortOrder: 1,
+          data: { name: 'Rulamit-Va', withdrawalDays: 30, reviewStatus: 'secondary' },
+        },
+        {
+          code: 'eski',
+          sortOrder: 2,
+          data: { name: 'Eski kayıt', withdrawalDays: 14 },
+        },
+      ],
+      T0,
+    );
+    expect(service.toProducts(service.watchProducts().all())).toEqual([
+      { code: 'rulamit_va', name: 'Rulamit-Va', withdrawalDays: null },
+      { code: 'eski', name: 'Eski kayıt', withdrawalDays: null },
     ]);
   });
 });
