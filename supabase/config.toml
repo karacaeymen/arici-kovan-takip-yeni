@@ -444,3 +444,10 @@ import_map = "./functions/deno.json"
 [functions.reference-content]
 verify_jwt = true
 import_map = "./functions/deno.json"
+
+# Hava tahmini (T5.1): oturum açmış kullanıcıya açıktır; JWT imzasını Supabase ağ geçidi doğrular.
+# Sağlayıcı ve önbellek süresi ortam değişkenleriyle değiştirilebilir (`_shared/config.ts`:
+# WEATHER_PROVIDER, varsayılan open-meteo; WEATHER_CACHE_TTL_MINUTES, varsayılan 60).
+[functions.weather-forecast]
+verify_jwt = true
+import_map = "./functions/deno.json"
