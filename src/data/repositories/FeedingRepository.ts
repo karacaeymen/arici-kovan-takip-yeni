@@ -20,6 +20,14 @@ export function createFeedingRepository(db: LocalDatabase, clock: RepositoryCloc
       base
         .query(eq(feedings.hiveId, hiveId), [desc(feedings.fedOn), desc(feedings.createdAt)])
         .all(),
+    /** İşletmenin tüm beslemeleri, en yeniden eskiye (CSV dışa aktarma, T6.6). */
+    listByBusiness: (businessId: string) =>
+      base
+        .query(eq(feedings.businessId, businessId), [
+          desc(feedings.fedOn),
+          desc(feedings.createdAt),
+        ])
+        .all(),
   };
 }
 

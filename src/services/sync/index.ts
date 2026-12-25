@@ -1,7 +1,7 @@
 import { getSyncClient } from '../../data/api/sync.client';
 import { getRepositories } from '../../data/repositories';
 import { systemClock } from '../../lib/clock';
-import { getReferenceContentService } from '../reference';
+import { getContentFeedbackService, getReferenceContentService } from '../reference';
 
 import { createSyncCoordinator, type SyncCoordinator } from './SyncCoordinator';
 import { createSyncPullService } from './SyncPullService';
@@ -34,7 +34,9 @@ export function getSyncCoordinator(): SyncCoordinator {
       triggers: createPlatformSyncTriggers(),
       localChanges: { subscribe: (listener) => repositories.outbox.onLocalChange(listener) },
       // Referans içerik sürüm kontrolü (T4.1): değişmediyse yalnızca küçük bir manifest gelir.
-      afterSync: () => getReferenceContentService().refresh(),
+      // Kuyrukta bekleyen içerik geri bildirimleri (T4.3) de bağlantı varken burada gönderilir.
+      afterSync: () =>
+        Promise.all([getReferenceContentService().refresh(), getContentFeedbackService().flush()]),
     });
   }
   return coordinator;

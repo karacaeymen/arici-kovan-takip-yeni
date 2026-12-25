@@ -5,6 +5,7 @@ import { getAuthClient } from '../../data/api/auth.client';
 import { getDeleteAccountClient } from '../../data/api/delete-account.client';
 import { getRepositories } from '../../data/repositories';
 import { systemClock } from '../../lib/clock';
+import { getLocalNotificationService, getPushNotificationService } from '../notifications';
 import { getSyncCoordinator, syncStore } from '../sync';
 
 import {
@@ -23,10 +24,17 @@ let service: AuthService | undefined;
 export function getAuthService(): AuthService {
   service ??= createAuthService({
     client: getAuthClient(),
-    // Senkron motoru ilk girişte kurulur; oturum yokken veritabanı/istemci açılmaz.
+    // Senkron motoru ve görev hatırlatmaları (T5.4) ilk girişte kurulur; oturum yokken
+    // veritabanı/istemci açılmaz. Hatırlatmalar yerel veri bu hesaba hazırlandıktan sonra kurulur.
     sync: {
-      start: () => getSyncCoordinator().start(),
-      stop: () => getSyncCoordinator().stop(),
+      start: () => {
+        getSyncCoordinator().start();
+        getLocalNotificationService().start();
+      },
+      stop: () => {
+        getSyncCoordinator().stop();
+        getLocalNotificationService().stop();
+      },
     },
     appState: AppState,
     localData: {
@@ -34,7 +42,16 @@ export function getAuthService(): AuthService {
       setOwner: (userId) => SecureStore.setItemAsync(LOCAL_DATA_OWNER_KEY, userId),
       wipe: wipeLocalData,
     },
+    // Push belirteci girişte kaydedilir, çıkıştan önce silinir (T5.5); çıkan hesabın görev
+    // hatırlatmaları da silinir (T5.4). İkisi birbirini beklemez; hatası çıkışı durdurmaz.
+    beforeSignOut: async () => {
+      await Promise.allSettled([
+        getPushNotificationService().unregister(),
+        getLocalNotificationService().cancelAll(),
+      ]);
+    },
   });
+  getPushNotificationService().start(service);
   return service;
 }
 

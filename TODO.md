@@ -604,11 +604,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T4.3: İçerik geri bildirimi
 - **Açıklama**: "Bu öneri bölgemde farklı" aksiyonu; bileşenler ayrı, kayıt `content-feedback` Edge Function'ı üzerinden.
-- **Dosyalar**: `supabase/functions/content-feedback/index.ts`, `content-feedback/routes/feedback.route.ts`, `content-feedback/services/content-feedback.service.ts`, `content-feedback/repositories/feedback.repository.ts`, `src/data/api/content-feedback.client.ts`, `src/services/reference/ContentFeedbackService.ts`, `src/components/ui/FeedbackButton/FeedbackButton.tsx`, `src/features/calendar/components/FeedbackModal.tsx`
-- **Bağımlılıklar**: T4.2, K5
+- **Dosyalar**: `supabase/functions/content-feedback/index.ts`, `content-feedback/routes/feedback.route.ts`, `content-feedback/services/content-feedback.service.ts`, `content-feedback/repositories/feedback.repository.ts`, `content-feedback/tests/*.test.ts`, `supabase/migrations/20261225002000_create_content_feedback.sql`, `supabase/tests/database/content_feedback_test.sql` (+ `sync_test.sql` tablo listesi), `supabase/config.toml` (`[functions.content-feedback]`), `src/domain/reference/content-feedback.ts` (+ test), `src/data/db/schema/content_feedback_queue.ts` (+ `drizzle/0003_content_feedback_queue.sql`), `src/data/repositories/ContentFeedbackQueueRepository.ts` (+ test, `index.ts`, `LocalDataRepository.ts`), `src/data/api/content-feedback.client.ts` (+ test), `src/services/reference/ContentFeedbackService.ts` (+ test, `index.ts`), `src/services/sync/index.ts` (`afterSync`), `src/components/ui/FeedbackButton/FeedbackButton.tsx`, `src/features/calendar/components/FeedbackModal.tsx`
+- **Bağımlılıklar**: T4.2, K5 (K5 yalnızca gerçek geri bildirimin toplanması içindir; kodu engellemez)
 - **Kabul Kriterleri**:
-  - [ ] Geri bildirim formu bağımsız bileşendir ve içerik kimliğini servise iletir
-  - [ ] Çevrimdışıyken gönderim kuyruğa alınır
+  - [ ] Geri bildirim formu bağımsız bileşendir ve içerik kimliğini servise iletir (FeedbackButton, FeedbackModal: arayüz işiyle birlikte)
+  - [x] Çevrimdışıyken gönderim kuyruğa alınır (servis ve testleri; cihazda bakılmadı)
+- **Notlar**: 2026-12-25'te ekransız kısım yapıldı: tablo, RLS, pgTAP, Edge Function, istemci ve kuyruklu servis. Form `getContentFeedbackService().submit({ content, reason, comment?, climateProfileCode?, suggestedOn? })` çağırır; `content` `{ type: 'rule', ruleId }` ya da `{ type: 'reference_item', table, code }`, `reason` `too_early | too_late | not_applicable | other`, not en fazla 500 karakter. Sonuç `sent` ya da `queued`; ikisinde de form kapanabilir. Geri bildirim önce telefondaki `content_feedback_queue`'ya yazılır, sonra gönderilir; gönderilemezse her başarılı senkrondan sonra yeniden denenir. Kimlik telefonda üretildiği için tekrar gönderim sunucuda ikinci kayıt açmaz. 400/422 ya da 10 kez sunucu hatası alan kayıt düşürülür ve Sentry'ye bildirilir. Başka hesapla girişte kuyruk da silinir. Sunucuda kullanıcı yalnızca kendi kaydını ekler ve okur; değiştiremez, silemez; `received_at`'i yazamaz. Kullanıcı silinince kayıtları da silinir (`on delete cascade`, T6.5). Konum gönderilmez, bölge bilgisi yalnızca iklim profili kodudur.
 
 ### Görev T4.4: Modüler kural motoru
 - **Açıklama**: Kural motoru çekirdeği ve her kural ayrı dosyadır; motor kayıtlı kuralları çalıştırır.
@@ -689,18 +690,21 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T5.4: Yerel bildirim planlama ve ayar ekranı
 - **Açıklama**: Bildirim planlama/iptal `LocalNotificationService`'te; ayar ekranı ayrı rota.
-- **Dosyalar**: `src/services/notifications/LocalNotificationService.ts`, `app/settings/notifications.tsx`, `src/features/settings/screens/NotificationSettingsScreen.tsx`, `src/features/settings/components/{NotificationToggleRow,QuietHoursPicker}.tsx`, `src/features/settings/hooks/useNotificationSettings.ts`
+- **Dosyalar**: `src/services/notifications/LocalNotificationService.ts`, `app/settings/notifications.tsx`, `src/features/settings/screens/NotificationSettingsScreen.tsx`, `src/features/settings/components/{NotificationToggleRow,QuietHoursPicker}.tsx`, `src/features/settings/hooks/useNotificationSettings.ts`; ayrıca `src/domain/notifications/reminder-plan.ts` (+ test; saf plan: gün, saat, sessiz saatler, ayar şeması), `src/services/notifications/index.ts` (`getLocalNotificationService()`), `eslint.config.js` (yalnızca `src/services/notifications/index.ts` → `i18n` istisnası: bildirim metni servis katmanında çevrilir), `src/i18n/tr.json` (`reminders.*`), `src/services/auth/index.ts` (oturumla başlatma, çıkışta silme)
 - **Bağımlılıklar**: T4.6, T1.8
 - **Kabul Kriterleri**:
-  - [ ] Planlama ve iptal mantığı ekranlardan tamamen bağımsız; görev değişince bildirim güncellenir
+  - [x] Planlama ve iptal mantığı ekranlardan tamamen bağımsız; görev değişince bildirim güncellenir (servis ve testleri; cihazda doğrulanmadı)
+  - [ ] Ayar ekranı (`NotificationSettingsScreen`, `useNotificationSettings`, iki bileşen, rota): henüz yok
+- **Notlar**: Servis `getLocalNotificationService()` ile alınır. Her gün için tek hatırlatma kurulur (o günün bütün bekleyen görevleri; ertelenen görev erteleme gününde), kimliği `task-reminder:<YYYY-MM-DD>`; iOS'un 64 bekleyen bildirim sınırına takılmamak için yalnızca önümüzdeki 30 gün (`REMINDER_HORIZON_DAYS`). `reschedule()` işletim sistemindeki listeyi plana uydurur: içeriği ve saati aynı kalan bildirime dokunmaz (`data.fingerprint`), değişeni yeniden kurar, gerekmeyeni siler; başka kaynağın (ör. hava uyarısı) bildirimine dokunmaz (`data.kind`). İzin yoksa ya da hatırlatmalar kapalıysa kurulu hatırlatmalar silinir. Ayarlar (`taskReminders`, `reminderTime` varsayılan 08:00, `quietHours` varsayılan 22:00–07:00 ya da `null`) cihazda `expo-secure-store`'da `notifications.settings` anahtarında JSON; sunucuya gitmez, yerel veritabanı değişmedi. Sessiz saate düşen hatırlatma aynı günde aralığın bitişine kayar (görev gününden sonraya kaymaz). Android'de `task-reminders` kanalı ilk kurulumda açılır. `start()` yerel kayıtları dinler (kayıttan 2 sn sonra yeniden planlar) ve ilk planlamayı yapar; `stop()` dinlemeyi bırakır; `cancelAll()` oturum kapanınca çağrılmalı. Oturuma bağlı (`services/auth/index.ts`): yerel veri hesaba hazırlanınca senkronla birlikte `start()`, oturum kapanınca `stop()`; çıkıştan önce `cancelAll()` (push belirteci silmeyle birlikte, birbirini beklemeden). Başka hesaba geçişte eski hesabın hatırlatmaları ilk planlamada silinir (planda yoklar). İzin ilk açılış adımında verildiyse hatırlatmalar ilk yerel kayıtta ya da sonraki açılışta kurulur; izin anında `reschedule()` çağrısı ayar/ilk açılış ekranına kaldı. **Henüz yok:** ayar ekranı. Bildirime dokununca takvime gitme henüz yok. `expo-notifications` config plugin'i (bildirim simgesi) hâlâ eklenmedi.
 
 ### Görev T5.5: Push token servisi
 - **Açıklama**: Token alma istemcide, kaydetme/silme `push-tokens` Edge Function'ının iki route'unda.
-- **Dosyalar**: `supabase/migrations/<zaman>_create_push_tokens.sql`, `supabase/functions/push-tokens/index.ts`, `push-tokens/routes/{register,unregister}.route.ts`, `push-tokens/services/push-token.service.ts`, `push-tokens/repositories/push-token.repository.ts`, `src/data/api/push-tokens.client.ts`, `src/services/notifications/PushNotificationService.ts`
+- **Dosyalar**: `supabase/migrations/<zaman>_create_push_tokens.sql`, `supabase/functions/push-tokens/index.ts`, `push-tokens/routes/{register,unregister}.route.ts`, `push-tokens/services/push-token.service.ts`, `push-tokens/repositories/push-token.repository.ts`, `push-tokens/tests/*.test.ts`, `src/data/api/push-tokens.client.ts`, `src/services/notifications/PushNotificationService.ts`, `src/services/notifications/index.ts`, `src/services/auth/{AuthService,index}.ts` (çıkış öncesi kanca), `supabase/tests/database/push_tokens_test.sql`, `supabase/config.toml` (`[functions.push-tokens]`)
 - **Bağımlılıklar**: T0.5, T1.7
 - **Kabul Kriterleri**:
-  - [ ] Kayıt ve silme ayrı route dosyalarıdır
-  - [ ] Token yaşam döngüsü `AuthService` olaylarına bağlı (giriş → kaydet, çıkış → sil)
+  - [x] Kayıt ve silme ayrı route dosyalarıdır
+  - [x] Token yaşam döngüsü `AuthService` olaylarına bağlı (giriş → kaydet, çıkış → sil)
+- **Durum (2026-12-25)**: `push_tokens` tablosu (belirteç birincil anahtar, `auth.users`'a `on delete cascade`), RLS (kullanıcı yalnızca kendi belirtecini görür/siler; yazma yalnızca `register_push_token` ile, belirteç hesap değişince yeni hesaba taşınır) ve pgTAP testi; `POST /push-tokens` ve `DELETE /push-tokens/:token` route'ları ve Deno testleri; istemci ve `PushNotificationService` (izin varsa girişte ve her açılışta kaydeder, `AuthService.signOut` öncesi siler, izin istemez). Cihazda bakılacak: gerçek telefonda belirteç alınıyor ve tabloya düşüyor mu (EAS proje kimliği gerekir). İzin ilk açılışta verildiyse `register()`'ın o anda çağrılması T5.4/T1.8 ekranına kaldı (şimdilik bir sonraki açılışta kaydolur).
 
 ### Görev T5.6: `weather-alerts` Edge Function'ı
 - **Açıklama**: Cron ile tetiklenen route; eşik değerlendirme ve push gönderimi ayrı servisler.
@@ -712,10 +716,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T5.7: Arka plan görev koordinatörü
 - **Açıklama**: Periyodik senkron ve takvim güncellemesini sırayla tetikleyen koordinatör.
-- **Dosyalar**: `src/services/background/BackgroundTaskService.ts`, `src/services/background/backgroundTasks.ts` (görev kayıtları)
+- **Dosyalar**: `src/services/background/BackgroundTaskService.ts`, `src/services/background/backgroundTasks.ts` (görev kayıtları); ayrıca `src/services/background/index.ts` (`getBackgroundTaskService()`: gerçek adımlar)
 - **Bağımlılıklar**: T1.6, T4.6, T5.4
 - **Kabul Kriterleri**:
-  - [ ] Arka plan işleri servis çağrıları zinciri olarak yapılandırılmış; bir adımın hatası diğerlerini durdurmaz
+  - [x] Arka plan işleri servis çağrıları zinciri olarak yapılandırılmış; bir adımın hatası diğerlerini durdurmaz (koordinatör ve testleri)
+  - [ ] İşletim sistemine periyodik görev kaydı (`backgroundTasks.ts`): yeni paket gerektirir, onay bekliyor
+- **Notlar**: `getBackgroundTaskService().run()` adımları sırayla çalıştırır: `sync` (`getSyncCoordinator().sync()`), `calendar` (her işletme için `materializeBusiness`), `notifications` (`reschedule()`). Hatalı adım `feature: background`, `operation: <adım>` etiketiyle bildirilir, sonraki adım yine çalışır; `run()` hiç fırlatmaz, adım sonuçlarını (`ok`, süre) döner. Aynı anda tek çalışma; sürerken gelen çağrı aynı sonucu bekler. İşletim sistemi kaydı için `expo-background-task` + `expo-task-manager` (ve `app.config.ts` plugin'i) gerekir; paket eklenmeden önce sorulur, eklenmedi.
 
 ---
 
@@ -765,10 +771,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T6.6: Veri dışa aktarma
 - **Açıklama**: CSV derleme servisi ve filtre/indirme ekranı ayrıdır.
-- **Dosyalar**: `app/settings/export-data.tsx`, `src/features/settings/screens/ExportDataScreen.tsx`, `src/features/settings/components/ExportFilterForm.tsx`, `src/features/settings/hooks/useDataExport.ts`, `src/services/export/CsvExportService.ts`, `src/domain/export/csv-format.ts`
+- **Dosyalar**: `app/settings/export-data.tsx`, `src/features/settings/screens/ExportDataScreen.tsx`, `src/features/settings/components/ExportFilterForm.tsx`, `src/features/settings/hooks/useDataExport.ts`, `src/services/export/CsvExportService.ts`, `src/services/export/csvExportColumns.ts`, `src/services/export/index.ts`, `src/domain/export/csv-format.ts`, `src/data/repositories/FeedingRepository.ts` (`listByBusiness`)
 - **Bağımlılıklar**: T3.6
 - **Kabul Kriterleri**:
-  - [ ] CSV biçimleme saf domain fonksiyonu; üretim ve paylaşım serviste; UI'dan izole
+  - [x] CSV biçimleme saf domain fonksiyonu; üretim ve paylaşım serviste; UI'dan izole
+  - [ ] Filtre/indirme ekranı (`ExportDataScreen`, `ExportFilterForm`, `useDataExport`, rota); iOS ve Android'de dosya Excel/Drive'da açılır
+- **Notlar** (2026-12-25, Eymen/Claude; ekransız kısım): `csv-format.ts` Türkçe Excel biçiminde yazar (ayıraç `;`, ondalık `,`, UTF-8 BOM, CRLF); `=`, `+`, `-`, `@` ile başlayan metnin başına `'` konur (CSV enjeksiyonu), dosya adı ASCII (`beslemeler-2026-12-25.csv`). `CsvExportService` beş veri kümesi verir (`hives`, `inspections`, `treatments`, `feedings`, `harvests`), her biri ayrı dosya (paylaşım penceresi tek dosya alır); her satırda arılık adı ve kovan numarası. Süzgeç: arılık (kovanın **bugünkü** arılığına göre; taşınan kovanın eski kayıtları yeni arılıkta görünür) ve tarih aralığı (sınırlar dahil; kovan listesinde yok sayılır). Sıra: tarih, sonra arılık adı ve kovan numarası. `countRows` önizleme sayıları, `exportCsv` ters aralıkta `invalid_range`, kayıt yoksa `empty` döner ve dosya yazmaz. Sütun başlıkları ve kodların okunur adları `CsvExportTexts` ile dışarıdan gelir (servis `i18n` bilmez); ekran bunları `tr.json`'a ekleyip doldurur. İlaçlamada ürün **kodu** yazılır, adı değil (ekran ya da servis referans içerikten ad eşleyebilir). Kraliçe kayıtları, taşımalar ve görevler dışa aktarılmıyor. Gerçek kurulum `getCsvExportService()` (`src/services/export/index.ts`): dosya `expo-file-system` ile önbellek klasörüne UTF-8 yazılır, `expo-sharing` ile `text/csv` olarak paylaşılır. **Yeni paket** (Eymen 2026-12-25'te onayladı): `expo-file-system` (Expo SDK paketi, `expo` zaten ona bağlıydı; yalnızca `package.json`'a yazıldı, `npm install` gerekir). Testler yeşil; cihazda denenmedi (Excel'de `;` ayıraç ve Türkçe harfler, iOS'ta paylaşım penceresinde dosya adı).
 
 ---
 
@@ -783,10 +791,11 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T7.2: Çevrimdışı ve çoklu cihaz testleri
 - **Açıklama**: Senkron servislerinin uçak modu, ağ değişimi ve iki cihazda eş zamanlı düzenleme senaryolarında doğrulanması.
-- **Dosyalar**: `src/services/sync/__scenarios__/*.test.ts`, `docs/test-plans/offline.md`
+- **Dosyalar**: `src/services/sync/__scenarios__/*.test.ts`, `docs/test-plans/offline.md`; ayrıca `src/test-utils/sync-scenario.ts` (sahte `sync` sunucusu ve cihaz kurulumu; kapsam ölçümünün dışında kalsın diye `test-utils`'te)
 - **Bağımlılıklar**: T1.6, T3.2, T4.6
 - **Kabul Kriterleri**:
-  - [ ] Push/pull servisleri veri kaybı olmadan senkronizasyonu tamamlar; LWW sonuçları beklenene uyar
+  - [x] Push/pull servisleri veri kaybı olmadan senkronizasyonu tamamlar; LWW sonuçları beklenene uyar (22 otomatik senaryo: uçak modu, ağ değişimi, iki cihaz, yanlış cihaz saati)
+- **Notlar** (2026-12-25): Senaryolar gerçek repository'ler, push/pull servisleri, koordinatör ve `createSyncClient` ile, bellekte çalışan sahte sunucuya karşı koşar; senkron koduna dokunulmadı, testler hata bulmadı. Kayıt düzeyinde LWW'nin bilinen sonuçları belgede (C1: aynı kayda iki cihazdan farklı alan yazılırsa sonra yazanın satırı kazanır, diğerinin alanı kaybolur; C5: silmeyi görmemiş sonraki düzenleme kaydı geri getirir; C9: saati geri telefonun düzenlemesi yenilir); değiştirmek ürün kararıdır. Pull imleci için sunucudaki işletme kilidi tek işletmede yeterli; bir hesap birden çok işletmenin sahibi olursa yeniden bakılmalı (belge, son bölüm). Cihazda elle denenecek 5 adım belgede, **iOS ve Android'de denenmedi**.
 
 ### Görev T7.3: Performans ve render optimizasyonu
 - **Açıklama**: Bileşenlerin `React.memo` ve liste optimizasyonları incelenir; 200 kovanlık veri setiyle profilleme.

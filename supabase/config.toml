@@ -456,3 +456,13 @@ import_map = "./functions/deno.json"
 [functions.weather-forecast]
 verify_jwt = true
 import_map = "./functions/deno.json"
+
+# Push belirteci kaydı ve silme (TODO.md T5.5): POST /push-tokens, DELETE /push-tokens/:token.
+[functions.push-tokens]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
+# İçerik geri bildirimi (T4.3): oturum açmış kullanıcıya açıktır; JWT imzasını Supabase ağ geçidi doğrular.
+[functions.content-feedback]
+verify_jwt = true
+import_map = "./functions/deno.json"
