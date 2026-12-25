@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
@@ -30,6 +31,8 @@ export function getPushNotificationService(): PushNotificationService {
     notifications: Notifications,
     platform: Platform.OS,
     projectId: (Constants.expoConfig?.extra?.eas as { projectId?: string } | undefined)?.projectId,
+    // Android'deki Expo Go'da push yok; dinleyici eklemek açılışta hata fırlatır (Faruk'un testi).
+    remotePushAvailable: !(Platform.OS === 'android' && isRunningInExpoGo()),
   });
   return service;
 }
