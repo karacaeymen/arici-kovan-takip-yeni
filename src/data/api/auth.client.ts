@@ -95,8 +95,12 @@ export function createAuthClient(auth: SupabaseAuth) {
       return toUser(data.user);
     },
 
-    async signOut(): Promise<void> {
-      const { error } = await auth.signOut();
+    /**
+     * Oturumu kapatır. Varsayılan `global`: belirteç sunucuda da geçersiz kılınır. `local` yalnızca
+     * telefondaki oturumu siler; sunucuda kullanıcı artık yoksa (hesap silme, T6.5) bu kullanılır.
+     */
+    async signOut(scope: 'global' | 'local' = 'global'): Promise<void> {
+      const { error } = await auth.signOut(scope === 'local' ? { scope } : undefined);
       if (error) throw toAuthError(error);
     },
 

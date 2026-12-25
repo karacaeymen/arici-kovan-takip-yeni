@@ -440,6 +440,11 @@ import_map = "./functions/deno.json"
 verify_jwt = true
 import_map = "./functions/deno.json"
 
+# Hesap silme (T6.5): oturum açmış kullanıcı yalnızca kendi hesabını siler.
+[functions.delete-account]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
 # Referans içerik (T4.1): oturum açmış kullanıcıya açıktır; JWT imzasını Supabase ağ geçidi doğrular.
 [functions.reference-content]
 verify_jwt = true

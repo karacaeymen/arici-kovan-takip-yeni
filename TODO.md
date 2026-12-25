@@ -760,11 +760,14 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T6.5: Hesap silme
 - **Açıklama**: Onay ekranı istemcide; silme sunucuda route-service ayrımıyla.
-- **Dosyalar**: `app/settings/delete-account.tsx`, `src/features/settings/screens/DeleteAccountScreen.tsx`, `src/features/settings/components/DeleteAccountConfirm.tsx`, `src/data/api/delete-account.client.ts`, `src/services/auth/AccountDeletionService.ts`, `supabase/functions/delete-account/index.ts`, `delete-account/routes/delete-account.route.ts`, `delete-account/services/account-deletion.service.ts`, `delete-account/repositories/account.repository.ts`, `delete-account/tests/*.test.ts`
+- **Dosyalar**: `app/settings/delete-account.tsx`, `src/features/settings/screens/DeleteAccountScreen.tsx`, `src/features/settings/components/DeleteAccountConfirm.tsx`, `src/data/api/delete-account.client.ts`, `src/data/api/auth.client.ts` (yalnızca yerel çıkış), `src/services/auth/AccountDeletionService.ts`, `src/services/auth/index.ts`, `supabase/functions/delete-account/index.ts`, `delete-account/routes/delete-account.route.ts`, `delete-account/services/account-deletion.service.ts`, `delete-account/repositories/account.repository.ts`, `delete-account/tests/*.test.ts`, `supabase/config.toml` (`[functions.delete-account]`)
 - **Bağımlılıklar**: T1.7, T5.5, T6.1
 - **Kabul Kriterleri**:
-  - [ ] Silme sunucuda route → service → repository akışıyla yürür; tüm kullanıcı verisi ve push token'ları silinir
-  - [ ] İstemcide yerel veritabanı ve oturum temizlenir
+  - [x] Silme sunucuda route → service → repository akışıyla yürür; tüm kullanıcı verisi ve push token'ları silinir (2026-12-25, ekransız kısım)
+  - [x] İstemcide yerel veritabanı ve oturum temizlenir (`AccountDeletionService`; cihazda henüz denenmedi, ekran yok)
+  - [ ] Onay ekranı (`DeleteAccountScreen`, `DeleteAccountConfirm`, rota): arayüz işi bekliyor
+  - [ ] Abonelik (T6.1): RevenueCat kaydı silinir, kullanıcıya mağaza aboneliğini iptal etmesi söylenir
+- **Notlar (2026-12-25)**: `POST /delete-account`, gövde `{ "confirm": true }` (yoksa 400), yanıt `{ "deleted": true }`. Belirteç ağ geçidinde doğrulandıktan sonra servis onu bir kez daha Auth sunucusuna sorar (`auth.getUser`) ve yalnızca belirtecin sahibini, JWT'deki `sub` ile eşleşirse siler; başka bir kimlik dışarıdan alınmaz. Silme `auth.admin.deleteUser` ile kalıcıdır (soft delete değil); bunun için `createServiceClient` kullanılır (Eymen onayı, 2026-12-25; `docs/SECURITY.md` §2). Tüm tablolar `businesses.owner_id → auth.users` üzerinden `on delete cascade` ile silinir; T5.5 (push token) ve T4.3 (geri bildirim) tabloları da kullanıcıya `on delete cascade` ile bağlanmalıdır. İstemci sırası: sunucuda silme → senkronu durdurma → `LocalDataRepository.wipeAll()` + senkron durumunu sıfırlama → `auth.localDataOwner` kaydını silme → yalnızca yerel çıkış (`signOut('local')`). Sunucu silmezse telefonda hiçbir şey değişmez. Yerel silme başarısız olursa sahiplik kaydı bırakılır, oturum yine kapanır; sonraki girişte veri T1.7 ekindeki kuralla silinir (`localDataCleared: false`). Ekran, gönderilmemiş değişiklik varsa silmeden önce uyarmalıdır (silmeden sonra kaybolurlar). Yerel Supabase'de iki sahte kullanıcıyla denendi: silinen kullanıcının işletme ve arılığı gitti, diğerininki kaldı; ikinci istek 401.
 
 ### Görev T6.6: Veri dışa aktarma
 - **Açıklama**: CSV derleme servisi ve filtre/indirme ekranı ayrıdır.

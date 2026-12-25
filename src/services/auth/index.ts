@@ -2,11 +2,16 @@ import * as SecureStore from 'expo-secure-store';
 import { AppState } from 'react-native';
 
 import { getAuthClient } from '../../data/api/auth.client';
+import { getDeleteAccountClient } from '../../data/api/delete-account.client';
 import { getRepositories } from '../../data/repositories';
 import { systemClock } from '../../lib/clock';
 import { getLocalNotificationService, getPushNotificationService } from '../notifications';
 import { getSyncCoordinator, syncStore } from '../sync';
 
+import {
+  type AccountDeletionService,
+  createAccountDeletionService,
+} from './AccountDeletionService';
 import { type AuthService, createAuthService } from './AuthService';
 
 // Oturum servisinin gerçek bağımlılıklarla kurulduğu tek yer (TODO.md T1.7).
@@ -35,10 +40,7 @@ export function getAuthService(): AuthService {
     localData: {
       getOwner: () => SecureStore.getItemAsync(LOCAL_DATA_OWNER_KEY),
       setOwner: (userId) => SecureStore.setItemAsync(LOCAL_DATA_OWNER_KEY, userId),
-      wipe: () => {
-        getRepositories(systemClock).localData.wipeAll();
-        syncStore.update({ lastSyncedAt: null, rejectedCount: 0 });
-      },
+      wipe: wipeLocalData,
     },
     // Push belirteci girişte kaydedilir, çıkıştan önce silinir (T5.5); çıkan hesabın görev
     // hatırlatmaları da silinir (T5.4). İkisi birbirini beklemez; hatası çıkışı durdurmaz.
@@ -53,7 +55,31 @@ export function getAuthService(): AuthService {
   return service;
 }
 
+/** Kullanıcının yerel kayıtlarını, outbox'ı ve senkron imlecini siler; senkron durumunu sıfırlar. */
+function wipeLocalData(): void {
+  getRepositories(systemClock).localData.wipeAll();
+  syncStore.update({ lastSyncedAt: null, rejectedCount: 0 });
+}
+
+let accountDeletion: AccountDeletionService | undefined;
+
+/** Hesap silme servisi (T6.5). */
+export function getAccountDeletionService(): AccountDeletionService {
+  accountDeletion ??= createAccountDeletionService({
+    api: getDeleteAccountClient(),
+    sync: { stop: () => getSyncCoordinator().stop() },
+    localData: {
+      wipe: wipeLocalData,
+      clearOwner: () => SecureStore.deleteItemAsync(LOCAL_DATA_OWNER_KEY),
+    },
+    // Oturum kapanınca AuthService `onUserChange` ile durumu `signedOut` yapar.
+    session: { signOutLocally: () => getAuthClient().signOut('local') },
+  });
+  return accountDeletion;
+}
+
 export { AuthRequestError } from '../../data/api/auth.client';
 export type { AuthErrorKind, AuthUser } from '../../data/api/auth.client';
+export type { AccountDeletionResult, AccountDeletionService } from './AccountDeletionService';
 export type { AuthService, SessionSnapshot, SessionStatus } from './AuthService';
 export { OTP_CODE_LENGTH, RESEND_COOLDOWN_SECONDS } from './loginInput';

@@ -52,6 +52,13 @@ describe('auth istemcisi', () => {
     await expect(client.verifyCode(EMAIL, '123456')).rejects.toMatchObject({ kind: 'unknown' });
   });
 
+  it('çıkış varsayılan olarak global, istenirse yalnızca telefonda yapılır', async () => {
+    const { auth, client } = fakeAuth();
+    await client.signOut();
+    await client.signOut('local');
+    expect(auth.signOut.mock.calls).toEqual([[undefined], [{ scope: 'local' }]]);
+  });
+
   it('Supabase hatasını çevirip fırlatır', async () => {
     const { auth, client } = fakeAuth();
     auth.signInWithOtp.mockResolvedValueOnce({

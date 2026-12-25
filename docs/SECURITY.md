@@ -18,14 +18,14 @@ Bu dosya uygulamanın hangi veriyi tuttuğunu, gizli değerlerin nerede durduğu
 
 Belirsiz olanlar:
 - Telefondaki SQLite dosyasının şifrelenmediği görülüyor (kodda şifreleme ayarı yok); bunun bilinçli bir karar olup olmadığı yazılı değil.
-- Hesap silme (T6.5) ve veri dışa aktarma (T6.6) henüz yok. Başka hesapla girişte önceki hesabın yerel verisi silinir (T1.7 eki).
+- Hesap silmenin sunucu ve servis kısmı var (T6.5, `delete-account`), onay ekranı henüz yok; veri dışa aktarma (T6.6) henüz yok. Başka hesapla girişte önceki hesabın yerel verisi silinir (T1.7 eki).
 - KVKK açısından AB'deki (Frankfurt) Supabase'e aktarım için hukuki görüş açık karar (K4).
 
 ## 2. Sunucu tarafı
 
 - **Ortamlar:** yerel (Docker), dev ve prod Supabase projeleri, ikisi de Frankfurt. Proje kimlikleri `CLAUDE.md`'de.
 - **RLS:** her tabloda RLS açık; politikalar işletmenin sahibine (`businesses.owner_id = auth.uid()`) göre ve bağlı kayıtların aynı işletmede olmasını şart koşar (`supabase/migrations/*_rls_*.sql`). Her tablonun pgTAP testi `supabase/tests/database/` altında; CI'da `test-db` işi koşar.
-- **Edge Functions:** `sync` ve `reference-content` kullanıcının kendi JWT'siyle çalışır (`createUserClient`), yani RLS uygulanır. RLS'i atlayan `createServiceClient` yalnızca sistem işleri içindir: `health` ve `weather-forecast`'in ortak hava önbelleği (`weather_cache`; kullanıcılara kapalı tablo, 2026-12-24'te Eymen onayladı). `weather-forecast` arılığı yine kullanıcının JWT'siyle okur.
+- **Edge Functions:** `sync` ve `reference-content` kullanıcının kendi JWT'siyle çalışır (`createUserClient`), yani RLS uygulanır. RLS'i atlayan `createServiceClient` yalnızca sistem işleri içindir: `health` ve `weather-forecast`'in ortak hava önbelleği (`weather_cache`; kullanıcılara kapalı tablo, 2026-12-24'te Eymen onayladı). `delete-account` (T6.5) yalnızca Auth kullanıcısını silmek için kullanır (`auth.admin.deleteUser`; silinen kimlik, Auth sunucusuna doğrulatılan belirtecin sahibidir; 2026-12-25'te Eymen onayladı). `weather-forecast` arılığı yine kullanıcının JWT'siyle okur.
 - **Yükleme:** `main`'e gelen `supabase/**` değişikliği dev'e otomatik, prod'a GitHub `prod` ortamındaki onaydan sonra gider (`.github/workflows/deploy-functions.yml`).
 
 ## 3. Gizli değerler
