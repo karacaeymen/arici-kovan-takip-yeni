@@ -7,7 +7,7 @@ import { withServiceErrors } from '../../lib/observability/withServiceErrors';
 import type { CachedForecast, WeatherForecastCache } from './weatherForecastCache';
 
 // İstemci hava servisi (TODO.md T5.2): arılığın tahminini `weather-forecast` Edge Function'ından
-// çeker ve son tahmini telefonda saklar. Ekran (ileride `useWeather`) ve takvim kuralları
+// çeker ve son tahmini telefonda saklar. Ekran (`useWeather`) ve takvim kuralları
 // (`WeatherSignalService`) her zaman önbellekten okur; çevrimdışıyken son tahmin, alındığı an
 // (`result.fetchedAt`, "güncellenme zamanı") ile birlikte döner.
 //
@@ -98,6 +98,9 @@ export function createClientWeatherService({ client, cache, clock }: ClientWeath
       subscribe(listener: () => void): () => void {
         return cache.subscribe(listener);
       },
+
+      /** Gösterim için "şu an" (geçmiş saatler ve "bugün" buna göre ayrılır). */
+      now: () => clock.now(),
 
       /** Bütün tahminleri siler (oturum kapanınca). */
       clear(): void {

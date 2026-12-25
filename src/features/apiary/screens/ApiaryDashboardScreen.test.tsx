@@ -1,3 +1,5 @@
+import { Text } from 'react-native';
+
 import { IDS } from '@/test-utils/domain-fixtures';
 import { renderWithProviders, screen } from '@/test-utils/render';
 
@@ -29,18 +31,22 @@ beforeEach(() => {
 
 describe('ApiaryDashboardScreen', () => {
   it('hava yerini, uyarıları ve sayıları arılığın hook’larıyla gösterir', async () => {
-    await renderWithProviders(<ApiaryDashboardScreen id={IDS.apiary} />);
+    await renderWithProviders(
+      <ApiaryDashboardScreen id={IDS.apiary} weatherCard={<Text>Hava kartı</Text>} />,
+    );
 
     expect(useApiaryStats).toHaveBeenCalledWith(IDS.apiary);
     expect(useApiaryAlerts).toHaveBeenCalledWith(IDS.apiary);
-    expect(screen.getByRole('header', { name: 'Hava durumu' })).toBeOnTheScreen();
+    expect(screen.getByText('Hava kartı')).toBeOnTheScreen();
     expect(screen.getByLabelText('Varroa yüksek, Kovan 9')).toBeOnTheScreen();
     expect(screen.getByLabelText('Aktif kovan: 4 / 4')).toBeOnTheScreen();
   });
 
   it('her kart kendi verisi gelince görünür', async () => {
     jest.mocked(useApiaryStats).mockReturnValue({ loaded: false, stats: STATS });
-    await renderWithProviders(<ApiaryDashboardScreen id={IDS.apiary} />);
+    await renderWithProviders(
+      <ApiaryDashboardScreen id={IDS.apiary} weatherCard={<Text>Hava kartı</Text>} />,
+    );
 
     expect(screen.getByRole('header', { name: 'Uyarılar' })).toBeOnTheScreen();
     expect(screen.queryByRole('header', { name: 'Durum' })).toBeNull();
