@@ -20,6 +20,7 @@ export default function TabsLayout() {
           <Tabs {...tabsProps()}>
             <Tabs.Screen name="index" options={tabOptions('index')} />
             <Tabs.Screen name="apiaries" options={tabOptions('apiaries')} />
+            <Tabs.Screen name="calendar" options={tabOptions('calendar')} />
             <Tabs.Screen name="settings" options={tabOptions('settings')} />
           </Tabs>
         </TabsGlass>

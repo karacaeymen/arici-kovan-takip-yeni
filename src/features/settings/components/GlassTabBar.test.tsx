@@ -34,6 +34,7 @@ describe('GlassTabBar', () => {
     expect(screen.getByRole('tab', { name: 'Ana Sayfa' })).toBeSelected();
     expect(screen.getByRole('tab', { name: 'Arılıklar' })).not.toBeSelected();
     expect(screen.getByText('ev')).toBeOnTheScreen();
+    expect(screen.getByText('Ana Sayfa')).toHaveProp('numberOfLines', 1);
   });
 
   it('başka bir sekmeye basınca oraya geçer', async () => {
