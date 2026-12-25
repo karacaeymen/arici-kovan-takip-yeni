@@ -40,6 +40,18 @@ describe('HiveRepository', () => {
     expect((await repo.watchByBusiness(IDS.business)).map((h) => h.number)).toEqual([1, 3, 12]);
   });
 
+  it('etkin kovanları sayar: silinen ve etkin olmayan kovanlar sayılmaz', () => {
+    const { repo } = setupRepository({ create: createHiveRepository });
+    expect(repo.countActive()).toBe(0);
+    repo.create(hive(IDS.hive, IDS.apiary, 1));
+    repo.create(hive(IDS.record, IDS.apiary, 2));
+    repo.create(hive(IDS.session, IDS.apiary2, 3));
+    repo.update(IDS.record, { status: 'dead' });
+    repo.remove(IDS.session);
+
+    expect(repo.countActive()).toBe(1);
+  });
+
   it('başka arılığa taşınan kovan yeni arılığın listesinde görünür', () => {
     const { repo } = setupRepository({ create: createHiveRepository });
     repo.create(hive(IDS.hive, IDS.apiary, 5));
