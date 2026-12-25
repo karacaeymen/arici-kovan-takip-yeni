@@ -96,6 +96,7 @@ function setup(options: { tasks?: Task[]; granted?: boolean; android?: boolean }
     storage: {
       getItemAsync: async (key) => store.get(key) ?? null,
       setItemAsync: async (key, value) => void store.set(key, value),
+      deleteItemAsync: async (key) => void store.delete(key),
     },
     translate,
     // Yerel saatle 1 Mart 2027 10:00.
@@ -299,6 +300,15 @@ describe('ayarlar', () => {
       reminderTime: '09:30',
       quietHours: null,
     });
+  });
+
+  it('resetSettings kaydı siler, varsayılana döner; sürmekte olan kaydın arkasından çalışır', async () => {
+    const { service, store } = setup();
+    const saving = service.updateSettings({ reminderTime: '09:00' });
+    await service.resetSettings();
+    await saving;
+    expect(store.has(SETTINGS_KEY)).toBe(false);
+    await expect(service.getSettings()).resolves.toMatchObject({ reminderTime: '08:00' });
   });
 });
 
