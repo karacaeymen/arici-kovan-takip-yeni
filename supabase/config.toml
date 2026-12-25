@@ -456,3 +456,8 @@ import_map = "./functions/deno.json"
 [functions.push-tokens]
 verify_jwt = true
 import_map = "./functions/deno.json"
+
+# İçerik geri bildirimi (T4.3): oturum açmış kullanıcıya açıktır; JWT imzasını Supabase ağ geçidi doğrular.
+[functions.content-feedback]
+verify_jwt = true
+import_map = "./functions/deno.json"
