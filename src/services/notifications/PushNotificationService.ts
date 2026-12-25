@@ -32,6 +32,12 @@ export interface PushNotificationServiceDeps {
   platform: string;
   /** EAS proje kimliği (`app.config.ts` → `extra.eas.projectId`); yoksa belirteç alınamaz. */
   projectId: string | undefined;
+  /**
+   * Bu çalıştırmada uzak bildirim (push) kullanılabilir mi. Android'de Expo Go'da `false`:
+   * SDK 53'ten beri orada push yok ve `expo-notifications` belirteç dinleyicisi eklenirken
+   * hata fırlatır. `false` iken dinleyici eklenmez, kayıt atlanır.
+   */
+  remotePushAvailable: boolean;
 }
 
 export type PushRegistration =
@@ -46,6 +52,7 @@ const isPushPlatform = (platform: string): platform is PushPlatform =>
   platform === 'ios' || platform === 'android';
 
 export function createPushNotificationService(deps: PushNotificationServiceDeps) {
+  const supported = deps.remotePushAvailable && isPushPlatform(deps.platform);
   let session: SessionSource | undefined;
   let userId: string | null = null;
   /** Bu çalıştırmada sunucuya kaydedilen belirteç ve hesabı. */
@@ -78,7 +85,9 @@ export function createPushNotificationService(deps: PushNotificationServiceDeps)
     enqueue(async () => {
       const owner = userId;
       if (!owner) return { status: 'skipped', reason: 'signed_out' };
-      if (!isPushPlatform(deps.platform)) return { status: 'skipped', reason: 'unsupported' };
+      if (!supported || !isPushPlatform(deps.platform)) {
+        return { status: 'skipped', reason: 'unsupported' };
+      }
       if (!(await deps.notifications.getPermissionsAsync()).granted) {
         return { status: 'skipped', reason: 'permission_denied' };
       }
@@ -112,10 +121,12 @@ export function createPushNotificationService(deps: PushNotificationServiceDeps)
         if (session) return;
         session = source;
         source.subscribe(onSession);
-        deps.notifications.addPushTokenListener(() => {
-          registered = null;
-          void register();
-        });
+        if (supported) {
+          deps.notifications.addPushTokenListener(() => {
+            registered = null;
+            void register();
+          });
+        }
         onSession(source.getSnapshot());
       },
 

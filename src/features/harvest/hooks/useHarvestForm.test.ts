@@ -98,7 +98,13 @@ describe('useHarvestForm', () => {
     });
     expect(ok).toBe(false);
     expect(result.current.conflicts).toEqual([
-      { hiveId: HIVE2, hiveNumber: 7, productCode: 'amitraz', safeOn: '2026-08-25' },
+      {
+        hiveId: HIVE2,
+        hiveNumber: 7,
+        treatmentId: IDS.record,
+        productCode: 'amitraz',
+        safeOn: '2026-08-25',
+      },
     ]);
     await act(async () => result.current.dismissConflicts());
     expect(result.current.conflicts).toBeNull();

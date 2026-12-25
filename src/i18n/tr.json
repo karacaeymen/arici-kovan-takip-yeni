@@ -78,10 +78,100 @@
     "account": "Hesap",
     "signedInAs": "Giriş yapılan e-posta",
     "syncStatus": "Senkron durumu",
+    "exportData": "Verileri dışa aktar",
+    "exportDataSubtitle": "Kayıtları Excel'de açılan CSV dosyası olarak paylaş",
+    "export": {
+      "title": "Verileri dışa aktar",
+      "intro": "Seçtiğin kayıtlar Excel'de açılan bir CSV dosyasına yazılır; WhatsApp, Drive ya da e-postayla paylaşabilirsin. İnternet gerekmez.",
+      "dataset": "Hangi kayıtlar?",
+      "datasetChip": "{{label}} ({{count}})",
+      "datasets": {
+        "hives": "Kovanlar",
+        "inspections": "Denetimler",
+        "treatments": "İlaçlamalar",
+        "feedings": "Beslemeler",
+        "harvests": "Bal sağımları"
+      },
+      "apiary": "Arılık",
+      "allApiaries": "Tüm arılıklar",
+      "dateRange": "Tarih aralığı (isteğe bağlı)",
+      "from": "Başlangıç tarihi",
+      "to": "Bitiş tarihi",
+      "dateHint": "GG.AA.YYYY · boş bırakırsan sınır yok",
+      "hivesNoDates": "Kovan listesi tarihe göre süzülmez.",
+      "errors": {
+        "from_invalid": "Tarihi GG.AA.YYYY biçiminde yaz.",
+        "to_invalid": "Tarihi GG.AA.YYYY biçiminde yaz.",
+        "to_before_start": "Bitiş tarihi başlangıçtan önce olamaz."
+      },
+      "preview": "{{count}} kayıt dışa aktarılacak",
+      "empty": "Bu süzgeçte kayıt yok",
+      "export": "CSV oluştur ve paylaş",
+      "exporting": "Dosya hazırlanıyor…",
+      "done": "{{count}} kayıt {{fileName}} dosyasına yazıldı.",
+      "failed": "Dosya oluşturulamadı. Tekrar dene.",
+      "shareTitle": "Verileri paylaş",
+      "yes": "Evet",
+      "no": "Hayır",
+      "columns": {
+        "apiary": "Arılık",
+        "number": "Kovan no",
+        "hiveNumber": "Kovan no",
+        "name": "Kovan adı",
+        "status": "Durum",
+        "notes": "Not",
+        "inspectedAt": "Denetim zamanı",
+        "beeFrames": "Arılı çerçeve",
+        "broodFrames": "Yavrulu çerçeve",
+        "honeyFrames": "Ballı çerçeve",
+        "queenStatus": "Kraliçe",
+        "varroaMethod": "Varroa yöntemi",
+        "varroaMiteCount": "Sayılan akar",
+        "varroaSampleSize": "Örnekteki arı",
+        "temperament": "Koloni huyu",
+        "product": "İlaç",
+        "startedOn": "Başlangıç",
+        "endedOn": "Bitiş",
+        "dose": "Doz",
+        "withdrawalDays": "Arınma süresi (gün)",
+        "fedOn": "Besleme günü",
+        "feedType": "Besin",
+        "amount": "Miktar",
+        "unit": "Birim",
+        "harvestedOn": "Sağım günü",
+        "frameCount": "Sağılan çerçeve",
+        "weightKg": "Bal (kg)",
+        "withdrawalWarningAcknowledged": "Arınma uyarısına rağmen kaydedildi"
+      }
+    },
     "signOut": "Çıkış yap",
     "signOutConfirmTitle": "Çıkış yapılsın mı?",
     "signOutConfirmMessage": "Gönderilmemiş kayıtların telefonda kalır; tekrar giriş yapınca gönderilir.",
-    "signOutFailed": "Çıkış yapılamadı. İnternet bağlantını kontrol edip tekrar dene."
+    "signOutFailed": "Çıkış yapılamadı. İnternet bağlantını kontrol edip tekrar dene.",
+    "deleteAccount": {
+      "menu": "Hesabı sil",
+      "menuSubtitle": "Hesabın ve bütün verilerin kalıcı olarak silinir",
+      "title": "Hesabı sil",
+      "heading": "Hesabın ve bütün verilerin silinecek",
+      "intro": "Hesabını silersen bunların hepsi hem sunucudan hem bu telefondan kalıcı olarak silinir:",
+      "itemApiaries": "İşletme bilgilerin ve arılıkların",
+      "itemHives": "Kovanların ve kraliçe kayıtları",
+      "itemRecords": "Denetim, ilaçlama, besleme ve hasat kayıtların, görevlerin",
+      "irreversible": "Bu işlem geri alınamaz. Silinen veriler kurtarılamaz.",
+      "pendingWarning": "Telefonda henüz gönderilmemiş {{count}} kayıt var. Hesabını silersen bunlar da kaybolur.",
+      "confirmWord": "SİL",
+      "confirmLabel": "Onaylamak için {{word}} yaz",
+      "confirmHint": "Silmek için internet bağlantısı gerekir.",
+      "submit": "Hesabımı kalıcı olarak sil",
+      "deleting": "Hesabın siliniyor, bitene kadar bekle…",
+      "errors": {
+        "offline": "İnternet bağlantısı yok. Hesabını silmek için internete bağlanıp tekrar dene.",
+        "session": "Oturumun doğrulanamadı. Çıkış yapıp yeniden giriş yaptıktan sonra tekrar dene.",
+        "failed": "Hesap silinemedi. Biraz sonra tekrar dene."
+      },
+      "doneTitle": "Hesabın silindi",
+      "doneMessage": "Hesabın ve bütün verilerin silindi. Uygulamayı yeniden kullanmak için yeni bir hesapla giriş yapabilirsin."
+    }
   },
   "sync": {
     "title": "Senkron durumu",
@@ -181,6 +271,9 @@
       "decrease": "{{label}} azalt",
       "increase": "{{label}} artır",
       "empty": "–"
+    },
+    "feedbackButton": {
+      "label": "Bu öneri bölgemde farklı"
     }
   },
   "location": {
@@ -390,7 +483,9 @@
       "sheetTitle": "Seçilen kovanların durumu",
       "failed": "Durum değiştirilemedi. Tekrar dene.",
       "relocate": "Taşı",
-      "printLabels": "QR etiket"
+      "printLabels": "QR etiket",
+      "feed": "Besle",
+      "treat": "İlaçla"
     },
     "relocate": {
       "title": "Kovan taşı",
@@ -474,7 +569,8 @@
         "period": "{{from}} – {{to}}",
         "ongoing": "Sürüyor",
         "withdrawal": "Arınma {{date}} gününe kadar",
-        "noWithdrawal": "Arınma yok"
+        "noWithdrawal": "Arınma yok",
+        "enterEnd": "Bitiş tarihini gir"
       },
       "feeding": {
         "title": "Besleme",
@@ -706,6 +802,7 @@
       "productCode_too_long": "İlacın adı en fazla 50 karakter olabilir.",
       "startedOn_invalid": "Tarihi GG.AA.YYYY olarak yaz.",
       "startedOn_future": "Başlangıç bugünden sonra olamaz.",
+      "endedOn_required": "Bitiş gününü yaz.",
       "endedOn_invalid": "Tarihi GG.AA.YYYY olarak yaz.",
       "endedOn_future": "Bitiş bugünden sonra olamaz.",
       "endedOn_before_start": "Bitiş başlangıçtan önce olamaz.",
@@ -717,7 +814,22 @@
       "unknown": "Kaydedilemedi. Tekrar dene."
     },
     "missingTitle": "Kovan bulunamadı",
-    "missingMessage": "İlaçlanacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+    "missingMessage": "İlaçlanacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+    "end": {
+      "title": "İlaçlamanın bitişi",
+      "startedOn": "Başlangıç: {{date}}",
+      "intro": "İlacı kovandan çıkardığın günü yaz; arınma süresi bu günden sayılır.",
+      "endedOn": "Bitiş günü",
+      "save": "Bitişi kaydet",
+      "missingTitle": "İlaçlama bulunamadı",
+      "missingMessage": "Bu kayıt silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+      "endedTitle": "Bitiş günü girilmiş",
+      "endedMessage": "Bu ilaçlamanın bitiş günü zaten kaydedilmiş.",
+      "errors": {
+        "form_not_found": "İlaçlama bulunamadı.",
+        "form_already_ended": "Bu ilaçlamanın bitiş günü zaten girilmiş."
+      }
+    }
   },
   "feeding": {
     "title": "Besleme",
@@ -800,6 +912,7 @@
       "row": "No. {{number}} · {{product}}",
       "safeOn": "En erken {{date}} günü sağılabilir",
       "ongoing": "İlaçlama sürüyor; önce bitiş gününü gir",
+      "enterEnd": "Bitiş tarihini gir",
       "confirm": "Yine de kaydet",
       "cancel": "Vazgeç"
     }
@@ -811,6 +924,27 @@
     "more": "ve {{count}} iş daha"
   },
   "calendar": {
+    "feedback": {
+      "title": "Bölgende farklı mı?",
+      "subject": "Öneri: {{title}}",
+      "reasonLabel": "Ne farklı?",
+      "reasons": {
+        "too_early": "Çok erken",
+        "too_late": "Çok geç",
+        "not_applicable": "Bölgeme uymuyor",
+        "other": "Diğer"
+      },
+      "commentLabel": "Not",
+      "commentPlaceholder": "Ör. Bizde kekik haziranda açar",
+      "commentHint": "İsteğe bağlı, en fazla {{max}} karakter",
+      "commentRemaining": "{{count}} karakter kaldı",
+      "privacy": "Konumun gönderilmez; yalnızca arılığının iklim bölgesi gider.",
+      "send": "Gönder",
+      "failed": "Geri bildirim kaydedilemedi. Tekrar dene.",
+      "sent": "Teşekkürler, geri bildirimin bize ulaştı.",
+      "queued": "Teşekkürler. İnternet gelince gönderilecek.",
+      "done": "Tamam"
+    },
     "rules": {
       "springCheck": {
         "title": "İlkbahar ilk kovan kontrolü",

@@ -26,6 +26,9 @@ export function getTreatmentService(): TreatmentService {
 
 export {
   TREATMENT_PRODUCTS_TABLE,
+  type TreatmentEndErrors,
+  type TreatmentEndResult,
+  type TreatmentEndValues,
   type TreatmentFormErrors,
   type TreatmentFormValues,
   type TreatmentHive,

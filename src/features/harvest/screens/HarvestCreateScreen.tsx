@@ -37,6 +37,11 @@ export function HarvestCreateScreen({ hiveIds }: { hiveIds: readonly string[] })
   const confirm = () => {
     if (form.confirm()) router.back();
   };
+  // Uyarı kapanır, bitiş ekranı açılır; dönünce "Kaydet" çakışmayı yeniden denetler.
+  const enterTreatmentEnd = (id: string) => {
+    form.dismissConflicts();
+    router.push({ pathname: '/treatments/[id]/end', params: { id } });
+  };
 
   return (
     <View style={styles.screen}>
@@ -56,6 +61,7 @@ export function HarvestCreateScreen({ hiveIds }: { hiveIds: readonly string[] })
         conflicts={form.conflicts}
         onCancel={form.dismissConflicts}
         onConfirm={confirm}
+        onEnterTreatmentEnd={enterTreatmentEnd}
       />
     </View>
   );

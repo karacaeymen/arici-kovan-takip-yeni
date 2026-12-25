@@ -9,10 +9,12 @@ import { colors, radius, spacing, typography } from '../../../theme';
 
 // Arınma süresi uyarısı (TODO.md T3.5): sağım günü bir ilacın arınma süresine denk gelirse
 // alttan açılır. Her satırda kovan, ilaç ve balın en erken sağılabileceği gün yazar. Vazgeçince
-// kayıt yapılmaz; "Yine de kaydet" kaydı uyarı onaylanmış olarak girer.
+// kayıt yapılmaz; "Yine de kaydet" kaydı uyarı onaylanmış olarak girer. Süren ilaçlamanın
+// satırında "Bitiş tarihini gir" düğmesi bitiş ekranını açar (T3.3).
 
 export interface WithdrawalConflictItem {
   hiveNumber: number;
+  treatmentId: string;
   productCode: string;
   /** Balın sağılabileceği ilk gün (`YYYY-MM-DD`); ilaçlama sürüyorsa `null`. */
   safeOn: string | null;
@@ -23,12 +25,15 @@ export interface WithdrawalConflictAlertProps {
   conflicts: readonly WithdrawalConflictItem[] | null;
   onCancel: () => void;
   onConfirm: () => void;
+  /** Süren ilaçlamanın bitiş ekranını açar; verilmezse düğme gösterilmez. */
+  onEnterTreatmentEnd?: (treatmentId: string) => void;
 }
 
 export function WithdrawalConflictAlert({
   conflicts,
   onCancel,
   onConfirm,
+  onEnterTreatmentEnd,
 }: WithdrawalConflictAlertProps) {
   return (
     <BottomSheet
@@ -40,7 +45,7 @@ export function WithdrawalConflictAlert({
         <Text style={styles.message}>{t('harvest.conflict.message')}</Text>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.list}>
           {(conflicts ?? []).map((conflict, index) => (
-            <View key={`${conflict.hiveNumber}-${index}`} style={styles.row}>
+            <View key={`${conflict.treatmentId}-${index}`} style={styles.row}>
               <MaterialCommunityIcons name="alert-outline" size={24} color={colors.warning} />
               <View style={styles.rowText}>
                 <Text style={styles.rowTitle}>
@@ -54,6 +59,14 @@ export function WithdrawalConflictAlert({
                     ? t('harvest.conflict.ongoing')
                     : t('harvest.conflict.safeOn', { date: formatCalendarDate(conflict.safeOn) })}
                 </Text>
+                {conflict.safeOn === null && onEnterTreatmentEnd ? (
+                  <Button
+                    variant="secondary"
+                    icon="calendar-check"
+                    label={t('harvest.conflict.enterEnd')}
+                    onPress={() => onEnterTreatmentEnd(conflict.treatmentId)}
+                  />
+                ) : null}
               </View>
             </View>
           ))}

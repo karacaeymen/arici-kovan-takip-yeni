@@ -71,6 +71,30 @@ describe('HiveDetailScreen', () => {
     expect(mockRouter.push).toHaveBeenCalledWith(route);
   });
 
+  it('süren ilaçlamada bitiş ekranını ilaçlamanın kimliğiyle açar', async () => {
+    const treatment = createTreatment({ endedOn: null });
+    mockUseTimeline.mockReturnValue(
+      createHiveTimelineView({
+        events: [
+          {
+            kind: 'treatment',
+            id: `treatment:${treatment.id}`,
+            date: treatment.startedOn,
+            stamp: '',
+            record: treatment,
+            withdrawalEndsOn: '2026-06-15',
+          },
+        ],
+      }),
+    );
+    await renderWithProviders(<HiveDetailScreen hiveId={IDS.hive} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Bitiş tarihini gir' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/treatments/[id]/end',
+      params: { id: treatment.id },
+    });
+  });
+
   it('kayıt yoksa zaman çizelgesinde boş durum gösterir', async () => {
     mockUseTimeline.mockReturnValue(createHiveTimelineView());
     await renderWithProviders(<HiveDetailScreen hiveId={IDS.hive} />);

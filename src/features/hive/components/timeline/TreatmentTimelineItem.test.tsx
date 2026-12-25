@@ -1,4 +1,4 @@
-import { renderWithProviders, screen } from '@/test-utils/render';
+import { fireEvent, renderWithProviders, screen } from '@/test-utils/render';
 
 import { TreatmentTimelineItem } from './TreatmentTimelineItem';
 
@@ -21,6 +21,18 @@ describe('TreatmentTimelineItem', () => {
     expect(screen.getByText('Arınma 17.06.2026 gününe kadar')).toBeOnTheScreen();
   });
 
+  it('bitmiş ilaçlamada bitiş düğmesi göstermez', async () => {
+    await renderWithProviders(
+      <TreatmentTimelineItem
+        date="2026-06-01"
+        record={record}
+        withdrawalEndsOn="2026-06-17"
+        onEnterEnd={jest.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Bitiş tarihini gir' })).toBeNull();
+  });
+
   it('süren ve arınmasız ilaçlamayı yazar', async () => {
     await renderWithProviders(
       <TreatmentTimelineItem
@@ -31,5 +43,20 @@ describe('TreatmentTimelineItem', () => {
     );
     expect(screen.getByText('01.06.2026 – Sürüyor')).toBeOnTheScreen();
     expect(screen.getByText('Arınma yok')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Bitiş tarihini gir' })).toBeNull();
+  });
+
+  it('süren ilaçlamada "Bitiş tarihini gir" düğmesi bitiş ekranını ister', async () => {
+    const onEnterEnd = jest.fn();
+    await renderWithProviders(
+      <TreatmentTimelineItem
+        date="2026-06-01"
+        record={{ ...record, endedOn: null }}
+        withdrawalEndsOn="2026-06-15"
+        onEnterEnd={onEnterEnd}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Bitiş tarihini gir' }));
+    expect(onEnterEnd).toHaveBeenCalled();
   });
 });

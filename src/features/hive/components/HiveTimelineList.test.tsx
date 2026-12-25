@@ -1,6 +1,6 @@
 import { Text } from 'react-native';
 
-import { renderWithProviders, screen } from '@/test-utils/render';
+import { fireEvent, renderWithProviders, screen } from '@/test-utils/render';
 
 import { HiveTimelineList, type TimelineListEvent } from './HiveTimelineList';
 
@@ -54,6 +54,7 @@ const EVENTS: TimelineListEvent[] = [
     id: 't',
     date: '2026-06-02',
     record: {
+      id: 'treat-1',
       productCode: 'Apivar',
       startedOn: '2026-06-02',
       endedOn: null,
@@ -85,6 +86,19 @@ describe('HiveTimelineList', () => {
     ];
     for (const title of titles) expect(screen.getByText(title)).toBeOnTheScreen();
     expect(screen.getByText('Ova → Yayla')).toBeOnTheScreen();
+  });
+
+  it('süren ilaçlamanın bitiş düğmesi ilaçlamanın kimliğini iletir', async () => {
+    const onEnterTreatmentEnd = jest.fn();
+    await renderWithProviders(
+      <HiveTimelineList
+        events={EVENTS}
+        header={<Text>Başlık</Text>}
+        onEnterTreatmentEnd={onEnterTreatmentEnd}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Bitiş tarihini gir' }));
+    expect(onEnterTreatmentEnd).toHaveBeenCalledWith('treat-1');
   });
 
   it('olay yoksa boş durumu gösterir', async () => {

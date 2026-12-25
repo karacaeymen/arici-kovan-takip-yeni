@@ -14,6 +14,8 @@ const props = (overrides: Partial<BulkActionBarProps> = {}): BulkActionBarProps 
   onChooseStatus: jest.fn(),
   onRelocate: jest.fn(),
   onPrintLabels: jest.fn(),
+  onFeed: jest.fn(),
+  onTreat: jest.fn(),
   ...overrides,
 });
 
@@ -27,7 +29,11 @@ describe('BulkActionBar', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Durumu değiştir' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Taşı' }));
     await fireEvent.press(screen.getByRole('button', { name: 'QR etiket' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Besle' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'İlaçla' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Vazgeç' }));
+    expect(p.onFeed).toHaveBeenCalled();
+    expect(p.onTreat).toHaveBeenCalled();
     expect(p.onSelectAll).toHaveBeenCalled();
     expect(p.onRelocate).toHaveBeenCalled();
     expect(p.onPrintLabels).toHaveBeenCalled();

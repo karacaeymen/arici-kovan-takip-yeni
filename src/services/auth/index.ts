@@ -73,13 +73,29 @@ let accountDeletion: AccountDeletionService | undefined;
 export function getAccountDeletionService(): AccountDeletionService {
   accountDeletion ??= createAccountDeletionService({
     api: getDeleteAccountClient(),
-    sync: { stop: () => getSyncCoordinator().stop() },
+    // Hatırlatmalar da durur: yerel veri silinirken yeniden planlanmasınlar.
+    sync: {
+      stop: () => {
+        getSyncCoordinator().stop();
+        getLocalNotificationService().stop();
+      },
+    },
     localData: {
       wipe: wipeLocalData,
       clearOwner: () => SecureStore.deleteItemAsync(LOCAL_DATA_OWNER_KEY),
     },
-    // Oturum kapanınca AuthService `onUserChange` ile durumu `signedOut` yapar.
-    session: { signOutLocally: () => getAuthClient().signOut('local') },
+    // Oturum kapanınca AuthService `onUserChange` ile durumu `signedOut` yapar. Silme normal
+    // çıkışın `beforeSignOut`'undan geçmediği için kurulu hatırlatmalar ve arka plan görevi
+    // burada kaldırılır (push belirteci sunucuda kullanıcıyla birlikte silinir).
+    session: {
+      signOutLocally: async () => {
+        await Promise.allSettled([
+          getLocalNotificationService().cancelAll(),
+          unregisterBackgroundRefresh(),
+        ]);
+        await getAuthClient().signOut('local');
+      },
+    },
   });
   return accountDeletion;
 }

@@ -7,6 +7,7 @@ import { colors, radius, spacing, typography } from '../../../../theme';
 
 // Zaman çizelgesindeki bir olayın ortak satırı (TODO.md T3.6): solda tür simgesi, sağda başlık,
 // gün, ayrıntı satırları ve not. Her olay türünün bileşeni bu satırı kendi bilgisiyle doldurur.
+// Satır ekran okuyucuya tek öğe olarak okunur; `footer` (ör. düğme) onun dışında, ayrı odaklanır.
 
 export type TimelineIcon = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -21,45 +22,49 @@ export interface TimelineEntryProps {
   /** Simgenin yerine (ör. kraliçe diski). */
   leading?: ReactNode;
   tone?: 'default' | 'warning';
+  /** Satırın altında, ekran okuyucu grubunun dışında (ör. "Bitiş tarihini gir" düğmesi). */
+  footer?: ReactNode;
 }
 
 export function TimelineEntry(props: TimelineEntryProps) {
   const details = (props.details ?? []).filter((line): line is string => Boolean(line));
   const date = formatCalendarDate(props.date);
   return (
-    <View
-      accessible
-      accessibilityLabel={[props.title, date, ...details, props.notes].filter(Boolean).join(', ')}
-      style={styles.row}
-    >
-      {props.leading ?? (
-        <View style={[styles.icon, props.tone === 'warning' && styles.iconWarning]}>
-          <MaterialCommunityIcons
-            name={props.icon}
-            size={24}
-            color={props.tone === 'warning' ? colors.warning : colors.text}
-          />
+    <View style={styles.card}>
+      <View
+        accessible
+        accessibilityLabel={[props.title, date, ...details, props.notes].filter(Boolean).join(', ')}
+        style={styles.row}
+      >
+        {props.leading ?? (
+          <View style={[styles.icon, props.tone === 'warning' && styles.iconWarning]}>
+            <MaterialCommunityIcons
+              name={props.icon}
+              size={24}
+              color={props.tone === 'warning' ? colors.warning : colors.text}
+            />
+          </View>
+        )}
+        <View style={styles.body}>
+          <View style={styles.top}>
+            <Text style={styles.title}>{props.title}</Text>
+            <Text style={styles.date}>{date}</Text>
+          </View>
+          {details.map((line) => (
+            <Text key={line} style={styles.detail}>
+              {line}
+            </Text>
+          ))}
+          {props.notes ? <Text style={styles.notes}>{props.notes}</Text> : null}
         </View>
-      )}
-      <View style={styles.body}>
-        <View style={styles.top}>
-          <Text style={styles.title}>{props.title}</Text>
-          <Text style={styles.date}>{date}</Text>
-        </View>
-        {details.map((line) => (
-          <Text key={line} style={styles.detail}>
-            {line}
-          </Text>
-        ))}
-        {props.notes ? <Text style={styles.notes}>{props.notes}</Text> : null}
       </View>
+      {props.footer}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
+  card: {
     gap: spacing.md,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
@@ -68,6 +73,7 @@ const styles = StyleSheet.create({
     borderColor: colors.glassBorder,
     backgroundColor: colors.glassCard,
   },
+  row: { flexDirection: 'row', gap: spacing.md },
   icon: {
     width: 40,
     height: 40,

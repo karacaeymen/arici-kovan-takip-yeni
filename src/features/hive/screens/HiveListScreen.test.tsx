@@ -88,4 +88,26 @@ describe('HiveListScreen', () => {
     await fireEvent.press(screen.getByRole('checkbox', { name: 'No. 1' }));
     expect(selection.toggle).toHaveBeenCalledWith('kovan-1');
   });
+
+  it('"Besle" ve "İlaçla" seçilen kovanlarla toplu formu açar, seçimi kapatır', async () => {
+    mockUseHiveList.mockReturnValue(createHiveListView({ items: items(3) }));
+    const selection = createHiveSelectionView({
+      selecting: true,
+      selectedIds: ['kovan-1', 'kovan-3'],
+    });
+    mockUseSelection.mockReturnValue(selection);
+    await renderWithProviders(<HiveListScreen apiaryId={IDS.apiary} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Besle' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/feedings/new',
+      params: { ids: 'kovan-1,kovan-3' },
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'İlaçla' }));
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/treatments/new',
+      params: { ids: 'kovan-1,kovan-3' },
+    });
+    expect(selection.cancel).toHaveBeenCalledTimes(2);
+  });
 });

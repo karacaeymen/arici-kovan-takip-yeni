@@ -54,6 +54,7 @@ function setup(overrides: Partial<PushNotificationServiceDeps> = {}, granted = t
     notifications,
     platform: 'android',
     projectId: 'proje-1',
+    remotePushAvailable: true,
     ...overrides,
   });
   return { client, notifications, service, rotateToken: () => tokenListener?.() };
@@ -106,6 +107,21 @@ describe('PushNotificationService', () => {
 
     t.notifications.getPermissionsAsync.mockResolvedValue({ granted: true });
     await expect(t.service.register()).resolves.toEqual({ status: 'registered', token: TOKEN });
+  });
+
+  it("push kullanılamıyorsa (Android'de Expo Go) dinleyici eklemez, fırlatmaz, kaydı atlar", async () => {
+    const t = setup({ remotePushAvailable: false });
+    t.notifications.addPushTokenListener.mockImplementation(() => {
+      throw new Error('Expo Go');
+    });
+    expect(() => t.service.start(fakeSession(signedIn('a')).source)).not.toThrow();
+    expect(t.notifications.addPushTokenListener).not.toHaveBeenCalled();
+    await expect(t.service.register()).resolves.toEqual({
+      status: 'skipped',
+      reason: 'unsupported',
+    });
+    expect(t.notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+    expect(t.client.register).not.toHaveBeenCalled();
   });
 
   it('oturum yokken, desteklenmeyen platformda ya da belirteç alınamazsa atlar', async () => {

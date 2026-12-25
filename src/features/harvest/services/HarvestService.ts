@@ -44,6 +44,8 @@ export interface HarvestFormErrors {
 export interface HarvestConflict {
   hiveId: string;
   hiveNumber: number;
+  /** Süren ilaçlamada bitiş ekranını açmak için. */
+  treatmentId: string;
   productCode: string;
   /** Balın sağılabileceği ilk gün; ilaçlama sürüyorsa `null`. */
   safeOn: CalendarDate | null;
@@ -107,6 +109,7 @@ export function createHarvestService(deps: HarvestServiceDeps) {
         ({ treatment, safeOn }): HarvestConflict => ({
           hiveId: hive.id,
           hiveNumber: hive.number,
+          treatmentId: treatment.id,
           productCode: treatment.productCode,
           safeOn,
         }),
