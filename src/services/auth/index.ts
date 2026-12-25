@@ -10,6 +10,7 @@ import {
   unregisterBackgroundRefresh,
 } from '../background/backgroundTasks';
 import { getLocalNotificationService, getPushNotificationService } from '../notifications';
+import { bindSubscriptionToSession, getSubscriptionService } from '../subscription';
 import { getSyncCoordinator, syncStore } from '../sync';
 
 import {
@@ -58,6 +59,10 @@ export function getAuthService(): AuthService {
     },
   });
   getPushNotificationService().start(service);
+  // Abonelik (T6.1): girişte RevenueCat'e bu kullanıcıyla girilir, çıkışta ve hesap silmede
+  // (oturum `signedOut` olur) anonime dönülür. RevenueCat'teki müşteri kaydı silinmez (gizli
+  // anahtar ister); mağaza aboneliğini kullanıcı kendisi iptal eder.
+  bindSubscriptionToSession(getSubscriptionService(), service);
   return service;
 }
 

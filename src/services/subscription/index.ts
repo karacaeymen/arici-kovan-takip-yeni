@@ -1,10 +1,12 @@
 import { Platform } from 'react-native';
 import Purchases from 'react-native-purchases';
 
+import { getRepositories } from '../../data/repositories';
 import { systemClock } from '../../lib/clock';
 import { getConfig } from '../../lib/config';
 
 import type { PurchasesGateway } from './purchases';
+import { createQuotaLimitService, type QuotaLimitService } from './QuotaLimitService';
 import { createSubscriptionService, type SubscriptionService } from './SubscriptionService';
 import { subscriptionStore } from './subscriptionStore';
 
@@ -38,6 +40,27 @@ export function getSubscriptionService(): SubscriptionService {
   return service;
 }
 
+let quota: QuotaLimitService | undefined;
+
+/**
+ * Kovan sınırı (T6.2). Sınır K1 kararına kadar kapalıdır (`DEFAULT_FREE_HIVE_LIMIT = null`);
+ * açılınca "Pro mu" bilgisi abonelik servisinden, kovan sayısı telefondaki veriden gelir.
+ */
+export function getQuotaLimitService(): QuotaLimitService {
+  quota ??= createQuotaLimitService({
+    countActiveHives: () => getRepositories(systemClock).hives.countActive(),
+    isPro: () => getSubscriptionService().isPro(),
+  });
+  return quota;
+}
+
+export { bindSubscriptionToSession } from './subscriptionSession';
+export {
+  computeHiveQuota,
+  DEFAULT_FREE_HIVE_LIMIT,
+  type HiveQuota,
+  type QuotaLimitService,
+} from './QuotaLimitService';
 export {
   PRO_ENTITLEMENT_ID,
   type ProStatusSource,
