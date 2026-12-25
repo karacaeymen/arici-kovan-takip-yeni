@@ -36,6 +36,10 @@ describe('app.config', () => {
     ]);
   });
 
+  it('arka plan görevi eklentisi var (T5.7)', () => {
+    expect(createAppConfig({}).plugins).toContain('expo-background-task');
+  });
+
   it('EAS proje kimliği yalnızca verildiğinde eklenir', () => {
     expect(createAppConfig({}).extra?.eas).toBeUndefined();
     expect(createAppConfig({ EAS_PROJECT_ID: 'abc' }).extra?.eas).toEqual({ projectId: 'abc' });

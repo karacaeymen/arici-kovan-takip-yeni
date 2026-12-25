@@ -718,12 +718,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T5.7: Arka plan görev koordinatörü
 - **Açıklama**: Periyodik senkron ve takvim güncellemesini sırayla tetikleyen koordinatör.
-- **Dosyalar**: `src/services/background/BackgroundTaskService.ts`, `src/services/background/backgroundTasks.ts` (görev kayıtları); ayrıca `src/services/background/index.ts` (`getBackgroundTaskService()`: gerçek adımlar)
+- **Dosyalar**: `src/services/background/BackgroundTaskService.ts`, `src/services/background/backgroundTasks.ts` (görev kayıtları); ayrıca `src/services/background/index.ts` (`getBackgroundTaskService()`: gerçek adımlar), `app/_layout.tsx` ve `eslint.config.js` (kök düzen görevi paketin başında tanımlar; route istisnası), `src/services/auth/index.ts` (girişte kayıt, çıkıştan önce kaldırma), `app.config.ts` (+ test; `expo-background-task` eklentisi), `package.json` (`expo-background-task`, `expo-task-manager`; Eymen 2026-12-25'te onayladı)
 - **Bağımlılıklar**: T1.6, T4.6, T5.4
 - **Kabul Kriterleri**:
   - [x] Arka plan işleri servis çağrıları zinciri olarak yapılandırılmış; bir adımın hatası diğerlerini durdurmaz (koordinatör ve testleri)
-  - [ ] İşletim sistemine periyodik görev kaydı (`backgroundTasks.ts`): yeni paket gerektirir, onay bekliyor
-- **Notlar**: `getBackgroundTaskService().run()` adımları sırayla çalıştırır: `sync` (`getSyncCoordinator().sync()`), `calendar` (her işletme için `materializeBusiness`), `notifications` (`reschedule()`). Hatalı adım `feature: background`, `operation: <adım>` etiketiyle bildirilir, sonraki adım yine çalışır; `run()` hiç fırlatmaz, adım sonuçlarını (`ok`, süre) döner. Aynı anda tek çalışma; sürerken gelen çağrı aynı sonucu bekler. İşletim sistemi kaydı için `expo-background-task` + `expo-task-manager` (ve `app.config.ts` plugin'i) gerekir; paket eklenmeden önce sorulur, eklenmedi.
+  - [x] İşletim sistemine periyodik görev kaydı (`backgroundTasks.ts`; cihazda doğrulanmadı)
+- **Notlar**: `getBackgroundTaskService().run()` adımları sırayla çalıştırır: `sync` (`getSyncCoordinator().sync()`), `calendar` (her işletme için `materializeBusiness`), `notifications` (`reschedule()`). Hatalı adım `feature: background`, `operation: <adım>` etiketiyle bildirilir, sonraki adım yine çalışır; `run()` hiç fırlatmaz, adım sonuçlarını (`ok`, süre) döner. Aynı anda tek çalışma; sürerken gelen çağrı aynı sonucu bekler. İşletim sistemi kaydı `backgroundTasks.ts`'te: görev `arici-background-refresh`, en az 6 saatte bir (`BACKGROUND_INTERVAL_MINUTES`; telefon daha seyrek çalıştırabilir, iOS çoğunlukla gece). Tanım kök `_layout.tsx`'te modül düzeyinde yapılır; kayıt girişte (telefon kısıtlıyorsa atlanır), kaldırma çıkıştan önce; kayıt hataları fırlatılmaz, bildirilir. iOS eklentisi `UIBackgroundModes`'a `fetch` ve `processing` ekler; yeni geliştirme derlemesi gerekir. Bilinen risk: uygulama güncellenip hiç açılmadan arka plan görevi çalışırsa yerel migration'lar henüz uygulanmamış olabilir (migration'ı `DatabaseGate` ekranda çalıştırır); o çalışmada adımlar hata verip bildirilir, veri bozulmaz, sonraki açılışta düzelir.
 
 ---
 
