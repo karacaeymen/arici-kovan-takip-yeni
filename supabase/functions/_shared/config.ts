@@ -14,6 +14,9 @@ const configSchema = z.object({
   // adlardan biri) ve önbellek süresi (dakika).
   WEATHER_PROVIDER: z.string().min(1).default('open-meteo'),
   WEATHER_CACHE_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
+  // RevenueCat webhook'unun `Authorization` başlığı (T6.2). Değer yalnızca Supabase gizli
+  // değerlerindedir; tanımlı değilse webhook 503 döner.
+  REVENUECAT_WEBHOOK_AUTH: z.string().min(16).optional(),
 });
 
 export type Config = z.infer<typeof configSchema>;

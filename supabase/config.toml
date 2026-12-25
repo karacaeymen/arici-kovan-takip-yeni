@@ -466,3 +466,9 @@ import_map = "./functions/deno.json"
 [functions.content-feedback]
 verify_jwt = true
 import_map = "./functions/deno.json"
+
+# RevenueCat webhook'u (T6.2): RevenueCat Supabase oturumu taşımaz, bu yüzden ağ geçidi JWT
+# istemez. İstek route'ta `Authorization` gizli değeriyle (REVENUECAT_WEBHOOK_AUTH) doğrulanır.
+[functions.revenuecat-webhook]
+verify_jwt = false
+import_map = "./functions/deno.json"
