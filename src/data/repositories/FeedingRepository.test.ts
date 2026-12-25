@@ -38,5 +38,10 @@ describe('FeedingRepository', () => {
     const list = repo.listByHive(IDS.hive);
     expect(list.map((f) => f.fedOn)).toEqual(['2026-02-15', '2026-02-01']);
     expect(list[0]?.amount).toBe(0.75);
+    expect(repo.listByBusiness(IDS.business).map((f) => f.fedOn)).toEqual([
+      '2026-02-15',
+      '2026-02-01',
+    ]);
+    expect(repo.listByBusiness(IDS.apiary)).toEqual([]);
   });
 });

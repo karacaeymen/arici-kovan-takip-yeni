@@ -763,10 +763,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T6.6: Veri dışa aktarma
 - **Açıklama**: CSV derleme servisi ve filtre/indirme ekranı ayrıdır.
-- **Dosyalar**: `app/settings/export-data.tsx`, `src/features/settings/screens/ExportDataScreen.tsx`, `src/features/settings/components/ExportFilterForm.tsx`, `src/features/settings/hooks/useDataExport.ts`, `src/services/export/CsvExportService.ts`, `src/domain/export/csv-format.ts`
+- **Dosyalar**: `app/settings/export-data.tsx`, `src/features/settings/screens/ExportDataScreen.tsx`, `src/features/settings/components/ExportFilterForm.tsx`, `src/features/settings/hooks/useDataExport.ts`, `src/services/export/CsvExportService.ts`, `src/services/export/csvExportColumns.ts`, `src/services/export/index.ts`, `src/domain/export/csv-format.ts`, `src/data/repositories/FeedingRepository.ts` (`listByBusiness`)
 - **Bağımlılıklar**: T3.6
 - **Kabul Kriterleri**:
-  - [ ] CSV biçimleme saf domain fonksiyonu; üretim ve paylaşım serviste; UI'dan izole
+  - [x] CSV biçimleme saf domain fonksiyonu; üretim ve paylaşım serviste; UI'dan izole
+  - [ ] Filtre/indirme ekranı (`ExportDataScreen`, `ExportFilterForm`, `useDataExport`, rota); iOS ve Android'de dosya Excel/Drive'da açılır
+- **Notlar** (2026-12-25, Eymen/Claude; ekransız kısım): `csv-format.ts` Türkçe Excel biçiminde yazar (ayıraç `;`, ondalık `,`, UTF-8 BOM, CRLF); `=`, `+`, `-`, `@` ile başlayan metnin başına `'` konur (CSV enjeksiyonu), dosya adı ASCII (`beslemeler-2026-12-25.csv`). `CsvExportService` beş veri kümesi verir (`hives`, `inspections`, `treatments`, `feedings`, `harvests`), her biri ayrı dosya (paylaşım penceresi tek dosya alır); her satırda arılık adı ve kovan numarası. Süzgeç: arılık (kovanın **bugünkü** arılığına göre; taşınan kovanın eski kayıtları yeni arılıkta görünür) ve tarih aralığı (sınırlar dahil; kovan listesinde yok sayılır). Sıra: tarih, sonra arılık adı ve kovan numarası. `countRows` önizleme sayıları, `exportCsv` ters aralıkta `invalid_range`, kayıt yoksa `empty` döner ve dosya yazmaz. Sütun başlıkları ve kodların okunur adları `CsvExportTexts` ile dışarıdan gelir (servis `i18n` bilmez); ekran bunları `tr.json`'a ekleyip doldurur. İlaçlamada ürün **kodu** yazılır, adı değil (ekran ya da servis referans içerikten ad eşleyebilir). Kraliçe kayıtları, taşımalar ve görevler dışa aktarılmıyor. Gerçek kurulum `getCsvExportService()` (`src/services/export/index.ts`): dosya `expo-file-system` ile önbellek klasörüne UTF-8 yazılır, `expo-sharing` ile `text/csv` olarak paylaşılır. **Yeni paket** (Eymen 2026-12-25'te onayladı): `expo-file-system` (Expo SDK paketi, `expo` zaten ona bağlıydı; yalnızca `package.json`'a yazıldı, `npm install` gerekir). Testler yeşil; cihazda denenmedi (Excel'de `;` ayıraç ve Türkçe harfler, iOS'ta paylaşım penceresinde dosya adı).
 
 ---
 
