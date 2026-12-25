@@ -44,6 +44,18 @@ describe('SettingsScreen', () => {
     expect(mockRouter.push).toHaveBeenCalledWith('/settings/sync-status');
   });
 
+  it('verileri dışa aktarma ekranına gider', async () => {
+    await renderWithProviders(<SettingsScreen />);
+
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: "Verileri dışa aktar, Kayıtları Excel'de açılan CSV dosyası olarak paylaş",
+      }),
+    );
+
+    expect(mockRouter.push).toHaveBeenCalledWith('/settings/export-data');
+  });
+
   it('giriş yapılan e-posta adresini gösterir', async () => {
     await renderWithProviders(<SettingsScreen />);
     expect(screen.getByText('ali@ornek.com')).toBeOnTheScreen();

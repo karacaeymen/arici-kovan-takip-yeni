@@ -50,6 +50,12 @@ export function SettingsScreen() {
           onPress={() => router.push('/settings/sync-status')}
           tone={syncHealthy ? 'default' : 'warning'}
         />
+        <SettingsMenuItem
+          icon="file-export-outline"
+          title={t('settings.exportData')}
+          subtitle={t('settings.exportDataSubtitle')}
+          onPress={() => router.push('/settings/export-data')}
+        />
       </View>
 
       <Text accessibilityRole="header" style={styles.sectionTitle}>
