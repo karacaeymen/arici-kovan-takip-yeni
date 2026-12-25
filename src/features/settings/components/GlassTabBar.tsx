@@ -16,7 +16,8 @@ import {
 
 // Yüzen cam sekme çubuğu (tasarım v4 "Bal, cam", v5 "Petek ve cam"): ekranın altında, kenarlardan
 // içeride, hap biçiminde ve yarı saydam; içerik altından bulanık geçer. Etkin sekmenin ikonu bal
-// geçişli bir altıgenin içindedir ve seçilince zıplar; adı koyu, diğerleri soluk yazılır.
+// geçişli bir altıgenin içindedir ve seçilince zıplar; adı koyu, diğerleri soluk yazılır. Dört sekme
+// dar telefonda ya da büyük yazıda sığmazsa ad küçülür, ikinci satıra geçmez.
 // `(tabs)/_layout.tsx` bunu `tabBar` olarak verir (TabsHeader.tsx → `renderTabBar`).
 
 const ITEM_GAP = 4;
@@ -61,7 +62,9 @@ export function GlassTabBar({
                   {options.tabBarIcon?.({ focused, color, size: 22 })}
                 </Hexagon>
               </Pop>
-              <Text style={[styles.label, { color }]}>{label}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={[styles.label, { color }]}>
+                {label}
+              </Text>
             </Pressable>
           );
         })}
