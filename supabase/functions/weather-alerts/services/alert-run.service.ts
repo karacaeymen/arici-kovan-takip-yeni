@@ -123,8 +123,8 @@ export function createAlertRunService(deps: {
 }
 
 /**
- * Gerçek bağımlılıklarla kurulan servis (route bunu kullanır). Ölü belirteç silme, Eymen'in
- * kararına bağlıdır (TODO.md T5.6 notları).
+ * Gerçek bağımlılıklarla kurulan servis (route bunu kullanır). Ölü belirteçler silinir
+ * (Eymen 2026-12-25'te onayladı; docs/SECURITY.md §2).
  */
 export function createDefaultAlertRunService(): AlertRunService {
   const logger = createLogger({ function: 'weather-alerts', route: 'POST /weather-alerts/run' });
