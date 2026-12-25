@@ -1,0 +1,24 @@
+# Uygulamayı sıfır durumla açar: yerel veritabanı, oturum ve ayarlar silinir.
+# DEV_SERVER_URL verilirse geliştirme sürümü (expo-dev-client) o Metro sunucusuna bağlanır;
+# verilmezse JS paketi içinde olan bir sürüm (ör. preview) olduğu varsayılır.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - clearKeychain
+- launchApp:
+    clearState: true
+- runFlow:
+    when:
+      true: ${DEV_SERVER_URL}
+    commands:
+      - openLink: ${APP_SCHEME + '://expo-development-client/?url=' + encodeURIComponent(DEV_SERVER_URL)}
+      # Geliştirme menüsünün ilk açılış tanıtımı; çıkmazsa adım atlanır.
+      - tapOn:
+          text: 'Continue'
+          optional: true
+- extendedWaitUntil:
+    visible: 'E-postayla giriş'
+    timeout: 60000
