@@ -18,6 +18,8 @@ export interface StepperProps {
   label: string;
   helper?: string;
   value: number | null;
+  /** Sayı yerine gösterilen ve okunan metin (ör. saat "08:00"). */
+  valueText?: string;
   onChange: (value: number) => void;
   min?: number;
   max?: number;
@@ -29,6 +31,7 @@ export function Stepper({
   label,
   helper,
   value,
+  valueText,
   onChange,
   min = 0,
   max = Number.MAX_SAFE_INTEGER,
@@ -47,7 +50,11 @@ export function Stepper({
       accessibilityRole="adjustable"
       accessibilityLabel={label}
       accessibilityValue={
-        value === null ? { text: t('ui.stepper.empty') } : { now: value, min, max }
+        valueText !== undefined
+          ? { text: valueText }
+          : value === null
+            ? { text: t('ui.stepper.empty') }
+            : { now: value, min, max }
       }
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={({ nativeEvent }) =>
@@ -66,7 +73,7 @@ export function Stepper({
           onPress={decrease}
           enabled={canDecrease}
         />
-        <Text style={styles.value}>{value ?? t('ui.stepper.empty')}</Text>
+        <Text style={styles.value}>{valueText ?? value ?? t('ui.stepper.empty')}</Text>
         <StepButton
           symbol="+"
           label={t('ui.stepper.increase', { label })}

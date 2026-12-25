@@ -53,6 +53,7 @@ export function getLocalNotificationService(): LocalNotificationService {
       },
       notifications: {
         getPermissionsAsync: () => Notifications.getPermissionsAsync(),
+        requestPermissionsAsync: () => Notifications.requestPermissionsAsync(),
         getAllScheduledNotificationsAsync: () => Notifications.getAllScheduledNotificationsAsync(),
         scheduleNotificationAsync: ({ identifier, content, trigger }) =>
           Notifications.scheduleNotificationAsync({
@@ -82,7 +83,11 @@ export function getLocalNotificationService(): LocalNotificationService {
 }
 
 export type { NotificationSettings, QuietHours } from '../../domain/notifications/reminder-plan';
-export type { LocalNotificationService, RescheduleResult } from './LocalNotificationService';
+export type {
+  LocalNotificationService,
+  NotificationPermission,
+  RescheduleResult,
+} from './LocalNotificationService';
 export type {
   PushNotificationService,
   PushRegistration,
