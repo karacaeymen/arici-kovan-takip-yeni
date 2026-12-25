@@ -2,6 +2,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
 import { getAuthService } from '../../../services/auth';
+import { getLocalNotificationService } from '../../../services/notifications';
 import { syncStore } from '../../../services/sync';
 import {
   getOnboardingService,
@@ -79,7 +80,12 @@ export function useOnboardingStep() {
       }),
     allowNotifications: () =>
       run(async () => {
-        await service.requestNotifications();
+        const granted = await service.requestNotifications();
+        // Hatırlatmalar hemen kurulsun; hatası (servis bildirir) ilk açılışı durdurmaz.
+        if (granted)
+          void getLocalNotificationService()
+            .reschedule()
+            .catch(() => {});
         setNotificationsAnswered(true);
       }),
     skipNotifications: () =>

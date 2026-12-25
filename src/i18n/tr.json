@@ -144,6 +144,28 @@
         "withdrawalWarningAcknowledged": "Arınma uyarısına rağmen kaydedildi"
       }
     },
+    "notifications": {
+      "title": "Bildirimler",
+      "menuOn": "Açık · {{time}}",
+      "menuOff": "Kapalı",
+      "menuNoPermission": "Telefonun bildirim izni kapalı",
+      "permissionTitle": "Telefonun bildirim izni kapalı",
+      "permissionRemindersOn": "Hatırlatmalar burada açık ama telefon izin vermediği için gelmiyor.",
+      "permissionRemindersOff": "Hatırlatmaları açsan da telefon izin vermeden gelmez.",
+      "allow": "Bildirimlere izin ver",
+      "openSettings": "Telefon ayarlarını aç",
+      "reminders": "Görev hatırlatmaları",
+      "remindersHint": "Görevi olan günlerde tek bildirim gelir",
+      "reminderTime": "Hatırlatma saati",
+      "shifted": "Bu saat sessiz saatlere denk geliyor. Bildirim görev günü saat {{time}} olunca gelir.",
+      "quietHours": "Sessiz saatler",
+      "quietHoursHint": "Bu saatler arasında hatırlatma gelmez",
+      "quietStart": "Başlangıç saati",
+      "quietEnd": "Bitiş saati",
+      "quietSame": "Başlangıç ve bitiş aynı olduğu için sessiz saat uygulanmıyor.",
+      "loadFailed": "Bildirim ayarları okunamadı.",
+      "saveFailed": "Değişiklik uygulanamadı. Tekrar dene."
+    },
     "signOut": "Çıkış yap",
     "signOutConfirmTitle": "Çıkış yapılsın mı?",
     "signOutConfirmMessage": "Gönderilmemiş kayıtların telefonda kalır; tekrar giriş yapınca gönderilir.",
@@ -369,9 +391,7 @@
         "queenNotSeen": "Kraliçe görülmedi",
         "notInspected": "21 gündür bakılmadı",
         "withdrawal": "Arınma süresinde: hasat yok"
-      },
-      "weatherTitle": "Hava durumu",
-      "weatherSoon": "Arılığın hava durumu yakında burada olacak."
+      }
     },
     "form": {
       "name": "Arılık adı",
@@ -673,6 +693,65 @@
       "notes_too_long": "Not çok uzun.",
       "unknown": "Kaydedilemedi. Tekrar dene."
     }
+  },
+  "weather": {
+    "title": "Hava durumu",
+    "openDetail": "Ayrıntıyı aç",
+    "refresh": "Yenile",
+    "updatedAt": "Güncellendi: {{date}} {{time}}",
+    "stale": "Yeni tahmin alınamadı; son tahmin gösteriliyor.",
+    "attribution": "Hava verisi: Open-Meteo.com (CC BY 4.0)",
+    "unknownValue": "–",
+    "temperature": "{{value}}°",
+    "range": "En çok {{max}}, en az {{min}}",
+    "percent": "%{{value}}",
+    "speed": "{{value}} km/sa",
+    "gusts": "Hamle {{value}} km/sa",
+    "millimeters": "{{value}} mm",
+    "rainChance": "Yağış %{{value}}",
+    "windMax": "Rüzgâr {{value}} km/sa",
+    "current": {
+      "feelsLike": "Hissedilen",
+      "humidity": "Nem",
+      "wind": "Rüzgâr",
+      "precipitation": "Yağış"
+    },
+    "hourlyTitle": "Önümüzdeki 24 saat",
+    "dailyTitle": "Günlük tahmin",
+    "today": "Bugün",
+    "weekday": {
+      "sunday": "Pazar",
+      "monday": "Pazartesi",
+      "tuesday": "Salı",
+      "wednesday": "Çarşamba",
+      "thursday": "Perşembe",
+      "friday": "Cuma",
+      "saturday": "Cumartesi"
+    },
+    "condition": {
+      "clear": "Açık",
+      "mostlyClear": "Az bulutlu",
+      "partlyCloudy": "Parçalı bulutlu",
+      "cloudy": "Kapalı",
+      "fog": "Sisli",
+      "drizzle": "Çisenti",
+      "freezingRain": "Donan yağmur",
+      "rain": "Yağmurlu",
+      "heavyRain": "Kuvvetli yağmur",
+      "snow": "Karlı",
+      "showers": "Sağanak",
+      "snowShowers": "Kar sağanağı",
+      "thunderstorm": "Gök gürültülü fırtına",
+      "hailstorm": "Dolulu fırtına",
+      "unknown": "Durum bilinmiyor"
+    },
+    "status": {
+      "loading": "Hava durumu alınıyor…",
+      "unavailable": "Hava durumu alınamadı. İnternet bağlantını kontrol edip tekrar dene.",
+      "location_missing": "Hava durumu için arılığın konumu gerekli. Konumu yeni eklediysen senkron bitince tekrar dene.",
+      "apiary_not_found": "Bu arılık sunucuda bulunamadı. Yeni eklediysen senkron bitince tekrar dene."
+    },
+    "addLocation": "Konum ekle"
   },
   "inspection": {
     "title": "Kovan denetimi",

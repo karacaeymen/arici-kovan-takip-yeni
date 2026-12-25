@@ -27,7 +27,7 @@ Rotalar `app/**` altında, ekranlar `src/features/*/screens/` altındadır.
 | Denetim | Hızlı denetim formu, toplu denetim oturumu, oturum özeti | `inspections/*` |
 | Kayıtlar | İlaçlama (arınma süresi), besleme, bal sağımı (arınma çakışması uyarısı) | `treatments/new`, `feedings/new`, `harvests/new` |
 | QR | Kovan etiketini okuyan tarayıcı | `scanner` |
-| Ayarlar | Senkron durumu | `settings/sync-status` |
+| Ayarlar | Senkron durumu, bildirim ayarları | `settings/sync-status`, `settings/notifications` |
 
 Notlar:
 - Ana Sayfa şimdilik iskelet: petek zeminde logo, uçan arı ve "QR okut" düğmesi (`HomeScreen.tsx`).
@@ -46,7 +46,7 @@ Tasarım v5'te çizildi ama özelliği olmadığı için koda girmedi (`MOBILE-D
 `TODO.md`'de planlı, kodu olmayan diğer işler:
 
 - Referans içerik derlemesi ve kural motoru (T4.2–T4.6), sorumluluk reddi (T4.8)
-- Bildirimler, push, hava uyarıları, arka plan görevleri (T5.3–T5.7)
+- Sunucudan hava uyarısı gönderimi (T5.6); bildirime dokununca takvime gitme
 - Abonelik ve paywall (T6.1–T6.3), hukuki metinler (T6.4), hesap silme (T6.5), veri dışa aktarma (T6.6)
 - Uçtan uca testler (Maestro, T7.1), performans, erişilebilirlik ve mağaza yayını (T7.2–T7.8)
 

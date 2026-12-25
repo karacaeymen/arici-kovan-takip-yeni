@@ -44,7 +44,8 @@ function fakeNotifications(granted = true) {
     Parameters<NotificationsAdapter['scheduleNotificationAsync']>[0]
   >();
   const adapter = {
-    getPermissionsAsync: jest.fn(async () => ({ granted })),
+    getPermissionsAsync: jest.fn(async () => ({ granted, canAskAgain: true })),
+    requestPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
     getAllScheduledNotificationsAsync: jest.fn(async (): Promise<ScheduledNotification[]> =>
       [...scheduled.values()].map(({ identifier, content }) => ({ identifier, content })),
     ),
@@ -277,10 +278,36 @@ describe('ayarlar', () => {
     );
   });
 
-  it('geçersiz saat kaydedilmez', async () => {
+  it('geçersiz saat kaydedilmez; sonraki değişikliği durdurmaz', async () => {
     const { service, store } = setup();
     await expect(service.updateSettings({ reminderTime: '25:00' })).rejects.toThrow();
     expect(store.has(SETTINGS_KEY)).toBe(false);
+    await expect(service.updateSettings({ reminderTime: '09:00' })).resolves.toMatchObject({
+      reminderTime: '09:00',
+    });
+  });
+
+  it('peş peşe değişiklikler birbirini ezmez; aynı alanda sonuncusu kalır', async () => {
+    const { service, store } = setup();
+    await Promise.all([
+      service.updateSettings({ reminderTime: '09:00' }),
+      service.updateSettings({ quietHours: null }),
+      service.updateSettings({ reminderTime: '09:30' }),
+    ]);
+    expect(JSON.parse(store.get(SETTINGS_KEY)!)).toEqual({
+      taskReminders: true,
+      reminderTime: '09:30',
+      quietHours: null,
+    });
+  });
+});
+
+describe('izin', () => {
+  it('getPermission yalnızca okur, requestPermission telefonun penceresini açar', async () => {
+    const { service, adapter } = setup({ granted: false });
+    await expect(service.getPermission()).resolves.toEqual({ granted: false, canAskAgain: true });
+    expect(adapter.requestPermissionsAsync).not.toHaveBeenCalled();
+    await expect(service.requestPermission()).resolves.toMatchObject({ granted: true });
   });
 });
 

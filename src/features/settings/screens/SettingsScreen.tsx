@@ -10,10 +10,11 @@ import { t } from '../../../i18n';
 import { colors, spacing, TAB_BAR_CLEARANCE, typography } from '../../../theme';
 import { SettingsMenuItem } from '../components/SettingsMenuItem';
 import { useAccount } from '../hooks/useAccount';
+import { useNotificationSettings } from '../hooks/useNotificationSettings';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 
-// Ayarlar sekmesinin iskeleti (TODO.md T1.9). Bildirimler (T5.4), abonelik (T6.3), hukuki
-// metinler (T6.4), hesap silme (T6.5) ve dışa aktarma (T6.6) kendi görevlerinde eklenecek.
+// Ayarlar sekmesinin iskeleti (TODO.md T1.9). Abonelik (T6.3) ve hukuki metinler (T6.4)
+// kendi görevlerinde eklenecek.
 
 export function SettingsScreen() {
   const router = useRouter();
@@ -21,6 +22,7 @@ export function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const sync = useSyncStatus();
   const account = useAccount();
+  const notifications = useNotificationSettings();
 
   const confirmSignOut = () =>
     Alert.alert(t('settings.signOutConfirmTitle'), t('settings.signOutConfirmMessage'), [
@@ -33,6 +35,16 @@ export function SettingsScreen() {
       ? `${t(`sync.status.${sync.status}`)} · ${t('sync.banner.pendingCount', { count: sync.pendingCount })}`
       : t(`sync.status.${sync.status}`);
   const syncHealthy = sync.status === 'idle' || sync.status === 'syncing';
+
+  const remindersOn = notifications.settings?.taskReminders === true;
+  const remindersBlocked = remindersOn && notifications.permission?.granted === false;
+  const notificationsSubtitle = !notifications.settings
+    ? null
+    : !remindersOn
+      ? t('settings.notifications.menuOff')
+      : remindersBlocked
+        ? t('settings.notifications.menuNoPermission')
+        : t('settings.notifications.menuOn', { time: notifications.effectiveTime });
 
   return (
     <ScrollView
@@ -49,6 +61,13 @@ export function SettingsScreen() {
           subtitle={syncSubtitle}
           onPress={() => router.push('/settings/sync-status')}
           tone={syncHealthy ? 'default' : 'warning'}
+        />
+        <SettingsMenuItem
+          icon={remindersBlocked ? 'bell-off-outline' : 'bell-outline'}
+          title={t('settings.notifications.title')}
+          subtitle={notificationsSubtitle}
+          onPress={() => router.push('/settings/notifications')}
+          tone={remindersBlocked ? 'warning' : 'default'}
         />
         <SettingsMenuItem
           icon="file-export-outline"
