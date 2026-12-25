@@ -390,7 +390,9 @@
       "sheetTitle": "Seçilen kovanların durumu",
       "failed": "Durum değiştirilemedi. Tekrar dene.",
       "relocate": "Taşı",
-      "printLabels": "QR etiket"
+      "printLabels": "QR etiket",
+      "feed": "Besle",
+      "treat": "İlaçla"
     },
     "relocate": {
       "title": "Kovan taşı",

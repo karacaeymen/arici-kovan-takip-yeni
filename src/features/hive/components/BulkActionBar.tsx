@@ -7,7 +7,8 @@ import { t } from '../../../i18n';
 import { colors, spacing, typography } from '../../../theme';
 
 // Toplu işlem çubuğu (TODO.md T2.4): seçim modunda listenin altında durur. Eylemler "Durumu
-// değiştir", yan yana "Taşı" (T2.6) ve "QR etiket" (T2.7), en altta "Vazgeç".
+// değiştir", yan yana "Besle" (T3.4) ve "İlaçla" (T3.3), yan yana "Taşı" (T2.6) ve "QR etiket"
+// (T2.7), en altta "Vazgeç".
 
 export type BulkHiveStatus = 'active' | 'dead' | 'sold' | 'merged';
 
@@ -25,6 +26,10 @@ export interface BulkActionBarProps {
   onRelocate: () => void;
   /** Seçilenlerin QR etiket ekranını açar (T2.7). */
   onPrintLabels: () => void;
+  /** Seçilenleri toplu besleme formunda açar (T3.4). */
+  onFeed: () => void;
+  /** Seçilenleri toplu ilaçlama formunda açar (T3.3). */
+  onTreat: () => void;
 }
 
 export function BulkActionBar(props: BulkActionBarProps) {
@@ -48,6 +53,26 @@ export function BulkActionBar(props: BulkActionBarProps) {
         onPress={props.onOpenStatus}
         disabled={props.selectedCount === 0}
       />
+      <View style={styles.pair}>
+        <View style={styles.half}>
+          <Button
+            variant="secondary"
+            icon="cup-water"
+            label={t('hive.selection.feed')}
+            onPress={props.onFeed}
+            disabled={props.selectedCount === 0}
+          />
+        </View>
+        <View style={styles.half}>
+          <Button
+            variant="secondary"
+            icon="medical-bag"
+            label={t('hive.selection.treat')}
+            onPress={props.onTreat}
+            disabled={props.selectedCount === 0}
+          />
+        </View>
+      </View>
       <View style={styles.pair}>
         <View style={styles.half}>
           <Button

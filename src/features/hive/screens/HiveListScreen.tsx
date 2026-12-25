@@ -41,7 +41,9 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
     [router],
   );
 
-  const openWithSelection = (pathname: '/hives/relocate' | '/hives/qr-print') => {
+  const openWithSelection = (
+    pathname: '/hives/relocate' | '/hives/qr-print' | '/feedings/new' | '/treatments/new',
+  ) => {
     const ids = selection.selectedIds.join(',');
     selection.cancel();
     router.push({ pathname, params: { ids } });
@@ -117,6 +119,8 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
           onChooseStatus={selection.applyStatus}
           onRelocate={() => openWithSelection('/hives/relocate')}
           onPrintLabels={() => openWithSelection('/hives/qr-print')}
+          onFeed={() => openWithSelection('/feedings/new')}
+          onTreat={() => openWithSelection('/treatments/new')}
         />
       ) : apiaryId ? (
         <View style={[styles.dock, { paddingBottom: insets.bottom + spacing.md }]}>
