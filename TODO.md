@@ -787,10 +787,11 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T7.2: Çevrimdışı ve çoklu cihaz testleri
 - **Açıklama**: Senkron servislerinin uçak modu, ağ değişimi ve iki cihazda eş zamanlı düzenleme senaryolarında doğrulanması.
-- **Dosyalar**: `src/services/sync/__scenarios__/*.test.ts`, `docs/test-plans/offline.md`
+- **Dosyalar**: `src/services/sync/__scenarios__/*.test.ts`, `docs/test-plans/offline.md`; ayrıca `src/test-utils/sync-scenario.ts` (sahte `sync` sunucusu ve cihaz kurulumu; kapsam ölçümünün dışında kalsın diye `test-utils`'te)
 - **Bağımlılıklar**: T1.6, T3.2, T4.6
 - **Kabul Kriterleri**:
-  - [ ] Push/pull servisleri veri kaybı olmadan senkronizasyonu tamamlar; LWW sonuçları beklenene uyar
+  - [x] Push/pull servisleri veri kaybı olmadan senkronizasyonu tamamlar; LWW sonuçları beklenene uyar (22 otomatik senaryo: uçak modu, ağ değişimi, iki cihaz, yanlış cihaz saati)
+- **Notlar** (2026-12-25): Senaryolar gerçek repository'ler, push/pull servisleri, koordinatör ve `createSyncClient` ile, bellekte çalışan sahte sunucuya karşı koşar; senkron koduna dokunulmadı, testler hata bulmadı. Kayıt düzeyinde LWW'nin bilinen sonuçları belgede (C1: aynı kayda iki cihazdan farklı alan yazılırsa sonra yazanın satırı kazanır, diğerinin alanı kaybolur; C5: silmeyi görmemiş sonraki düzenleme kaydı geri getirir; C9: saati geri telefonun düzenlemesi yenilir); değiştirmek ürün kararıdır. Pull imleci için sunucudaki işletme kilidi tek işletmede yeterli; bir hesap birden çok işletmenin sahibi olursa yeniden bakılmalı (belge, son bölüm). Cihazda elle denenecek 5 adım belgede, **iOS ve Android'de denenmedi**.
 
 ### Görev T7.3: Performans ve render optimizasyonu
 - **Açıklama**: Bileşenlerin `React.memo` ve liste optimizasyonları incelenir; 200 kovanlık veri setiyle profilleme.
