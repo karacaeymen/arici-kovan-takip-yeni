@@ -113,6 +113,12 @@ const policies = [
     from: is('service'),
     allow: to(is('service'), is('domain'), is('repository'), is('api'), is('lib')),
   },
+  {
+    // İstisna (T5.4): bildirim metni servis katmanında çevrilir; çeviriyi yalnızca hatırlatma
+    // servisinin kurulduğu dosya bağlar, servisin kendisi `translate`'i parametre olarak alır.
+    from: is('service', { fileInternalPath: 'notifications/index.ts' }),
+    allow: to(is('i18n')),
+  },
   { from: is('domain'), allow: to(is('domain'), is('lib')) },
   { from: is('repository'), allow: to(is('repository'), is('db'), is('domain')) },
   { from: is('db'), allow: to(is('db'), is('domain')) },

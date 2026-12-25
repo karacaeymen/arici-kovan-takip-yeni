@@ -804,6 +804,12 @@
       "cancel": "Vazgeç"
     }
   },
+  "reminders": {
+    "channelName": "Görev hatırlatmaları",
+    "single": "Bugün bir işin var",
+    "many": "Bugün {{count}} işin var",
+    "more": "ve {{count}} iş daha"
+  },
   "calendar": {
     "rules": {
       "springCheck": {
