@@ -2,6 +2,7 @@ import { getDatabase, type LocalDatabase } from '../db/client';
 
 import { createApiaryRepository } from './ApiaryRepository';
 import { createBusinessRepository } from './BusinessRepository';
+import { createContentFeedbackQueueRepository } from './ContentFeedbackQueueRepository';
 import { createFeedingRepository } from './FeedingRepository';
 import { createHarvestRepository } from './HarvestRepository';
 import { createHiveRepository } from './HiveRepository';
@@ -36,6 +37,7 @@ export function createRepositories(db: LocalDatabase, clock: RepositoryClock) {
     syncState: createSyncStateRepository(db),
     localData: createLocalDataRepository(db),
     referenceCache: createReferenceCacheRepository(db),
+    contentFeedbackQueue: createContentFeedbackQueueRepository(db),
   };
 }
 
@@ -49,6 +51,10 @@ export function getRepositories(clock: RepositoryClock): Repositories {
   return repositories;
 }
 
+export type {
+  ContentFeedbackQueueRepository,
+  QueuedFeedback,
+} from './ContentFeedbackQueueRepository';
 export type { LocalDataRepository } from './LocalDataRepository';
 export type { OutboxChange, OutboxRepository } from './OutboxRepository';
 export type { CachedReferenceItem, ReferenceCacheRepository } from './ReferenceCacheRepository';

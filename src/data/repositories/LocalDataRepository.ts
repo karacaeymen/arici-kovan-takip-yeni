@@ -2,6 +2,7 @@ import type { LocalDatabase } from '../db/client';
 import {
   apiaries,
   businesses,
+  contentFeedbackQueue,
   feedings,
   harvests,
   hives,
@@ -19,7 +20,8 @@ import {
 // imleci silinir; yeni hesabın verisi ilk senkronda sunucudan baştan iner.
 
 /**
- * Kullanıcıya ait yerel tablolar: senkronlanan kayıtlar, outbox ve senkron imleci. Herkese ortak
+ * Kullanıcıya ait yerel tablolar: senkronlanan kayıtlar, outbox, senkron imleci ve gönderilmeyi
+ * bekleyen içerik geri bildirimleri (T4.3; başka hesabın adına gönderilmesin diye). Herkese ortak
  * içerik (ör. referans içerik önbelleği) burada yer almaz; hesap değişince silinmez.
  */
 export const USER_TABLES = [
@@ -35,6 +37,7 @@ export const USER_TABLES = [
   tasks,
   outbox,
   syncState,
+  contentFeedbackQueue,
 ] as const;
 
 export function createLocalDataRepository(db: LocalDatabase) {

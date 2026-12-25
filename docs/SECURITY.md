@@ -12,6 +12,7 @@ Bu dosya uygulamanın hangi veriyi tuttuğunu, gizli değerlerin nerede durduğu
 | Arılık konumu (enlem, boylam) | Aynı | Yalnızca açık rıza panelinden sonra ve uygulama açıkken alınır (T2.1); arka planda konum istenmez. Elle de girilebilir |
 | Notlar (sesli not dahil) | Aynı | Sesli notta ses kaydedilmez, yalnızca yazıya çevrilmiş metin saklanır |
 | Kamera görüntüsü | Saklanmaz | Yalnızca QR okumak için; ses alınmaz |
+| İçerik geri bildirimi ("Bu öneri bölgemde farklı": kural ya da referans öğesi, neden, isteğe bağlı not, iklim profili kodu) | Telefonda gönderilene kadar SQLite kuyruğu + Supabase `content_feedback` | T4.3. Konum gönderilmez. Kullanıcı yalnızca kendi kaydını ekler ve okur; kullanıcı silinince kayıtları da silinir |
 | Toplu denetim oturumunun durumu | Telefonda `expo-sqlite/kv-store` | Sunucuya gitmez |
 | Hata kayıtları | Sentry (DSN verilmişse) | `sendDefaultPii: false`; etiketler `layer` / `feature` / `operation` |
 

@@ -604,11 +604,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T4.3: İçerik geri bildirimi
 - **Açıklama**: "Bu öneri bölgemde farklı" aksiyonu; bileşenler ayrı, kayıt `content-feedback` Edge Function'ı üzerinden.
-- **Dosyalar**: `supabase/functions/content-feedback/index.ts`, `content-feedback/routes/feedback.route.ts`, `content-feedback/services/content-feedback.service.ts`, `content-feedback/repositories/feedback.repository.ts`, `src/data/api/content-feedback.client.ts`, `src/services/reference/ContentFeedbackService.ts`, `src/components/ui/FeedbackButton/FeedbackButton.tsx`, `src/features/calendar/components/FeedbackModal.tsx`
-- **Bağımlılıklar**: T4.2, K5
+- **Dosyalar**: `supabase/functions/content-feedback/index.ts`, `content-feedback/routes/feedback.route.ts`, `content-feedback/services/content-feedback.service.ts`, `content-feedback/repositories/feedback.repository.ts`, `content-feedback/tests/*.test.ts`, `supabase/migrations/20261225002000_create_content_feedback.sql`, `supabase/tests/database/content_feedback_test.sql` (+ `sync_test.sql` tablo listesi), `supabase/config.toml` (`[functions.content-feedback]`), `src/domain/reference/content-feedback.ts` (+ test), `src/data/db/schema/content_feedback_queue.ts` (+ `drizzle/0003_content_feedback_queue.sql`), `src/data/repositories/ContentFeedbackQueueRepository.ts` (+ test, `index.ts`, `LocalDataRepository.ts`), `src/data/api/content-feedback.client.ts` (+ test), `src/services/reference/ContentFeedbackService.ts` (+ test, `index.ts`), `src/services/sync/index.ts` (`afterSync`), `src/components/ui/FeedbackButton/FeedbackButton.tsx`, `src/features/calendar/components/FeedbackModal.tsx`
+- **Bağımlılıklar**: T4.2, K5 (K5 yalnızca gerçek geri bildirimin toplanması içindir; kodu engellemez)
 - **Kabul Kriterleri**:
-  - [ ] Geri bildirim formu bağımsız bileşendir ve içerik kimliğini servise iletir
-  - [ ] Çevrimdışıyken gönderim kuyruğa alınır
+  - [ ] Geri bildirim formu bağımsız bileşendir ve içerik kimliğini servise iletir (FeedbackButton, FeedbackModal: arayüz işiyle birlikte)
+  - [x] Çevrimdışıyken gönderim kuyruğa alınır (servis ve testleri; cihazda bakılmadı)
+- **Notlar**: 2026-12-25'te ekransız kısım yapıldı: tablo, RLS, pgTAP, Edge Function, istemci ve kuyruklu servis. Form `getContentFeedbackService().submit({ content, reason, comment?, climateProfileCode?, suggestedOn? })` çağırır; `content` `{ type: 'rule', ruleId }` ya da `{ type: 'reference_item', table, code }`, `reason` `too_early | too_late | not_applicable | other`, not en fazla 500 karakter. Sonuç `sent` ya da `queued`; ikisinde de form kapanabilir. Geri bildirim önce telefondaki `content_feedback_queue`'ya yazılır, sonra gönderilir; gönderilemezse her başarılı senkrondan sonra yeniden denenir. Kimlik telefonda üretildiği için tekrar gönderim sunucuda ikinci kayıt açmaz. 400/422 ya da 10 kez sunucu hatası alan kayıt düşürülür ve Sentry'ye bildirilir. Başka hesapla girişte kuyruk da silinir. Sunucuda kullanıcı yalnızca kendi kaydını ekler ve okur; değiştiremez, silemez; `received_at`'i yazamaz. Kullanıcı silinince kayıtları da silinir (`on delete cascade`, T6.5). Konum gönderilmez, bölge bilgisi yalnızca iklim profili kodudur.
 
 ### Görev T4.4: Modüler kural motoru
 - **Açıklama**: Kural motoru çekirdeği ve her kural ayrı dosyadır; motor kayıtlı kuralları çalıştırır.
