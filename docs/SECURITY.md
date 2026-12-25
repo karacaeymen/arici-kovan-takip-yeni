@@ -14,6 +14,7 @@ Bu dosya uygulamanın hangi veriyi tuttuğunu, gizli değerlerin nerede durduğu
 | Kamera görüntüsü | Saklanmaz | Yalnızca QR okumak için; ses alınmaz |
 | İçerik geri bildirimi ("Bu öneri bölgemde farklı": kural ya da referans öğesi, neden, isteğe bağlı not, iklim profili kodu) | Telefonda gönderilene kadar SQLite kuyruğu + Supabase `content_feedback` | T4.3. Konum gönderilmez. Kullanıcı yalnızca kendi kaydını ekler ve okur; kullanıcı silinince kayıtları da silinir |
 | Toplu denetim oturumunun durumu | Telefonda `expo-sqlite/kv-store` | Sunucuya gitmez |
+| Abonelik (satın alma geçmişi, Pro yetkisi) | RevenueCat + App Store / Google Play | T6.1. RevenueCat'e kullanıcı kimliği olarak Supabase kullanıcı kimliği gider; e-posta gönderilmez. Anahtar verilmemişse SDK kurulmaz |
 | Hata kayıtları | Sentry (DSN verilmişse) | `sendDefaultPii: false`; etiketler `layer` / `feature` / `operation` |
 
 Belirsiz olanlar:
@@ -33,7 +34,7 @@ Belirsiz olanlar:
 GitHub'da bu repo 2026-12-24 itibarıyla **herkese açık** görünüyor (`TODO.md` T0.1 "private" der; bu çelişki açık). Bu yüzden repoya giren her dosya, commit ve PR açıklaması herkesçe okunabilir sayılır.
 
 - Gerçek değerler **yalnızca** `.env.local` (git'e girmez), `supabase/.env.local`, EAS secrets ve GitHub Environments (`dev`, `prod`) içinde durur. Repoda yalnızca değersiz `.env.example` vardır.
-- `EXPO_PUBLIC_` ile başlayan her değişken uygulamanın içine gömülür ve herkes okuyabilir. Buraya yalnızca Supabase URL'si, **anon** anahtar, uygulama sürümü ve Sentry DSN girer. **Service role anahtarı, veritabanı parolası ya da erişim belirteci asla `EXPO_PUBLIC_` olmaz.**
+- `EXPO_PUBLIC_` ile başlayan her değişken uygulamanın içine gömülür ve herkes okuyabilir. Buraya yalnızca Supabase URL'si, **anon** anahtar, uygulama sürümü, Sentry DSN ve RevenueCat'in açık (public, `appl_…` / `goog_…`) SDK anahtarları girer (RevenueCat anahtarları 2026-12-25'te Eymen onayladı; gizli `sk_…` anahtarı asla girmez). **Service role anahtarı, veritabanı parolası ya da erişim belirteci asla `EXPO_PUBLIC_` olmaz.**
 - Ortam değişkenleri istemcide yalnızca `getConfig()` (`src/lib/config.ts`), Edge Function'larda `_shared/config.ts` üzerinden okunur.
 - İmza ve anahtar dosyaları (`*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.key`, `*.pem`, `*.mobileprovision`, `credentials.json`) `.gitignore`'dadır; commit'lenmez.
 - Bir gizli değer yanlışlıkla commit'lenirse silmek yetmez: değer ilgili panelden yenilenir (döndürülür) ve ekibe haber verilir.

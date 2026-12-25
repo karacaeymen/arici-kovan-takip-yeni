@@ -193,6 +193,31 @@ module.exports = defineConfig([
     rules: { 'boundaries/dependencies': 'off' },
   },
   {
+    // T6.1: RevenueCat SDK'sı yalnızca abonelik servisinden import edilir (src/services/subscription).
+    // Bu blok domain bloğundan önce durur; domain bloğu kendi listesiyle (react-native-*) ezer.
+    files: ['app/**', 'src/**', `${VIOLATIONS}/app/**`, `${VIOLATIONS}/src/**`],
+    ignores: ['src/services/subscription/**', `${VIOLATIONS}/src/services/subscription/**`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'react-native-purchases',
+                'react-native-purchases/*',
+                'react-native-purchases-*',
+              ],
+              message:
+                "RevenueCat SDK'sı yalnızca src/services/subscription içinden kullanılır; " +
+                'diğer katmanlar SubscriptionService üzerinden okur (TODO.md T6.1).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // src/domain saf kalır: UI, platform veya veri katmanı paketi yok
     files: ['src/domain/**', `${VIOLATIONS}/src/domain/**`],
     rules: {

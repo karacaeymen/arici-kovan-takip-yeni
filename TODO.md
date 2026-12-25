@@ -744,11 +744,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T6.1: RevenueCat servis katmanı
 - **Açıklama**: Satın alma ve abonelik durumu `SubscriptionService` arkasında; SDK başka yerden import edilmez.
-- **Dosyalar**: `src/services/subscription/SubscriptionService.ts`, `src/services/subscription/subscriptionStore.ts`
+- **Dosyalar**: `src/services/subscription/SubscriptionService.ts`, `src/services/subscription/subscriptionStore.ts`, `src/services/subscription/purchases.ts` (SDK'nın kullanılan kısmının arayüzü), `src/services/subscription/index.ts` (kurulum), testleri, `eslint.config.js` (SDK import kuralı)
 - **Bağımlılıklar**: T0.5, T1.7, K1
 - **Kabul Kriterleri**:
-  - [ ] RevenueCat SDK yalnızca bu servis tarafından import edilir (lint kuralı)
-  - [ ] Abonelik durumu tek kaynaktan reaktif olarak okunur
+  - [x] RevenueCat SDK yalnızca bu servis tarafından import edilir (lint kuralı: `src/services/subscription/**` dışında `react-native-purchases*` import'u hata verir)
+  - [ ] Abonelik durumu tek kaynaktan reaktif olarak okunur (servis ve `subscriptionStore` testli; ekran T6.3'te, cihazda denenmedi)
+- **Notlar (2026-12-25, Claude)**: Servis SDK'yı `PurchasesGateway` arayüzüyle alır; gerçek SDK `index.ts`'te bağlanır (`react-native-purchases` ~12.5.1, yeni paket, 2026-12-25'te Eymen onayladı). Anahtar `getConfig()`'ten platforma göre okunur (`EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `_ANDROID_KEY`, açık anahtarlar); anahtar yoksa ya da web'de SDK kurulmaz: durum `unavailable`, plan `free`, uygulama ücretsiz planla çalışır. Expo Go'da SDK önizleme modunda açılır; gerçek satın alma development build ister. Fiyat koda yazılmaz (`getPackages` mağazanın fiyat metnini döndürür); K1 (fiyat, ücretsiz kovan sınırı) hâlâ açık ve kovan sınırı bu serviste yok (T6.2 `QuotaLimitService`). Kota servisi için `ProStatusSource` (`isPro()`, `subscribe()`) dışarı verilir. Vazgeçme ve onay bekleyen ödeme hata değil sonuçtur (`cancelled`, `pending`). Süresi geçmiş yetki (çevrimdışı önbellek) `Clock`'a göre Pro sayılmaz. Henüz yapılmadı: girişte `start`/`identify`, çıkışta ve hesap silmede `reset` bağlantısı (T1.7, T6.5); RevenueCat hesabı, mağaza ürünleri, `pro` yetkisi ve anahtarlar (Eymen); cihazda deneme.
 
 ### Görev T6.2: Webhook Edge Function'ı ve kota servisi
 - **Açıklama**: Webhook route'u doğrular ve servise iletir; servis yetkiyi DB'de günceller. İstemcide kovan limiti `QuotaLimitService` ile kontrol edilir.
