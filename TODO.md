@@ -830,9 +830,15 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T7.5: Mağaza meta verileri ve formlar
 - **Açıklama**: Ekran görüntüleri, açıklamalar ve veri güvenliği formları.
-- **Dosyalar**: `store/ios/*`, `store/android/*`
+- **Dosyalar**: `store/README.md` (veri akışı envanteri, açık boşluklar), `store/ios/*`, `store/android/*`, `.gitignore` (`store/ios/` ve `store/android/` yerel derleme klasörü kuralından ayrık)
 - **Bağımlılıklar**: T6.4, T7.4
 - **Kabul Kriterleri**:
+  - [x] Türkçe mağaza metinleri taslağı: ad, alt başlık, kısa/tam açıklama, anahtar kelimeler, kategori, yaş/içerik derecelendirmesi, inceleme notu (`store/ios/metadata.tr.md`, `store/android/listing.tr.md`; 2026-12-25). Yalnızca `main`'deki özellikler anlatılır; hava, takvim, bildirim ayarları ve Pro yok
+  - [x] App Store gizlilik ve Play veri güvenliği cevapları koddaki veri akışından, her cevabın dayanağıyla (`store/ios/app-privacy.md`, `store/android/data-safety.md`; 2026-12-25)
+  - [x] Ekran görüntüsü listesi (`store/ios/screenshots.md`, `store/android/screenshots.md`)
+  - [ ] Boşluklar dolduruldu: K1 (fiyat), K2 (şirket adı, destek adresi, mağaza hesapları), K4 + T6.4 (gizlilik politikası URL'si), hesap silme web adresi, inceleme hesabı, uygulama simgesi, Sentry'de IP saklamanın kapatılması (`store/README.md` → Açık boşluklar)
+  - [ ] Ekran görüntüleri cihazda çekildi (iOS 6,9", Android telefon) ve öne çıkan grafik hazır
+  - [ ] Formlar abonelik (T6.1–T6.3) ve hava uyarısı push'u (T5.6) geldikten sonra yeniden okundu; panellere girildi
   - [ ] App Store ve Google Play hazırlıkları tamam; veri güvenliği formu gerçek veri akışıyla tutarlı
 
 ### Görev T7.6: Kapalı beta
