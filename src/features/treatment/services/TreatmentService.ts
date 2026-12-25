@@ -19,6 +19,8 @@ import { withServiceErrors } from '../../../lib/observability/withServiceErrors'
 // yazılır. Ürün referans içerikten (`treatment_products`, T4.1–T4.2) seçilir ve arınma süresi
 // üründen kopyalanır; liste henüz inmediyse ya da ürün listede yoksa ad elle yazılır (kod
 // alanında saklanır) ve arınma süresi etiketinden elle girilir. Hesap saf domain fonksiyonundadır.
+// Bitiş günü boş bırakılan (süren) ilaçlamanın bitişi sonradan `end` ile girilir; kayıt senkron
+// `update` ile değişir, yani outbox'a gider.
 
 export const TREATMENT_PRODUCTS_TABLE = 'treatment_products';
 
@@ -58,13 +60,32 @@ export interface TreatmentFormErrors {
 export type TreatmentSaveResult =
   { ok: true; treatments: Treatment[] } | { ok: false; errors: TreatmentFormErrors };
 
+/** Süren ilaçlamanın bitişi. */
+export interface TreatmentEndValues {
+  /** `GG.AA.YYYY`. */
+  endedOn: string;
+}
+
+export interface TreatmentEndErrors {
+  endedOn?: 'required' | 'invalid' | 'future' | 'before_start';
+  /** Kayıt yok ya da silinmiş; ya da bitiş günü zaten girilmiş. */
+  form?: 'not_found' | 'already_ended';
+}
+
+export type TreatmentEndResult =
+  { ok: true; treatment: Treatment } | { ok: false; errors: TreatmentEndErrors };
+
+type EndedOnCheck =
+  | { endedOn: CalendarDate; error: null }
+  | { endedOn: CalendarDate | null; error: NonNullable<TreatmentEndErrors['endedOn']> };
+
 /** Formdaki bilgilerle arınma önizlemesi; tarih ya da süre geçersizse `null`. */
 export type WithdrawalPreview = { kind: 'none' } | { kind: 'until'; date: string };
 
 export type TreatmentHive = Pick<Hive, 'id' | 'businessId'>;
 
 export interface TreatmentServiceDeps {
-  treatments: Pick<TreatmentRepository, 'createMany'>;
+  treatments: Pick<TreatmentRepository, 'createMany' | 'getById' | 'update' | 'watchById'>;
   hives: Pick<HiveRepository, 'watchByBusiness'>;
   businesses: Pick<BusinessRepository, 'watchByOwner'>;
   referenceCache: Pick<ReferenceCacheRepository, 'watch' | 'parseItems'>;
@@ -84,6 +105,18 @@ function parseDays(text: string): number | null | 'invalid' {
 export function createTreatmentService(deps: TreatmentServiceDeps) {
   const today = (): CalendarDate => calendarDateOf(deps.clock.now());
 
+  /** Bitiş günü: boş değil, geçerli, başlangıçtan önce ve bugünden sonra değil. */
+  const checkEndedOn = (text: string, startedOn: CalendarDate | null): EndedOnCheck => {
+    if (text.trim() === '') return { endedOn: null, error: 'required' };
+    const endedOn = parseDisplayDate(text);
+    if (endedOn === null) return { endedOn, error: 'invalid' };
+    if (startedOn !== null && compareCalendarDates(endedOn, startedOn) < 0) {
+      return { endedOn, error: 'before_start' };
+    }
+    if (compareCalendarDates(endedOn, today()) > 0) return { endedOn, error: 'future' };
+    return { endedOn, error: null };
+  };
+
   const validate = (values: TreatmentFormValues) => {
     const errors: TreatmentFormErrors = {};
     const startedOn = parseDisplayDate(values.startedOn);
@@ -91,11 +124,9 @@ export function createTreatmentService(deps: TreatmentServiceDeps) {
     else if (compareCalendarDates(startedOn, today()) > 0) errors.startedOn = 'future';
     let endedOn: CalendarDate | null = null;
     if (values.endedOn.trim() !== '') {
-      endedOn = parseDisplayDate(values.endedOn);
-      if (endedOn === null) errors.endedOn = 'invalid';
-      else if (startedOn !== null && compareCalendarDates(endedOn, startedOn) < 0) {
-        errors.endedOn = 'before_start';
-      } else if (compareCalendarDates(endedOn, today()) > 0) errors.endedOn = 'future';
+      const checked = checkEndedOn(values.endedOn, startedOn);
+      endedOn = checked.endedOn;
+      if (checked.error && checked.error !== 'required') errors.endedOn = checked.error;
     }
     const days = parseDays(values.withdrawalDays);
     if (days === null) errors.withdrawalDays = 'required';
@@ -160,6 +191,25 @@ export function createTreatmentService(deps: TreatmentServiceDeps) {
         ? { kind: 'none' }
         : { kind: 'until', date: formatCalendarDate(endsOn) };
     },
+    /** Tek ilaçlamanın canlı sorgusu (bitiş ekranı; silinmişse boş liste). */
+    watchTreatment: (id: string) => deps.treatments.watchById(id),
+    /** Listedeki ürünün adı; elle yazılmış ya da listede olmayan üründe kodun kendisi. */
+    productNameOf: (products: readonly TreatmentProduct[], productCode: string): string =>
+      products.find((product) => product.code === productCode)?.name ?? productCode,
+    /** Boş bitiş formu: bitiş bugün. */
+    emptyEndForm: (): TreatmentEndValues => ({ endedOn: formatCalendarDate(today()) }),
+    /** Bitiş günü yazılınca arınma önizlemesi; gün geçersizse `null`. */
+    endPreview(
+      treatment: Pick<Treatment, 'startedOn' | 'withdrawalDays'>,
+      values: TreatmentEndValues,
+    ): WithdrawalPreview | null {
+      const checked = checkEndedOn(values.endedOn, treatment.startedOn);
+      if (checked.error !== null) return null;
+      const endsOn = withdrawalEndsOn({ ...treatment, endedOn: checked.endedOn });
+      return endsOn === null
+        ? { kind: 'none' }
+        : { kind: 'until', date: formatCalendarDate(endsOn) };
+    },
   };
 
   const commands = withServiceErrors(
@@ -203,6 +253,19 @@ export function createTreatmentService(deps: TreatmentServiceDeps) {
           records.map(({ createdAt: _c, updatedAt: _u, deletedAt: _d, ...record }) => record),
         );
         return { ok: true, treatments: created };
+      },
+
+      /** Süren ilaçlamaya bitiş günü yazar (kayıt yoksa, silinmişse ya da zaten bittiyse yazmaz). */
+      end(treatmentId: string, values: TreatmentEndValues): TreatmentEndResult {
+        const current = deps.treatments.getById(treatmentId);
+        if (!current) return { ok: false, errors: { form: 'not_found' } };
+        if (current.endedOn !== null) return { ok: false, errors: { form: 'already_ended' } };
+        const checked = checkEndedOn(values.endedOn, current.startedOn);
+        if (checked.error !== null) return { ok: false, errors: { endedOn: checked.error } };
+        return {
+          ok: true,
+          treatment: deps.treatments.update(treatmentId, { endedOn: checked.endedOn }),
+        };
       },
     },
     { feature: 'treatment' },

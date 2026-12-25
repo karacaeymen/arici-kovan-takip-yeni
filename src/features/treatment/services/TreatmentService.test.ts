@@ -193,3 +193,122 @@ describe('TreatmentService sorguları', () => {
     ]);
   });
 });
+
+describe('TreatmentService.end', () => {
+  const ongoing = (service: ReturnType<typeof setup>['service']) => {
+    const result = service.create([HIVES[0]!], values({ productCode: 'apivar' }));
+    if (!result.ok) throw new Error('kurulum başarısız');
+    return result.treatments[0]!;
+  };
+
+  it('süren ilaçlamaya bitiş günü yazar ve kaydı outbox’a koyar', () => {
+    const { repos, service } = setup();
+    const treatment = ongoing(service);
+
+    const result = service.end(treatment.id, { endedOn: ' 22.12.2026 ' });
+
+    expect(result).toEqual({
+      ok: true,
+      treatment: expect.objectContaining({ id: treatment.id, endedOn: '2026-12-22' }),
+    });
+    expect(repos.treatments.getById(treatment.id)?.endedOn).toBe('2026-12-22');
+    const queued = repos.outbox.peek().filter((change) => change.row.id === treatment.id);
+    expect(queued).toEqual([
+      expect.objectContaining({
+        table: 'treatments',
+        row: expect.objectContaining({ endedOn: '2026-12-22' }),
+      }),
+    ]);
+  });
+
+  it('bugün bitiş günü olabilir', () => {
+    const { service } = setup();
+    const treatment = ongoing(service);
+    expect(service.end(treatment.id, service.emptyEndForm())).toMatchObject({ ok: true });
+  });
+
+  it('bitiş gününü doğrular ve yazmaz', () => {
+    const { repos, service } = setup();
+    const treatment = ongoing(service);
+
+    expect(service.end(treatment.id, { endedOn: '  ' })).toEqual({
+      ok: false,
+      errors: { endedOn: 'required' },
+    });
+    expect(service.end(treatment.id, { endedOn: '31.02.2026' })).toEqual({
+      ok: false,
+      errors: { endedOn: 'invalid' },
+    });
+    expect(service.end(treatment.id, { endedOn: '19.12.2026' })).toEqual({
+      ok: false,
+      errors: { endedOn: 'before_start' },
+    });
+    expect(service.end(treatment.id, { endedOn: '24.12.2026' })).toEqual({
+      ok: false,
+      errors: { endedOn: 'future' },
+    });
+    expect(repos.treatments.getById(treatment.id)?.endedOn).toBeNull();
+  });
+
+  it('kayıt yoksa, silinmişse ya da zaten bittiyse yazmaz', () => {
+    const { repos, service } = setup();
+    const treatment = ongoing(service);
+    const ended = service.create([HIVES[1]!], values({ endedOn: '21.12.2026' }));
+    if (!ended.ok) throw new Error('kurulum başarısız');
+
+    expect(service.end('00000000-0000-4000-8000-999999999999', { endedOn: '22.12.2026' })).toEqual({
+      ok: false,
+      errors: { form: 'not_found' },
+    });
+    expect(service.end(ended.treatments[0]!.id, { endedOn: '22.12.2026' })).toEqual({
+      ok: false,
+      errors: { form: 'already_ended' },
+    });
+    expect(repos.treatments.getById(ended.treatments[0]!.id)?.endedOn).toBe('2026-12-21');
+
+    repos.treatments.remove(treatment.id);
+    expect(service.end(treatment.id, { endedOn: '22.12.2026' })).toEqual({
+      ok: false,
+      errors: { form: 'not_found' },
+    });
+  });
+});
+
+describe('TreatmentService bitiş sorguları', () => {
+  it('boş bitiş formunda bitiş bugündür', () => {
+    expect(setup().service.emptyEndForm()).toEqual({ endedOn: '23.12.2026' });
+  });
+
+  it('kaydı canlı sorguyla okur; silinmişse boş döner', () => {
+    const { repos, service } = setup();
+    const created = service.create([HIVES[0]!], values());
+    if (!created.ok) throw new Error('kurulum başarısız');
+    const id = created.treatments[0]!.id;
+
+    expect(service.watchTreatment(id).all()).toEqual([expect.objectContaining({ id })]);
+    repos.treatments.remove(id);
+    expect(service.watchTreatment(id).all()).toEqual([]);
+  });
+
+  it('arınma önizlemesini yazılan bitiş gününden sayar; gün geçersizse null', () => {
+    const { service } = setup();
+    const treatment = { startedOn: '2026-12-20', withdrawalDays: 14 };
+    expect(service.endPreview(treatment, { endedOn: '22.12.2026' })).toEqual({
+      kind: 'until',
+      date: '05.01.2027',
+    });
+    expect(
+      service.endPreview({ ...treatment, withdrawalDays: 0 }, { endedOn: '22.12.2026' }),
+    ).toEqual({ kind: 'none' });
+    expect(service.endPreview(treatment, { endedOn: '' })).toBeNull();
+    expect(service.endPreview(treatment, { endedOn: '19.12.2026' })).toBeNull();
+    expect(service.endPreview(treatment, { endedOn: '24.12.2026' })).toBeNull();
+  });
+
+  it('ürün adını listeden bulur; bulamazsa kodu gösterir', () => {
+    const { service } = setup();
+    const products = [{ code: 'apivar', name: 'Apivar', withdrawalDays: 0 }];
+    expect(service.productNameOf(products, 'apivar')).toBe('Apivar');
+    expect(service.productNameOf(products, 'Oksalik asit')).toBe('Oksalik asit');
+  });
+});

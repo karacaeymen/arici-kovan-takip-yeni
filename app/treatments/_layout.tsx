@@ -4,6 +4,7 @@ import { ErrorBoundary as ErrorScreen } from '@/components/ui/ErrorBoundary/Erro
 import { SessionGate } from '@/features/auth/screens/SessionGate';
 import { stackProps } from '@/features/settings/screens/StackHeader';
 import { treatmentCreateTitle } from '@/features/treatment/screens/TreatmentCreateScreen';
+import { treatmentEndTitle } from '@/features/treatment/screens/TreatmentEndScreen';
 import { reportScreenError } from '@/lib/observability/report';
 
 const onError = reportScreenError('treatment');
@@ -17,6 +18,7 @@ export default function TreatmentsLayout() {
     <SessionGate require="signedIn">
       <Stack {...stackProps()}>
         <Stack.Screen name="new" options={{ title: treatmentCreateTitle() }} />
+        <Stack.Screen name="[id]/end" options={{ title: treatmentEndTitle() }} />
       </Stack>
     </SessionGate>
   );

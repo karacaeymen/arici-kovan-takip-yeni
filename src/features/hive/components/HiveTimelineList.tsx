@@ -31,7 +31,9 @@ interface Base<K extends string, R> {
 
 export type TimelineListEvent =
   | Base<'inspection', InspectionTimelineRecord>
-  | (Base<'treatment', TreatmentTimelineRecord> & { withdrawalEndsOn: string | null })
+  | (Base<'treatment', TreatmentTimelineRecord & { id: string }> & {
+      withdrawalEndsOn: string | null;
+    })
   | Base<'feeding', FeedingTimelineRecord>
   | Base<'harvest', HarvestTimelineRecord>
   | (Base<'relocation', { notes: string | null }> & {
@@ -49,9 +51,11 @@ export interface HiveTimelineListProps {
   header: ReactElement;
   /** Liste altında bırakılacak boşluk (alt güvenli alan). */
   bottomInset?: number;
+  /** Süren ilaçlamanın bitiş ekranını açar (ilaçlama kaydının kimliğiyle). */
+  onEnterTreatmentEnd?: (treatmentId: string) => void;
 }
 
-function renderEvent(event: TimelineListEvent) {
+function renderEvent(event: TimelineListEvent, onEnterTreatmentEnd?: (id: string) => void) {
   switch (event.kind) {
     case 'inspection':
       return <InspectionTimelineItem date={event.date} record={event.record} />;
@@ -61,6 +65,7 @@ function renderEvent(event: TimelineListEvent) {
           date={event.date}
           record={event.record}
           withdrawalEndsOn={event.withdrawalEndsOn}
+          onEnterEnd={onEnterTreatmentEnd && (() => onEnterTreatmentEnd(event.record.id))}
         />
       );
     case 'feeding':
@@ -91,7 +96,12 @@ function renderEvent(event: TimelineListEvent) {
   }
 }
 
-export function HiveTimelineList({ events, header, bottomInset = 0 }: HiveTimelineListProps) {
+export function HiveTimelineList({
+  events,
+  header,
+  bottomInset = 0,
+  onEnterTreatmentEnd,
+}: HiveTimelineListProps) {
   return (
     <FlatList
       data={events}
@@ -108,7 +118,7 @@ export function HiveTimelineList({ events, header, bottomInset = 0 }: HiveTimeli
         />
       }
       ItemSeparatorComponent={Gap}
-      renderItem={({ item }) => renderEvent(item)}
+      renderItem={({ item }) => renderEvent(item, onEnterTreatmentEnd)}
     />
   );
 }

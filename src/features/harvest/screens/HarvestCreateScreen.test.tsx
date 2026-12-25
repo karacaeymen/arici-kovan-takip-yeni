@@ -47,7 +47,13 @@ describe('HarvestCreateScreen', () => {
   it('çakışmada uyarıyı gösterir; vazgeç kapatır, "Yine de kaydet" kaydedip geri döner', async () => {
     const v = view({
       conflicts: [
-        { hiveId: IDS.hive, hiveNumber: 3, productCode: 'amitraz', safeOn: '2026-08-25' },
+        {
+          hiveId: IDS.hive,
+          hiveNumber: 3,
+          treatmentId: IDS.record,
+          productCode: 'amitraz',
+          safeOn: '2026-08-25',
+        },
       ],
       confirm: jest.fn(() => true),
     });
@@ -61,6 +67,30 @@ describe('HarvestCreateScreen', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Yine de kaydet' }));
     expect(v.confirm).toHaveBeenCalled();
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it('süren ilaçlamada uyarıyı kapatıp bitiş ekranını açar', async () => {
+    const v = view({
+      conflicts: [
+        {
+          hiveId: IDS.hive,
+          hiveNumber: 3,
+          treatmentId: IDS.record,
+          productCode: 'oxalic-acid',
+          safeOn: null,
+        },
+      ],
+    });
+    mockUseForm.mockReturnValue(v);
+    await renderWithProviders(<HarvestCreateScreen hiveIds={[IDS.hive]} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Bitiş tarihini gir' }));
+    expect(v.dismissConflicts).toHaveBeenCalled();
+    expect(mockRouter.push).toHaveBeenCalledWith({
+      pathname: '/treatments/[id]/end',
+      params: { id: IDS.record },
+    });
+    expect(mockRouter.back).not.toHaveBeenCalled();
   });
 
   it('kaydedilemezse geri dönmez', async () => {

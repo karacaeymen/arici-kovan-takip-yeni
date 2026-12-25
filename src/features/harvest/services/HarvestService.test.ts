@@ -81,15 +81,27 @@ describe('HarvestService.create', () => {
 
   it('arınma süresi dolmamışsa yazmaz, çakışmaları döndürür', () => {
     const { repos, service, treat } = setup();
-    treat(HIVE2, '2026-08-10');
-    treat(HIVE2, null, 'oxalic-acid');
+    const ended = treat(HIVE2, '2026-08-10');
+    const ongoing = treat(HIVE2, null, 'oxalic-acid');
     treat(IDS.hive, '2026-08-05');
 
     expect(service.create(HIVES, values())).toEqual({
       status: 'conflict',
       conflicts: [
-        { hiveId: HIVE2, hiveNumber: 7, productCode: 'oxalic-acid', safeOn: null },
-        { hiveId: HIVE2, hiveNumber: 7, productCode: 'amitraz', safeOn: '2026-08-25' },
+        {
+          hiveId: HIVE2,
+          hiveNumber: 7,
+          treatmentId: ongoing.id,
+          productCode: 'oxalic-acid',
+          safeOn: null,
+        },
+        {
+          hiveId: HIVE2,
+          hiveNumber: 7,
+          treatmentId: ended.id,
+          productCode: 'amitraz',
+          safeOn: '2026-08-25',
+        },
       ],
     });
     expect(repos.harvests.listByHive(HIVE2)).toEqual([]);

@@ -476,7 +476,8 @@
         "period": "{{from}} – {{to}}",
         "ongoing": "Sürüyor",
         "withdrawal": "Arınma {{date}} gününe kadar",
-        "noWithdrawal": "Arınma yok"
+        "noWithdrawal": "Arınma yok",
+        "enterEnd": "Bitiş tarihini gir"
       },
       "feeding": {
         "title": "Besleme",
@@ -708,6 +709,7 @@
       "productCode_too_long": "İlacın adı en fazla 50 karakter olabilir.",
       "startedOn_invalid": "Tarihi GG.AA.YYYY olarak yaz.",
       "startedOn_future": "Başlangıç bugünden sonra olamaz.",
+      "endedOn_required": "Bitiş gününü yaz.",
       "endedOn_invalid": "Tarihi GG.AA.YYYY olarak yaz.",
       "endedOn_future": "Bitiş bugünden sonra olamaz.",
       "endedOn_before_start": "Bitiş başlangıçtan önce olamaz.",
@@ -719,7 +721,22 @@
       "unknown": "Kaydedilemedi. Tekrar dene."
     },
     "missingTitle": "Kovan bulunamadı",
-    "missingMessage": "İlaçlanacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir."
+    "missingMessage": "İlaçlanacak kovanlar silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+    "end": {
+      "title": "İlaçlamanın bitişi",
+      "startedOn": "Başlangıç: {{date}}",
+      "intro": "İlacı kovandan çıkardığın günü yaz; arınma süresi bu günden sayılır.",
+      "endedOn": "Bitiş günü",
+      "save": "Bitişi kaydet",
+      "missingTitle": "İlaçlama bulunamadı",
+      "missingMessage": "Bu kayıt silinmiş ya da başka bir telefondan kaldırılmış olabilir.",
+      "endedTitle": "Bitiş günü girilmiş",
+      "endedMessage": "Bu ilaçlamanın bitiş günü zaten kaydedilmiş.",
+      "errors": {
+        "form_not_found": "İlaçlama bulunamadı.",
+        "form_already_ended": "Bu ilaçlamanın bitiş günü zaten girilmiş."
+      }
+    }
   },
   "feeding": {
     "title": "Besleme",
@@ -802,6 +819,7 @@
       "row": "No. {{number}} · {{product}}",
       "safeOn": "En erken {{date}} günü sağılabilir",
       "ongoing": "İlaçlama sürüyor; önce bitiş gününü gir",
+      "enterEnd": "Bitiş tarihini gir",
       "confirm": "Yine de kaydet",
       "cancel": "Vazgeç"
     }

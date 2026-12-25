@@ -90,7 +90,14 @@ export function HiveDetailScreen({ hiveId }: { hiveId: string }) {
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: t('hive.detail.titleNumber', { number: hive.number }) }} />
-      <HiveTimelineList events={view.events} header={header} bottomInset={insets.bottom} />
+      <HiveTimelineList
+        events={view.events}
+        header={header}
+        bottomInset={insets.bottom}
+        onEnterTreatmentEnd={(id) =>
+          router.push({ pathname: '/treatments/[id]/end', params: { id } })
+        }
+      />
     </View>
   );
 }
