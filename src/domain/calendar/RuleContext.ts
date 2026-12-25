@@ -9,6 +9,7 @@ import type { Treatment } from '../entities/treatment';
 import type { ClimateProfile } from '../reference/climate-profile';
 import type { NectarFlow } from '../reference/nectar-flow';
 import type { TreatmentProduct as TreatmentProductContent } from '../reference/treatment-product';
+import type { WeatherSignals } from '../weather/weather-signals';
 import {
   type CalendarDate,
   calendarDateOf,
@@ -76,6 +77,11 @@ export interface RuleContext {
   /** Arılığın aktif kovanları, numaraya göre. */
   readonly hives: readonly HiveRuleContext[];
   readonly reference: RuleReferenceData;
+  /**
+   * Arılığın hava sinyalleri (T5.3), bugünden başlayarak; tahmin yoksa ya da çok eskiyse `null`.
+   * Hava kuralları `null`'da öneri üretmez.
+   */
+  readonly weather: WeatherSignals | null;
 }
 
 /** Bağlamın ham girdisi: kayıtlar herhangi bir sırada ve işletme genelinden gelebilir. */
@@ -93,6 +99,8 @@ export interface RuleContextInput {
     nectarFlows?: readonly NectarFlowReference[];
     treatmentProducts?: readonly TreatmentProductReference[];
   };
+  /** Arılığın hava sinyalleri (`WeatherSignalService.signalsFor`); verilmezse `null`. */
+  weather?: WeatherSignals | null;
 }
 
 interface HiveRecord {
@@ -197,5 +205,6 @@ export function createRuleContext(input: RuleContextInput, clock: Clock): RuleCo
       nectarFlows: Object.freeze([...(reference.nectarFlows ?? [])]),
       treatmentProducts: Object.freeze([...(reference.treatmentProducts ?? [])]),
     }),
+    weather: input.weather ?? null,
   });
 }

@@ -12,13 +12,20 @@ import {
   treatmentProduct,
   varroaSample,
 } from '../../../test-utils/rule-fixtures';
+import {
+  COLD_DAY,
+  RAINY_DAY,
+  weatherSignals,
+  WINDY_DAY,
+} from '../../../test-utils/weather-fixtures';
+import type { DayWeatherSignal } from '../../weather/weather-signals';
 import type { RuleContextInput } from '../RuleContext';
 import { assertValidRules, createRuleEngine } from '../RuleEngine';
 import { addCalendarDays } from '../../treatment/withdrawal-period';
 
 import { ruleRegistry } from '.';
 
-// Kayıt testi (TODO.md T4.5): 13 kural kayıtlı ve geçerli; bir yıl boyunca çeşitli kovanlarla
+// Kayıt testi (TODO.md T4.5, T5.3): 17 kural kayıtlı ve geçerli; bir yıl boyunca çeşitli kovanlarla
 // çalıştırıldığında hiçbir kural hata vermez, ürettikleri her çeviri anahtarı `tr.json`'da vardır
 // ve metindeki her `{{değişken}}` öneride verilir. Tersine, `calendar.rules` altındaki her metin
 // en az bir kez üretilir (kullanılmayan metin kalmaz).
@@ -30,6 +37,23 @@ const textOf = (key: string): string | undefined => {
   return group && name ? messages[group]?.[name] : undefined;
 };
 const paramsIn = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]);
+
+const UNSUITABLE: readonly Partial<DayWeatherSignal>[] = [RAINY_DAY, COLD_DAY, WINDY_DAY];
+
+/**
+ * Bugün kovan açmaya uygun olmayan (günün ayına göre yağış, soğuk ya da rüzgâr), sonraki günlerde
+ * don, sıcak ve kuvvetli rüzgâr bekleyen hava. Her dördüncü günde tahminde uygun gün yoktur.
+ */
+function scenarioWeather(today: string) {
+  const dayOfMonth = Number(today.slice(8, 10));
+  const unsuitable = UNSUITABLE[dayOfMonth % 3]!;
+  if (dayOfMonth % 4 === 0) return weatherSignals(today, Array(8).fill(RAINY_DAY));
+  return weatherSignals(today, [
+    unsuitable,
+    { frost: true, temperatureMin: -4 },
+    { heat: true, temperatureMax: 36, strongWind: true, windGustsMax: 85 },
+  ]);
+}
 
 /** `today`'e göre kurulmuş, bütün kuralları ve metinleri tetikleyen altı kovanlı arılık. */
 function scenario(today: string, profile: 'full' | 'none' | 'sparse'): RuleContextInput {
@@ -61,6 +85,7 @@ function scenario(today: string, profile: 'full' | 'none' | 'sparse'): RuleConte
   return ruleInput({
     apiary: profile === 'none' ? { ...base, climateProfileCode: null } : base,
     reference: profile === 'none' ? {} : reference,
+    weather: scenarioWeather(today),
     hives: [hive(1), hive(2), hive(3), hive(4), hive(5), hive(6)],
     inspections: [
       inspection(1, at(-20), {
@@ -88,10 +113,10 @@ function scenario(today: string, profile: 'full' | 'none' | 'sparse'): RuleConte
 }
 
 describe('kural kaydı', () => {
-  it('13 kural kayıtlı; kimlikler ve türler geçerli, tekrar yok', () => {
-    expect(ruleRegistry).toHaveLength(13);
+  it('17 kural kayıtlı; kimlikler ve türler geçerli, tekrar yok', () => {
+    expect(ruleRegistry).toHaveLength(17);
     expect(() => assertValidRules(ruleRegistry)).not.toThrow();
-    expect(new Set(ruleRegistry.map((rule) => rule.id)).size).toBe(13);
+    expect(new Set(ruleRegistry.map((rule) => rule.id)).size).toBe(17);
   });
 
   it("bir yıl boyunca hata vermez; metinler tr.json'da ve değişkenleri öneride", () => {

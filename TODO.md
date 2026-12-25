@@ -674,18 +674,20 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T5.2: İstemci hava servisi ve UI
 - **Açıklama**: Tahminleri çeken/önbelleğe alan servis; kart bileşeni ve detay ekranı ayrıdır.
-- **Dosyalar**: `src/data/api/weather-forecast.client.ts`, `src/services/weather/ClientWeatherService.ts`, `app/weather/[apiaryId].tsx`, `src/features/weather/screens/WeatherDetailScreen.tsx`, `src/features/weather/components/{WeatherWidget,HourlyForecastList,DailyForecastRow}.tsx`, `src/features/weather/hooks/useWeather.ts`
+- **Dosyalar**: `src/domain/weather/weather-forecast.ts` (yanıt şeması), `src/data/api/weather-forecast.client.ts`, `src/services/weather/{ClientWeatherService,weatherForecastCache,index}.ts`, `src/test-utils/weather-fixtures.ts`, `app/weather/[apiaryId].tsx`, `src/features/weather/screens/WeatherDetailScreen.tsx`, `src/features/weather/components/{WeatherWidget,HourlyForecastList,DailyForecastRow}.tsx`, `src/features/weather/hooks/useWeather.ts`
 - **Bağımlılıklar**: T5.1, T1.4
 - **Kabul Kriterleri**:
   - [ ] Hava kartı bağımsız bileşen; detay ayrı rota
   - [ ] Çevrimdışıyken son tahmin "güncellenme zamanı" ile gösterilir
+- **Notlar**: Ekransız kısım yazıldı (2026-12-25, Eymen'in isteğiyle arayüz bekliyor): `getClientWeatherService()` → `refresh(apiaryId, { force? })` sonucu `kind` ile döner (`ok` / `offline` + son tahmin / `unavailable` / `location_missing` / `apiary_not_found`), hata fırlatmaz; `getCached(apiaryId)` ve `subscribe` (`useSyncExternalStore` için) önbellekten okur; `refreshAll(apiaryIds)` arka plan işi içindir. Sunucunun önbelleği tazeyken (`expiresAt`) yeniden istek atılmaz. Son tahmin arılık başına `expo-sqlite/kv-store`'da (`weather-forecast/v1/...`) saklanır, yerel veritabanı şemasına girmez; "güncellenme zamanı" `result.fetchedAt`'tir. Konum silinir ya da arılık bulunamazsa eski tahmin silinir. Bağlantı hatası Sentry'ye gitmez, sunucu/sözleşme hatası gider. `clear()` var ama oturum kapanışına **bağlanmadı** (AuthService'e dokunulmadı); bağlanması sonraya kaldı. Kalan: `useWeather`, `WeatherWidget` (`WeatherCardSlot`'a), detay ekranı ve rota.
 
 ### Görev T5.3: Hava sinyalleri ve hava kuralları
 - **Açıklama**: Hava verisini kural sinyallerine çeviren servis; hava kaynaklı kurallar ayrı dosyalarda.
-- **Dosyalar**: `src/domain/weather/weather-signals.ts`, `src/services/weather/WeatherSignalService.ts`, `src/domain/calendar/rules/WeatherPostponeRule.ts` (+ diğer hava kuralları ve testleri)
+- **Dosyalar**: `src/domain/weather/weather-signals.ts`, `src/services/weather/WeatherSignalService.ts`, `src/domain/calendar/weather-window.ts` (hava kurallarının ortak hesabı), `src/domain/calendar/rules/{WeatherPostponeRule,FrostWarningRule,HeatWaveRule,StrongWindRule}.ts` (+ testleri), `src/domain/calendar/rules/index.ts` (+ kayıt testi), `src/domain/calendar/RuleContext.ts` (`weather` alanı), `src/services/calendar/{TaskMaterializerService,index}.ts` (`weather` bağımlılığı), `src/i18n/tr.json` (`calendar.rules.weather*`)
 - **Bağımlılıklar**: T5.2, T4.5
 - **Kabul Kriterleri**:
-  - [ ] Sinyal hesabı saf domain fonksiyonu; hava kuralları ayrı ve testli
+  - [x] Sinyal hesabı saf domain fonksiyonu; hava kuralları ayrı ve testli
+- **Notlar**: `computeWeatherSignals(result, now)` her gün için kovan açmaya uygunluğu (10:00–16:00 saatlerinden birinde ≥ 15 °C, yağışsız, rüzgâr < 25 km/sa; saatlik veri yoksa günlük değerler) ve don (≤ 0 °C), sıcak (≥ 35 °C), kuvvetli rüzgâr (hamle ≥ 60 km/sa) işaretlerini verir; 24 saatten eski tahminden sinyal çıkmaz. Eşikler `WEATHER_THRESHOLDS`'ta, **uzman incelemesi bekliyor**. Kural bağlamına `weather` eklendi (`null` ise hava kuralları susar). Dört kural, hepsi arılık geneli: `weather-postpone` (bugün hava uygun değilse kovan açmayı ilk uygun güne bırak; yalnızca aktif aylarda; `period` bugün), `weather-frost` (3 gün içinde don, yalnızca aktif aylarda; -3 °C'de yüksek), `weather-heat` (35 °C; 38'de yüksek), `weather-wind` (60 km/sa; 80'de yüksek); uyarılar olay gününden bir gün önce başlar, `period` olay günüdür. `getTaskMaterializerService` sinyalleri `getWeatherSignalService()`'ten alır; tahmini yenilemek çağıranın işidir (T5.7 arka plan işi ya da hava kartı `getClientWeatherService().refreshAll`/`refresh` çağırmalı), yoksa kurallar hiç tahmin görmez. Testler yeşil; Android ve iOS'ta denenmedi.
 
 ### Görev T5.4: Yerel bildirim planlama ve ayar ekranı
 - **Açıklama**: Bildirim planlama/iptal `LocalNotificationService`'te; ayar ekranı ayrı rota.
