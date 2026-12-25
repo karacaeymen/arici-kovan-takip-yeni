@@ -271,6 +271,9 @@
       "decrease": "{{label}} azalt",
       "increase": "{{label}} artır",
       "empty": "–"
+    },
+    "feedbackButton": {
+      "label": "Bu öneri bölgemde farklı"
     }
   },
   "location": {
@@ -921,6 +924,27 @@
     "more": "ve {{count}} iş daha"
   },
   "calendar": {
+    "feedback": {
+      "title": "Bölgende farklı mı?",
+      "subject": "Öneri: {{title}}",
+      "reasonLabel": "Ne farklı?",
+      "reasons": {
+        "too_early": "Çok erken",
+        "too_late": "Çok geç",
+        "not_applicable": "Bölgeme uymuyor",
+        "other": "Diğer"
+      },
+      "commentLabel": "Not",
+      "commentPlaceholder": "Ör. Bizde kekik haziranda açar",
+      "commentHint": "İsteğe bağlı, en fazla {{max}} karakter",
+      "commentRemaining": "{{count}} karakter kaldı",
+      "privacy": "Konumun gönderilmez; yalnızca arılığının iklim bölgesi gider.",
+      "send": "Gönder",
+      "failed": "Geri bildirim kaydedilemedi. Tekrar dene.",
+      "sent": "Teşekkürler, geri bildirimin bize ulaştı.",
+      "queued": "Teşekkürler. İnternet gelince gönderilecek.",
+      "done": "Tamam"
+    },
     "rules": {
       "springCheck": {
         "title": "İlkbahar ilk kovan kontrolü",
