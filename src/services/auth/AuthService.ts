@@ -35,12 +35,23 @@ export interface AuthServiceDeps {
     /** Önceki hesabın kayıtlarını, bekleyen değişikliklerini ve senkron imlecini siler. */
     wipe(): void | Promise<void>;
   };
+  /**
+   * Çıkıştan önce, oturum hâlâ açıkken çalışır (ör. push belirtecini silmek, T5.5). Hata fırlatsa
+   * da çıkış yapılır.
+   */
+  beforeSignOut?: () => Promise<void>;
 }
 
 /** Kullanıcı hatası olmayan, sunucu ayarı ya da beklenmeyen durumları Sentry'ye bildirir. */
 const REPORTED_KINDS = new Set(['unavailable', 'unknown']);
 
-export function createAuthService({ client, sync, appState, localData }: AuthServiceDeps) {
+export function createAuthService({
+  client,
+  sync,
+  appState,
+  localData,
+  beforeSignOut,
+}: AuthServiceDeps) {
   let snapshot: SessionSnapshot = { status: 'loading', user: null };
   const listeners = new Set<(snapshot: SessionSnapshot) => void>();
   let started = false;
@@ -157,6 +168,7 @@ export function createAuthService({ client, sync, appState, localData }: AuthSer
 
     signOut(): Promise<void> {
       return withReporting('signOut', async () => {
+        await beforeSignOut?.().catch(() => {});
         await client.signOut();
         await changeUser(null);
       });

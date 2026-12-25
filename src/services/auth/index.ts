@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { getAuthClient } from '../../data/api/auth.client';
 import { getRepositories } from '../../data/repositories';
 import { systemClock } from '../../lib/clock';
+import { getPushNotificationService } from '../notifications';
 import { getSyncCoordinator, syncStore } from '../sync';
 
 import { type AuthService, createAuthService } from './AuthService';
@@ -32,7 +33,10 @@ export function getAuthService(): AuthService {
         syncStore.update({ lastSyncedAt: null, rejectedCount: 0 });
       },
     },
+    // Push belirteci girişte kaydedilir, çıkıştan önce silinir (T5.5).
+    beforeSignOut: () => getPushNotificationService().unregister(),
   });
+  getPushNotificationService().start(service);
   return service;
 }
 

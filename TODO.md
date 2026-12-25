@@ -696,11 +696,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T5.5: Push token servisi
 - **Açıklama**: Token alma istemcide, kaydetme/silme `push-tokens` Edge Function'ının iki route'unda.
-- **Dosyalar**: `supabase/migrations/<zaman>_create_push_tokens.sql`, `supabase/functions/push-tokens/index.ts`, `push-tokens/routes/{register,unregister}.route.ts`, `push-tokens/services/push-token.service.ts`, `push-tokens/repositories/push-token.repository.ts`, `src/data/api/push-tokens.client.ts`, `src/services/notifications/PushNotificationService.ts`
+- **Dosyalar**: `supabase/migrations/<zaman>_create_push_tokens.sql`, `supabase/functions/push-tokens/index.ts`, `push-tokens/routes/{register,unregister}.route.ts`, `push-tokens/services/push-token.service.ts`, `push-tokens/repositories/push-token.repository.ts`, `push-tokens/tests/*.test.ts`, `src/data/api/push-tokens.client.ts`, `src/services/notifications/PushNotificationService.ts`, `src/services/notifications/index.ts`, `src/services/auth/{AuthService,index}.ts` (çıkış öncesi kanca), `supabase/tests/database/push_tokens_test.sql`, `supabase/config.toml` (`[functions.push-tokens]`)
 - **Bağımlılıklar**: T0.5, T1.7
 - **Kabul Kriterleri**:
-  - [ ] Kayıt ve silme ayrı route dosyalarıdır
-  - [ ] Token yaşam döngüsü `AuthService` olaylarına bağlı (giriş → kaydet, çıkış → sil)
+  - [x] Kayıt ve silme ayrı route dosyalarıdır
+  - [x] Token yaşam döngüsü `AuthService` olaylarına bağlı (giriş → kaydet, çıkış → sil)
+- **Durum (2026-12-25)**: `push_tokens` tablosu (belirteç birincil anahtar, `auth.users`'a `on delete cascade`), RLS (kullanıcı yalnızca kendi belirtecini görür/siler; yazma yalnızca `register_push_token` ile, belirteç hesap değişince yeni hesaba taşınır) ve pgTAP testi; `POST /push-tokens` ve `DELETE /push-tokens/:token` route'ları ve Deno testleri; istemci ve `PushNotificationService` (izin varsa girişte ve her açılışta kaydeder, `AuthService.signOut` öncesi siler, izin istemez). Cihazda bakılacak: gerçek telefonda belirteç alınıyor ve tabloya düşüyor mu (EAS proje kimliği gerekir). İzin ilk açılışta verildiyse `register()`'ın o anda çağrılması T5.4/T1.8 ekranına kaldı (şimdilik bir sonraki açılışta kaydolur).
 
 ### Görev T5.6: `weather-alerts` Edge Function'ı
 - **Açıklama**: Cron ile tetiklenen route; eşik değerlendirme ve push gönderimi ayrı servisler.
