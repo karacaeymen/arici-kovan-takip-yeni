@@ -5,6 +5,10 @@ import { getAuthClient } from '../../data/api/auth.client';
 import { getDeleteAccountClient } from '../../data/api/delete-account.client';
 import { getRepositories } from '../../data/repositories';
 import { systemClock } from '../../lib/clock';
+import {
+  registerBackgroundRefresh,
+  unregisterBackgroundRefresh,
+} from '../background/backgroundTasks';
 import { getLocalNotificationService, getPushNotificationService } from '../notifications';
 import { getSyncCoordinator, syncStore } from '../sync';
 
@@ -30,6 +34,7 @@ export function getAuthService(): AuthService {
       start: () => {
         getSyncCoordinator().start();
         getLocalNotificationService().start();
+        void registerBackgroundRefresh();
       },
       stop: () => {
         getSyncCoordinator().stop();
@@ -48,6 +53,7 @@ export function getAuthService(): AuthService {
       await Promise.allSettled([
         getPushNotificationService().unregister(),
         getLocalNotificationService().cancelAll(),
+        unregisterBackgroundRefresh(),
       ]);
     },
   });

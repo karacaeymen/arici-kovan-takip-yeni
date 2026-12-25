@@ -60,6 +60,9 @@ export function createAppConfig(env: Record<string, string | undefined>): ExpoCo
           androidSpeechServicePackages: ['com.google.android.googlequicksearchbox'],
         },
       ],
+      // Periyodik arka plan işi (T5.7): senkron, takvim görevleri ve hatırlatmalar. iOS'ta
+      // "processing" arka plan kipini açar; kullanıcıdan izin istemez.
+      'expo-background-task',
       [
         'expo-camera',
         {
