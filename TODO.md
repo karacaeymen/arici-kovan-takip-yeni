@@ -863,7 +863,9 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T7.8: Yayın sonrası izleme
 - **Açıklama**: Sentry, Edge Function log'ları ve servis sağlık metriklerinin izlenmesi.
-- **Dosyalar**: `docs/runbooks/<olay>.md`
+- **Dosyalar**: `docs/runbooks/<olay>.md` — `README.md` (nereye bakılır, log mesajları, alarm listesi A1–A10, kurulum adımları), `senkron-hatasi.md`, `giris-kodu-gelmiyor.md`, `edge-function-hatasi.md`, `hava-saglayicisi-kapali.md`, `takilan-yukleme.md`, `ekran-hatasi.md`
 - **Bağımlılıklar**: T7.7
 - **Kabul Kriterleri**:
-  - [ ] Ekran, servis ve backend route seviyesinde hata alarmları devrede; her alarmın runbook'u var
+  - [x] Her alarmın runbook'u var (2026-12-25; koddaki log mesajları, `health` ve Sentry etiketlerine göre yazıldı)
+  - [ ] Ekran, servis ve backend route seviyesinde hata alarmları devrede (Sentry hesabı yok; kurulum adımları `docs/runbooks/README.md` §4, Eymen)
+- **Notlar**: Yayından önce yapılabilen kısım tamam: rehberler ve kurulacak alarmların listesi. Açık olanlar (Eymen): Sentry hesabı ve DSN, kaynak haritası eklentisi (`app.config.ts`, onay ister), Sentry issue/crash-free alarmları, sunucu log'ları için Supabase log drain kararı (Pro plan, ücretli) ya da günlük elle bakma, `health` için dış uptime izleyicisi (zamanlanmış GitHub Actions işi istenirse `.github/workflows` onayıyla ayrı PR), alarmın kime gideceği. Sentry'ye giden veri genişletilmedi; yeni etiket önerilmedi. Sunucu log'ları bugün yalnızca hata ve uyarıda yazılır (`unhandled_error`, `health_degraded`, `weather_*`, `account_*`); istek sayısı ve süre metrikleri `function_edge_logs`'tan okunur.
