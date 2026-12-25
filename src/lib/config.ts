@@ -8,6 +8,10 @@ const schema = z.object({
   supabaseUrl: z.url(),
   supabaseAnonKey: z.string().min(1),
   sentryDsn: z.url().optional(),
+  // RevenueCat'in uygulamaya gömülmek için yapılmış açık (public) SDK anahtarları (T6.1).
+  // Boşsa satın alma kapalıdır, uygulama ücretsiz planla çalışır.
+  revenueCatIosKey: z.string().min(1).optional(),
+  revenueCatAndroidKey: z.string().min(1).optional(),
 });
 
 export type AppConfig = z.infer<typeof schema>;
@@ -18,6 +22,8 @@ const ENV_NAMES = {
   supabaseUrl: 'EXPO_PUBLIC_SUPABASE_URL',
   supabaseAnonKey: 'EXPO_PUBLIC_SUPABASE_ANON_KEY',
   sentryDsn: 'EXPO_PUBLIC_SENTRY_DSN',
+  revenueCatIosKey: 'EXPO_PUBLIC_REVENUECAT_IOS_KEY',
+  revenueCatAndroidKey: 'EXPO_PUBLIC_REVENUECAT_ANDROID_KEY',
 } as const satisfies Record<keyof AppConfig, string>;
 
 export type PublicEnv = Partial<Record<(typeof ENV_NAMES)[keyof AppConfig], string>>;
@@ -41,6 +47,8 @@ export function parseConfig(env: PublicEnv): AppConfig {
     supabaseUrl: blankToUndefined(env.EXPO_PUBLIC_SUPABASE_URL),
     supabaseAnonKey: blankToUndefined(env.EXPO_PUBLIC_SUPABASE_ANON_KEY),
     sentryDsn: blankToUndefined(env.EXPO_PUBLIC_SENTRY_DSN),
+    revenueCatIosKey: blankToUndefined(env.EXPO_PUBLIC_REVENUECAT_IOS_KEY),
+    revenueCatAndroidKey: blankToUndefined(env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY),
   });
   if (result.success) return result.data;
   const fields = new Set(result.error.issues.map((issue) => String(issue.path[0])));
@@ -55,6 +63,8 @@ function readPublicEnv(): PublicEnv {
     EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
     EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
     EXPO_PUBLIC_SENTRY_DSN: process.env.EXPO_PUBLIC_SENTRY_DSN,
+    EXPO_PUBLIC_REVENUECAT_IOS_KEY: process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY,
+    EXPO_PUBLIC_REVENUECAT_ANDROID_KEY: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
   };
 }
 

@@ -24,6 +24,16 @@ describe('parseConfig', () => {
     expect(config.sentryDsn).toBe('https://key@o1.ingest.sentry.io/2');
   });
 
+  it('RevenueCat açık anahtarlarını okur; boşsa yok sayar', () => {
+    const config = parseConfig({
+      ...VALID,
+      EXPO_PUBLIC_REVENUECAT_IOS_KEY: 'appl_abc',
+      EXPO_PUBLIC_REVENUECAT_ANDROID_KEY: ' ',
+    });
+    expect(config.revenueCatIosKey).toBe('appl_abc');
+    expect(config.revenueCatAndroidKey).toBeUndefined();
+  });
+
   it('boş değeri eksik sayar', () => {
     expect(parseConfig({ ...VALID, EXPO_PUBLIC_SENTRY_DSN: '  ' }).sentryDsn).toBeUndefined();
   });
