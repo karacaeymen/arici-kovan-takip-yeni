@@ -1,0 +1,22 @@
+# Giriş ekranında yeni bir adrese kod ister ve kodu Mailpit'ten okur.
+# Sonuç: kod ekranı açık; output.email ve output.otp dolu.
+appId: ${APP_ID}
+---
+- runScript: ../scripts/new-email.js
+# Alanlara yer tutucu metinleriyle dokunulur: etiket metni alanın üstündeki yazıyla da eşleşir.
+- tapOn: 'ornek@eposta.com'
+- inputText: ${output.email}
+- hideKeyboard
+- tapOn: 'Kod gönder'
+- extendedWaitUntil:
+    visible: 'Kodu gir'
+    timeout: 20000
+- assertVisible: ${output.email}
+- retry:
+    maxRetries: 3
+    commands:
+      - runScript:
+          file: ../scripts/fetch-otp.js
+          env:
+            EMAIL: ${output.email}
+            MAILPIT_URL: ${MAILPIT_URL}

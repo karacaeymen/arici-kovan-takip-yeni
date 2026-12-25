@@ -1,0 +1,36 @@
+# Kovan ekleme (T2.3): ilk arılığa iki kovan eklenir; numaralar sırayla önerilir ve kovan
+# listesinde adlarıyla görünür.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.aricikovantakip.app.dev'}
+  APP_SCHEME: ${APP_SCHEME || 'aricikovantakip-dev'}
+  DEV_SERVER_URL: ${DEV_SERVER_URL || ''}
+  MAILPIT_URL: ${MAILPIT_URL || 'http://127.0.0.1:54324'}
+  BUSINESS_NAME: 'E2E Arıcılık'
+  APIARY_NAME: 'Yayla Arılığı'
+tags:
+  - hive
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/complete-onboarding.yaml
+- tapOn: 'Arılıklar'
+- tapOn: ${APIARY_NAME}
+- extendedWaitUntil:
+    visible: 'Henüz kovan yok'
+    timeout: 10000
+- runFlow:
+    file: ../subflows/add-hive.yaml
+    env:
+      HIVE_NAME: 'Ana kovan'
+      HIVE_COUNT: '1'
+- runFlow:
+    file: ../subflows/add-hive.yaml
+    env:
+      HIVE_NAME: 'Yan kovan'
+      HIVE_COUNT: '2'
+- tapOn: 'Kovanları gör'
+- extendedWaitUntil:
+    visible: 'Ana kovan'
+    timeout: 10000
+- assertVisible: 'Yan kovan'

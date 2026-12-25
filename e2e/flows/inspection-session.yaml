@@ -1,0 +1,72 @@
+# Toplu denetim (T3.2): iki kovanlı arılıkta ilk kovan denetlenip kaydedilir, ikincisi atlanır;
+# özet sayıları doğru gösterir ve "Denetimi bitir" arılık sayfasına döner.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.aricikovantakip.app.dev'}
+  APP_SCHEME: ${APP_SCHEME || 'aricikovantakip-dev'}
+  DEV_SERVER_URL: ${DEV_SERVER_URL || ''}
+  MAILPIT_URL: ${MAILPIT_URL || 'http://127.0.0.1:54324'}
+  BUSINESS_NAME: 'E2E Arıcılık'
+  APIARY_NAME: 'Yayla Arılığı'
+tags:
+  - inspection
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/complete-onboarding.yaml
+- tapOn: 'Arılıklar'
+- tapOn: ${APIARY_NAME}
+- runFlow:
+    file: ../subflows/add-hive.yaml
+    env:
+      HIVE_NAME: 'Ana kovan'
+      HIVE_COUNT: '1'
+- runFlow:
+    file: ../subflows/add-hive.yaml
+    env:
+      HIVE_NAME: 'Yan kovan'
+      HIVE_COUNT: '2'
+- scrollUntilVisible:
+    element: 'Toplu denetim'
+    direction: UP
+- tapOn: 'Toplu denetim'
+
+# 1. kovan: çerçeve, kraliçe ve huy girilip kaydedilir.
+- extendedWaitUntil:
+    visible: 'No. 1 kovanı'
+    timeout: 10000
+- assertVisible: '1 / 2'
+- tapOn: 'Arılı çerçeve artır'
+- tapOn: 'Yavrulu çerçeve artır'
+- tapOn: 'Yavrulu çerçeve artır'
+- scrollUntilVisible:
+    element: 'Görüldü'
+- tapOn: 'Görüldü'
+- scrollUntilVisible:
+    element: 'Sakin'
+- tapOn: 'Sakin'
+- tapOn: 'Kaydet ve sıradakine geç'
+
+# 2. kovan atlanır; bütün kovanlara bakılmış olur.
+# Kaydedince form yenilenir ama kaydırma yerinde kalabilir; üste dönülür.
+- scrollUntilVisible:
+    element: 'No. 2 kovanı'
+    direction: UP
+    timeout: 10000
+- assertVisible: '1 / 2 kovan tamam'
+- tapOn: 'Bu kovanı atla'
+- extendedWaitUntil:
+    visible: 'Bütün kovanlara bakıldı.'
+    timeout: 10000
+- tapOn: 'Bitir ve özeti gör'
+
+# Özet ve kapanış.
+- extendedWaitUntil:
+    visible: '1 denetlendi · 1 atlandı · 0 bakılmadı'
+    timeout: 10000
+- tapOn: 'Denetimi bitir'
+- extendedWaitUntil:
+    visible: 'Kovanları gör'
+    timeout: 10000
+- assertVisible: '2 kovan'
+- assertNotVisible: 'Denetim özeti'

@@ -1,0 +1,16 @@
+# Yeni bir kullanıcıyla giriş yapar. Sonuç: ilk açılışın 1. adımı (işletme adı) açık.
+appId: ${APP_ID}
+---
+- runFlow: request-code.yaml
+# Kod alanı ekran açılınca kendiliğinden odaklanır. Odak kaçtıysa görünmez metin kutusuna dokunulur
+# (eşleşmelerden ilki üstteki etiket yazısı, ikincisi kutuların üstündeki metin kutusudur).
+- waitForAnimationToEnd
+- tapOn:
+    text: 'Doğrulama kodu'
+    index: 1
+    optional: true
+- inputText: ${output.otp}
+# Altıncı hane yazılınca kod kendiliğinden doğrulanır.
+- extendedWaitUntil:
+    visible: 'İşletmenin adı'
+    timeout: 20000

@@ -800,10 +800,14 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T7.1: Maestro E2E testleri
 - **Açıklama**: §1.7 rota haritasındaki kritik yollar için akışlar; her akış ayrı dosyada.
-- **Dosyalar**: `e2e/flows/<akış>.yaml` (giriş, onboarding, kovan ekleme, denetim oturumu, takvim, paywall)
+- **Dosyalar**: `e2e/flows/<akış>.yaml` (giriş, onboarding, kovan ekleme, denetim oturumu, takvim, paywall); ortak adımlar `e2e/subflows/*.yaml`, Maestro betikleri `e2e/scripts/*.js`, çalıştırma belgesi `e2e/README.md`
 - **Bağımlılıklar**: T4.7, T3.2, T6.3
 - **Kabul Kriterleri**:
   - [ ] Kritik kullanıcı yolları hem iOS hem Android'de geçer
+  - [x] Giriş, onboarding, kovan ekleme ve denetim oturumu akışları yazıldı (`login`, `onboarding`, `add-hive`, `inspection-session`)
+  - [ ] Takvim akışı (T4.7 ekranı bekleniyor)
+  - [ ] Paywall akışı (T6.3 ekranı bekleniyor)
+- **Notlar** (2026-12-25): Akışlar yalnızca yerel Supabase'e karşı koşar; giriş kodu Mailpit'in API'sinden okunur (`e2e/scripts/fetch-otp.js`), her akış yeni bir kullanıcıyla sıfırdan başlar. Ekranlar `tr.json` metinleri ve erişilebilirlik etiketleriyle bulunur; uygulama koduna `testID` eklenmedi. `maestro check-syntax` temiz, Mailpit betiği sahte sunucuya karşı denendi; **akışlar henüz bir emülatörde ya da simülatörde koşturulmadı**. CI'a eklenmedi (`.github/workflows` değişikliği onay ister); iOS doğrulaması Mac ister.
 
 ### Görev T7.2: Çevrimdışı ve çoklu cihaz testleri
 - **Açıklama**: Senkron servislerinin uçak modu, ağ değişimi ve iki cihazda eş zamanlı düzenleme senaryolarında doğrulanması.
