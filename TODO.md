@@ -689,10 +689,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T5.4: Yerel bildirim planlama ve ayar ekranı
 - **Açıklama**: Bildirim planlama/iptal `LocalNotificationService`'te; ayar ekranı ayrı rota.
-- **Dosyalar**: `src/services/notifications/LocalNotificationService.ts`, `app/settings/notifications.tsx`, `src/features/settings/screens/NotificationSettingsScreen.tsx`, `src/features/settings/components/{NotificationToggleRow,QuietHoursPicker}.tsx`, `src/features/settings/hooks/useNotificationSettings.ts`
+- **Dosyalar**: `src/services/notifications/LocalNotificationService.ts`, `app/settings/notifications.tsx`, `src/features/settings/screens/NotificationSettingsScreen.tsx`, `src/features/settings/components/{NotificationToggleRow,QuietHoursPicker}.tsx`, `src/features/settings/hooks/useNotificationSettings.ts`; ayrıca `src/domain/notifications/reminder-plan.ts` (+ test; saf plan: gün, saat, sessiz saatler, ayar şeması), `src/services/notifications/index.ts` (`getLocalNotificationService()`), `eslint.config.js` (yalnızca `src/services/notifications/index.ts` → `i18n` istisnası: bildirim metni servis katmanında çevrilir), `src/i18n/tr.json` (`reminders.*`), `src/services/auth/index.ts` (oturumla başlatma, çıkışta silme)
 - **Bağımlılıklar**: T4.6, T1.8
 - **Kabul Kriterleri**:
-  - [ ] Planlama ve iptal mantığı ekranlardan tamamen bağımsız; görev değişince bildirim güncellenir
+  - [x] Planlama ve iptal mantığı ekranlardan tamamen bağımsız; görev değişince bildirim güncellenir (servis ve testleri; cihazda doğrulanmadı)
+  - [ ] Ayar ekranı (`NotificationSettingsScreen`, `useNotificationSettings`, iki bileşen, rota): henüz yok
+- **Notlar**: Servis `getLocalNotificationService()` ile alınır. Her gün için tek hatırlatma kurulur (o günün bütün bekleyen görevleri; ertelenen görev erteleme gününde), kimliği `task-reminder:<YYYY-MM-DD>`; iOS'un 64 bekleyen bildirim sınırına takılmamak için yalnızca önümüzdeki 30 gün (`REMINDER_HORIZON_DAYS`). `reschedule()` işletim sistemindeki listeyi plana uydurur: içeriği ve saati aynı kalan bildirime dokunmaz (`data.fingerprint`), değişeni yeniden kurar, gerekmeyeni siler; başka kaynağın (ör. hava uyarısı) bildirimine dokunmaz (`data.kind`). İzin yoksa ya da hatırlatmalar kapalıysa kurulu hatırlatmalar silinir. Ayarlar (`taskReminders`, `reminderTime` varsayılan 08:00, `quietHours` varsayılan 22:00–07:00 ya da `null`) cihazda `expo-secure-store`'da `notifications.settings` anahtarında JSON; sunucuya gitmez, yerel veritabanı değişmedi. Sessiz saate düşen hatırlatma aynı günde aralığın bitişine kayar (görev gününden sonraya kaymaz). Android'de `task-reminders` kanalı ilk kurulumda açılır. `start()` yerel kayıtları dinler (kayıttan 2 sn sonra yeniden planlar) ve ilk planlamayı yapar; `stop()` dinlemeyi bırakır; `cancelAll()` oturum kapanınca çağrılmalı. Oturuma bağlı (`services/auth/index.ts`): yerel veri hesaba hazırlanınca senkronla birlikte `start()`, oturum kapanınca `stop()`; çıkıştan önce `cancelAll()` (push belirteci silmeyle birlikte, birbirini beklemeden). Başka hesaba geçişte eski hesabın hatırlatmaları ilk planlamada silinir (planda yoklar). İzin ilk açılış adımında verildiyse hatırlatmalar ilk yerel kayıtta ya da sonraki açılışta kurulur; izin anında `reschedule()` çağrısı ayar/ilk açılış ekranına kaldı. **Henüz yok:** ayar ekranı. Bildirime dokununca takvime gitme henüz yok. `expo-notifications` config plugin'i (bildirim simgesi) hâlâ eklenmedi.
 
 ### Görev T5.5: Push token servisi
 - **Açıklama**: Token alma istemcide, kaydetme/silme `push-tokens` Edge Function'ının iki route'unda.
@@ -713,10 +715,12 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T5.7: Arka plan görev koordinatörü
 - **Açıklama**: Periyodik senkron ve takvim güncellemesini sırayla tetikleyen koordinatör.
-- **Dosyalar**: `src/services/background/BackgroundTaskService.ts`, `src/services/background/backgroundTasks.ts` (görev kayıtları)
+- **Dosyalar**: `src/services/background/BackgroundTaskService.ts`, `src/services/background/backgroundTasks.ts` (görev kayıtları); ayrıca `src/services/background/index.ts` (`getBackgroundTaskService()`: gerçek adımlar)
 - **Bağımlılıklar**: T1.6, T4.6, T5.4
 - **Kabul Kriterleri**:
-  - [ ] Arka plan işleri servis çağrıları zinciri olarak yapılandırılmış; bir adımın hatası diğerlerini durdurmaz
+  - [x] Arka plan işleri servis çağrıları zinciri olarak yapılandırılmış; bir adımın hatası diğerlerini durdurmaz (koordinatör ve testleri)
+  - [ ] İşletim sistemine periyodik görev kaydı (`backgroundTasks.ts`): yeni paket gerektirir, onay bekliyor
+- **Notlar**: `getBackgroundTaskService().run()` adımları sırayla çalıştırır: `sync` (`getSyncCoordinator().sync()`), `calendar` (her işletme için `materializeBusiness`), `notifications` (`reschedule()`). Hatalı adım `feature: background`, `operation: <adım>` etiketiyle bildirilir, sonraki adım yine çalışır; `run()` hiç fırlatmaz, adım sonuçlarını (`ok`, süre) döner. Aynı anda tek çalışma; sürerken gelen çağrı aynı sonucu bekler. İşletim sistemi kaydı için `expo-background-task` + `expo-task-manager` (ve `app.config.ts` plugin'i) gerekir; paket eklenmeden önce sorulur, eklenmedi.
 
 ---
 
