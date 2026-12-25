@@ -16,6 +16,7 @@ import type { Apiary } from '../../domain/entities/apiary';
 import { climateProfileSchema } from '../../domain/reference/climate-profile';
 import { nectarFlowSchema } from '../../domain/reference/nectar-flow';
 import { treatmentProductSchema } from '../../domain/reference/treatment-product';
+import type { WeatherSignals } from '../../domain/weather/weather-signals';
 import type { Clock } from '../../lib/clock';
 import { reportError } from '../../lib/observability/report';
 import { withServiceErrors } from '../../lib/observability/withServiceErrors';
@@ -46,6 +47,8 @@ export interface TaskMaterializerDeps {
   clock: Clock;
   /** Çalıştırılacak kurallar; varsayılan `rules/index.ts` kaydı (testler kendi kurallarını verir). */
   rules?: readonly Rule[];
+  /** Arılığın hava sinyalleri (T5.3, `WeatherSignalService`); verilmezse hava kuralları öneri üretmez. */
+  weather?: { signalsFor(apiaryId: string): WeatherSignals | null };
 }
 
 export interface MaterializeResult {
@@ -97,6 +100,7 @@ export function createTaskMaterializerService(deps: TaskMaterializerDeps) {
         nectarFlows: referenceEntries(NECTAR_FLOWS_TABLE, nectarFlowSchema),
         treatmentProducts: referenceEntries(TREATMENT_PRODUCTS_TABLE, treatmentProductSchema),
       },
+      weather: deps.weather?.signalsFor(apiary.id) ?? null,
     };
   }
 

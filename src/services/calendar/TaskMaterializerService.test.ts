@@ -8,6 +8,7 @@ import { setErrorReporter } from '../../lib/observability/report';
 import { IDS } from '../../test-utils/domain-fixtures';
 import { climateProfile, PROFILE_CODE } from '../../test-utils/rule-fixtures';
 import { createTestDatabase } from '../../test-utils/test-database';
+import { RAINY_DAY, weatherSignals } from '../../test-utils/weather-fixtures';
 
 import { CLIMATE_PROFILES_TABLE, createTaskMaterializerService } from './TaskMaterializerService';
 
@@ -45,7 +46,10 @@ function perHiveRule(
   };
 }
 
-function setup(rules?: readonly Rule[]) {
+function setup(
+  rules?: readonly Rule[],
+  weather?: Parameters<typeof createTaskMaterializerService>[0]['weather'],
+) {
   const clock = createFixedClock(NOW);
   const repos = createRepositories(createTestDatabase(), clock);
   repos.apiaries.create({
@@ -73,6 +77,7 @@ function setup(rules?: readonly Rule[]) {
     createId: () => `00000000-0000-4000-8000-${String(++next).padStart(12, '0')}`,
     clock,
     rules,
+    weather,
   });
   const ruleTasks = () => repos.tasks.listByBusiness(IDS.business);
   return { repos, service, ruleTasks };
@@ -256,6 +261,35 @@ describe('TaskMaterializerService', () => {
       expect.arrayContaining(['spring-check', 'inspection-due']),
     );
     expect(service.materializeBusiness(IDS.business)).toMatchObject({ created: 0, updated: 0 });
+  });
+
+  it('arılığın hava sinyallerini bağlama verir; hava kuralı görev üretir', () => {
+    const signalsFor = jest.fn((_apiaryId: string) => weatherSignals('2027-03-10', [RAINY_DAY]));
+    const { repos, service, ruleTasks } = setup(undefined, { signalsFor });
+    const { code, data } = climateProfile();
+    repos.referenceCache.save(CLIMATE_PROFILES_TABLE, 1, [{ code, sortOrder: 1, data }], NOW);
+    expect(service.materializeBusiness(IDS.business).failures).toEqual([]);
+    expect(signalsFor).toHaveBeenCalledWith(IDS.apiary);
+    expect(ruleTasks()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          ruleId: 'weather-postpone',
+          hiveId: null,
+          dueOn: '2027-03-11',
+          kind: 'inspection',
+        }),
+      ]),
+    );
+    // Hava verilmezse hava kuralı görev üretmez.
+    const withoutWeather = setup();
+    withoutWeather.repos.referenceCache.save(
+      CLIMATE_PROFILES_TABLE,
+      1,
+      [{ code, sortOrder: 1, data }],
+      NOW,
+    );
+    withoutWeather.service.materializeBusiness(IDS.business);
+    expect(withoutWeather.ruleTasks().map((t) => t.ruleId)).not.toContain('weather-postpone');
   });
 });
 

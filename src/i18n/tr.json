@@ -880,6 +880,25 @@
         "strongBees": "Son denetimde {{beeFrames}} çerçeve arı vardı; yer açıp ana arı hücrelerine bakın.",
         "strongBrood": "Son denetimde {{broodFrames}} çerçeve yavru vardı; yer açıp ana arı hücrelerine bakın.",
         "approximate": "Koloni güçlü; ana akım bilinmediği için oğul dönemi yaklaşıktır."
+      },
+      "weatherPostpone": {
+        "title": "Kovan açmayı havanın uygun olduğu güne bırakın",
+        "titleNoSuitableDay": "Önümüzdeki günlerde kovan açmaya uygun hava yok",
+        "rain": "Bugün yağış bekleniyor; ıslak havada kovan açılmaz.",
+        "cold": "Bugün hava en çok {{temperature}} °C; kovan açmak için en az {{minTemperature}} °C gerekir.",
+        "wind": "Bugün rüzgâr {{wind}} km/sa; rüzgârlı havada kovan açılmaz."
+      },
+      "weatherFrost": {
+        "title": "Don bekleniyor: kovanları koruyun",
+        "reason": "En düşük sıcaklık {{temperature}} °C bekleniyor; kovan girişlerini daraltın, kovan açmayın ve yemi kontrol edin."
+      },
+      "weatherHeat": {
+        "title": "Sıcak dalgası: kovanlara gölge ve su sağlayın",
+        "reason": "En yüksek sıcaklık {{temperature}} °C bekleniyor; kovanları gölgeleyin, yakına su koyun ve havalandırmayı açın."
+      },
+      "weatherWind": {
+        "title": "Kuvvetli rüzgâr: kovan kapaklarını sabitleyin",
+        "reason": "Anlık rüzgâr {{gust}} km/sa olabilir; kapakları bağlayın ya da üstlerine ağırlık koyun."
       }
     }
   }
