@@ -75,9 +75,16 @@ export interface ReminderGroup {
 
 const PRIORITY_RANK = { high: 0, normal: 1, low: 2 } as const;
 
+/** Öncelik sırası: yüksek 0, normal ya da belirsiz 1, düşük 2. */
+export const priorityRank = (task: Pick<Task, 'priority'>) =>
+  task.priority ? PRIORITY_RANK[task.priority] : 1;
+
 function compareTasks(a: Task, b: Task): number {
-  const rank = (task: Task) => (task.priority ? PRIORITY_RANK[task.priority] : 1);
-  return rank(a) - rank(b) || a.title.localeCompare(b.title, 'tr') || a.id.localeCompare(b.id);
+  return (
+    priorityRank(a) - priorityRank(b) ||
+    a.title.localeCompare(b.title, 'tr') ||
+    a.id.localeCompare(b.id)
+  );
 }
 
 /** Takvim günü + gece yarısından beri dakika → cihazın yerel saatine göre an. */

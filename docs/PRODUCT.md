@@ -21,7 +21,8 @@ Rotalar `app/**` altında, ekranlar `src/features/*/screens/` altındadır.
 |---|---|---|
 | Giriş | E-posta, kod doğrulama | `(auth)/login`, `(auth)/otp-verify` |
 | İlk açılış | İşletme adı, ilk arılık, bildirim izni | `onboarding/*` |
-| Sekmeler | Ana Sayfa, Arılıklar, Ayarlar | `(tabs)/index`, `(tabs)/apiaries`, `(tabs)/settings` |
+| Sekmeler | Ana Sayfa (bugünün görevleri), Arılıklar, Takvim (gün, hafta, ay, yıl), Ayarlar | `(tabs)/index`, `(tabs)/apiaries`, `(tabs)/calendar`, `(tabs)/settings` |
+| Görev | Görev detayı (tamamla, ertele, öneriyi kapat, geri bildirim) | `tasks/[id]` |
 | Arılık | Liste, ekle, detay, düzenle, özet panel (istatistik ve uyarılar) | `apiaries/*` |
 | Kovan | Liste (arama, filtre, toplu işlem), tekli ve toplu ekleme, detay (özet, hızlı eylemler, zaman çizelgesi), kraliçe, taşıma, QR etiket PDF'i | `hives/*` |
 | Denetim | Hızlı denetim formu, toplu denetim oturumu, oturum özeti | `inspections/*` |
@@ -30,7 +31,7 @@ Rotalar `app/**` altında, ekranlar `src/features/*/screens/` altındadır.
 | Ayarlar | Senkron durumu | `settings/sync-status` |
 
 Notlar:
-- Ana Sayfa şimdilik iskelet: petek zeminde logo, uçan arı ve "QR okut" düğmesi (`HomeScreen.tsx`).
+- Ana Sayfa: petek zeminde logo, uçan arı, bugünün görevleri ve "QR okut" düğmesi (`HomeScreen.tsx`).
 - `TODO.md`'deki ekranların çoğu testlerle yazıldı ama **iOS ve Android'de henüz denenmedi**; hangisinin cihazda görüldüğü `TODO.md` → Güncel Durum'da tek tek yazılıdır.
 - Etiket telefonun kendi kamerasıyla okutulursa uygulama açılır ama `hive/<kimlik>` adresinin rotası olmadığı için kovana gitmez (`TODO.md`, T2.8 notu).
 
@@ -38,8 +39,7 @@ Notlar:
 
 Tasarım v5'te çizildi ama özelliği olmadığı için koda girmedi (`MOBILE-DESIGN.md` → v5 → Risk):
 
-- **Hava kartı** (Ana Sayfa ve arılık özet panelinde). Özet panelde yer tutucu var (`WeatherCardSlot`, "yakında"). Sunucu ve istemci tarafı `TODO.md` T5.1, T5.2.
-- **Bugünün görevleri** ve **Takvim** sekmesi. Takvim sekmesi rotası yok; görev ve kural motoru `TODO.md` T4.4–T4.7.
+- **Hava kartı** Ana Sayfa'da. Arılık özet panelindeki kart ve hava ekranı `TODO.md` T5.2'de.
 - **Sayaç altıgenleri**, **bal doluluğu**, **kovan gücü** ve kovan detayındaki **dönen arı / petek doluluğu** süsleri.
 - Tasarımdaki ayrı **"Kovanlar" sekmesi** (kovan listesi şimdilik arılıktan açılıyor).
 

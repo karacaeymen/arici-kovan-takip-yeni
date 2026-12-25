@@ -72,7 +72,15 @@
   "tabs": {
     "home": "Ana Sayfa",
     "apiaries": "Arılıklar",
+    "calendar": "Takvim",
     "settings": "Ayarlar"
+  },
+  "home": {
+    "todayTasks": {
+      "title": "Bugünün görevleri",
+      "empty": "Bugün için bekleyen görev yok.",
+      "showAll": "Takvimde hepsini gör ({{count}})"
+    }
   },
   "settings": {
     "account": "Hesap",
@@ -924,6 +932,89 @@
     "more": "ve {{count}} iş daha"
   },
   "calendar": {
+    "views": {
+      "day": "Gün",
+      "week": "Hafta",
+      "month": "Ay",
+      "year": "Yıl"
+    },
+    "previous": "Önceki {{period}}",
+    "next": "Sonraki {{period}}",
+    "today": "Bugün",
+    "thisMonth": "Bu ay",
+    "openCount": "{{count}} görev",
+    "noTasks": "Görev yok",
+    "emptyTitle": "Bu gün için görev yok",
+    "emptyMessage": "Öneriler arılık ve kovan kayıtlarına göre kendiliğinden eklenir.",
+    "overdue": "Günü geçen görevler ({{count}})",
+    "showAll": "Hepsini göster ({{count}})",
+    "months": {
+      "m1": "Ocak",
+      "m2": "Şubat",
+      "m3": "Mart",
+      "m4": "Nisan",
+      "m5": "Mayıs",
+      "m6": "Haziran",
+      "m7": "Temmuz",
+      "m8": "Ağustos",
+      "m9": "Eylül",
+      "m10": "Ekim",
+      "m11": "Kasım",
+      "m12": "Aralık"
+    },
+    "weekdays": {
+      "d1": "Pazartesi",
+      "d2": "Salı",
+      "d3": "Çarşamba",
+      "d4": "Perşembe",
+      "d5": "Cuma",
+      "d6": "Cumartesi",
+      "d7": "Pazar"
+    },
+    "weekdaysShort": {
+      "d1": "Pzt",
+      "d2": "Sal",
+      "d3": "Çar",
+      "d4": "Per",
+      "d5": "Cum",
+      "d6": "Cmt",
+      "d7": "Paz"
+    },
+    "task": {
+      "title": "Görev",
+      "hive": "Kovan {{number}}",
+      "important": "Önemli",
+      "overdue": "Günü geçti: {{date}}",
+      "done": "Tamamlandı",
+      "snoozed": "Ertelendi",
+      "notFoundTitle": "Görev bulunamadı",
+      "notFoundMessage": "Öneri artık geçerli olmadığı için kaldırılmış olabilir.",
+      "dueOn": "Görev günü",
+      "window": "Uygun dönem",
+      "windowRange": "{{from}} – {{to}}",
+      "snoozedUntil": "Ertelendiği gün",
+      "doneOn": "Tamamlandığı gün",
+      "place": "Yer",
+      "priority": "Öncelik",
+      "priorities": {
+        "high": "Yüksek",
+        "normal": "Normal",
+        "low": "Düşük"
+      },
+      "statusDone": "Bu görev tamamlandı.",
+      "statusDismissed": "Bu öneri kapatıldı; takvimde görünmez.",
+      "complete": "Tamamlandı olarak işaretle",
+      "snooze": "Ertele",
+      "dismiss": "Öneriyi kapat",
+      "undo": "Geri al",
+      "failed": "Kaydedilemedi. Tekrar dene."
+    },
+    "snooze": {
+      "title": "Ne zamana ertelensin?",
+      "days1": "1 gün",
+      "days3": "3 gün",
+      "days7": "1 hafta"
+    },
     "feedback": {
       "title": "Bölgende farklı mı?",
       "subject": "Öneri: {{title}}",

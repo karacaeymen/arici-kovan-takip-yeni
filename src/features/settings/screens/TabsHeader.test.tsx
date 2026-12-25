@@ -44,10 +44,17 @@ describe('TabsHeader', () => {
 describe('sekme ayarları', () => {
   it('sekme başlıklarını ve simgelerini verir', async () => {
     expect(tabOptions('index').title).toBe('Ana Sayfa');
+    expect(tabOptions('calendar').title).toBe('Takvim');
     expect(tabOptions('settings').title).toBe('Ayarlar');
 
-    await renderWithProviders(<>{tabOptions('settings').tabBarIcon({ focused: true })}</>);
+    await renderWithProviders(
+      <>
+        {tabOptions('settings').tabBarIcon({ focused: true })}
+        {tabOptions('calendar').tabBarIcon({ focused: false })}
+      </>,
+    );
     expect(screen.getByTestId('icon-cog-outline')).toBeOnTheScreen();
+    expect(screen.getByTestId('icon-calendar-month-outline')).toBeOnTheScreen();
   });
 
   it('bütün sekmelerde senkron şeritli başlık kullanılır', async () => {

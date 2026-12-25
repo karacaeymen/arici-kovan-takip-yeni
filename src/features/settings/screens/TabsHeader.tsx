@@ -20,11 +20,12 @@ import { useSyncStatus } from '../hooks/useSyncStatus';
 // Tasarım v4 "Bal, cam": başlık yarı saydam cam yüzeydir ve içeriğin üstünde durur (`headerTransparent`);
 // sekme çubuğu yüzen camdır (`GlassTabBar`). Sekme ekranları üstte başlık, altta çubuk kadar boşluk bırakır.
 
-type Tab = 'index' | 'apiaries' | 'settings';
+type Tab = 'index' | 'apiaries' | 'calendar' | 'settings';
 
 const TABS: Record<Tab, { title: () => string; icon: IconName }> = {
   index: { title: () => t('tabs.home'), icon: 'home-variant-outline' },
   apiaries: { title: () => t('tabs.apiaries'), icon: 'beehive-outline' },
+  calendar: { title: () => t('tabs.calendar'), icon: 'calendar-month-outline' },
   settings: { title: () => t('tabs.settings'), icon: 'cog-outline' },
 };
 
