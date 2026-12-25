@@ -10,6 +10,9 @@ expo-env.d.ts
 # Üretilen native klasörler (EAS / prebuild)
 ios/
 android/
+# Mağaza metinleri (T7.5) yerel derleme klasörü değil
+!store/ios/
+!store/android/
 .kotlin/
 
 # Metro
