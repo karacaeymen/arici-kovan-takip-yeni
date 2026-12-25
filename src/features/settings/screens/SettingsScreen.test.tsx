@@ -75,4 +75,16 @@ describe('SettingsScreen', () => {
     );
     expect(screen.queryByText('Giriş yapılan e-posta')).toBeNull();
   });
+
+  it('"Hesabı sil" onay ekranına gider', async () => {
+    await renderWithProviders(<SettingsScreen />);
+
+    await fireEvent.press(
+      screen.getByRole('button', {
+        name: 'Hesabı sil, Hesabın ve bütün verilerin kalıcı olarak silinir',
+      }),
+    );
+
+    expect(mockRouter.push).toHaveBeenCalledWith('/settings/delete-account');
+  });
 });

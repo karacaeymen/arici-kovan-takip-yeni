@@ -81,7 +81,31 @@
     "signOut": "Çıkış yap",
     "signOutConfirmTitle": "Çıkış yapılsın mı?",
     "signOutConfirmMessage": "Gönderilmemiş kayıtların telefonda kalır; tekrar giriş yapınca gönderilir.",
-    "signOutFailed": "Çıkış yapılamadı. İnternet bağlantını kontrol edip tekrar dene."
+    "signOutFailed": "Çıkış yapılamadı. İnternet bağlantını kontrol edip tekrar dene.",
+    "deleteAccount": {
+      "menu": "Hesabı sil",
+      "menuSubtitle": "Hesabın ve bütün verilerin kalıcı olarak silinir",
+      "title": "Hesabı sil",
+      "heading": "Hesabın ve bütün verilerin silinecek",
+      "intro": "Hesabını silersen bunların hepsi hem sunucudan hem bu telefondan kalıcı olarak silinir:",
+      "itemApiaries": "İşletme bilgilerin ve arılıkların",
+      "itemHives": "Kovanların ve kraliçe kayıtları",
+      "itemRecords": "Denetim, ilaçlama, besleme ve hasat kayıtların, görevlerin",
+      "irreversible": "Bu işlem geri alınamaz. Silinen veriler kurtarılamaz.",
+      "pendingWarning": "Telefonda henüz gönderilmemiş {{count}} kayıt var. Hesabını silersen bunlar da kaybolur.",
+      "confirmWord": "SİL",
+      "confirmLabel": "Onaylamak için {{word}} yaz",
+      "confirmHint": "Silmek için internet bağlantısı gerekir.",
+      "submit": "Hesabımı kalıcı olarak sil",
+      "deleting": "Hesabın siliniyor, bitene kadar bekle…",
+      "errors": {
+        "offline": "İnternet bağlantısı yok. Hesabını silmek için internete bağlanıp tekrar dene.",
+        "session": "Oturumun doğrulanamadı. Çıkış yapıp yeniden giriş yaptıktan sonra tekrar dene.",
+        "failed": "Hesap silinemedi. Biraz sonra tekrar dene."
+      },
+      "doneTitle": "Hesabın silindi",
+      "doneMessage": "Hesabın ve bütün verilerin silindi. Uygulamayı yeniden kullanmak için yeni bir hesapla giriş yapabilirsin."
+    }
   },
   "sync": {
     "title": "Senkron durumu",

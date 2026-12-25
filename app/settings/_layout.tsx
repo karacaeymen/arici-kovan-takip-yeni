@@ -2,6 +2,7 @@ import { Stack, type ErrorBoundaryProps } from 'expo-router';
 
 import { ErrorBoundary as ErrorScreen } from '@/components/ui/ErrorBoundary/ErrorBoundary';
 import { SessionGate } from '@/features/auth/screens/SessionGate';
+import { deleteAccountTitle } from '@/features/settings/screens/DeleteAccountScreen';
 import { syncStatusTitle } from '@/features/settings/screens/SyncStatusScreen';
 import { stackProps } from '@/features/settings/screens/StackHeader';
 import { reportScreenError } from '@/lib/observability/report';
@@ -17,6 +18,7 @@ export default function SettingsLayout() {
     <SessionGate require="signedIn">
       <Stack {...stackProps()}>
         <Stack.Screen name="sync-status" options={{ title: syncStatusTitle() }} />
+        <Stack.Screen name="delete-account" options={{ title: deleteAccountTitle() }} />
       </Stack>
     </SessionGate>
   );

@@ -77,6 +77,13 @@ export function SettingsScreen() {
           {t('settings.signOutFailed')}
         </Text>
       ) : null}
+      <SettingsMenuItem
+        icon="account-remove-outline"
+        title={t('settings.deleteAccount.menu')}
+        subtitle={t('settings.deleteAccount.menuSubtitle')}
+        onPress={() => router.push('/settings/delete-account')}
+        destructive
+      />
     </ScrollView>
   );
 }
