@@ -15,6 +15,9 @@ const RETRYABLE_REASONS: readonly RejectReason[] = [
   'missing_parent',
   // Cihaz saati ileride; sunucu saati yetişince kabul edilir.
   'clock_skew',
+  // Ücretsiz kovan sınırı doldu (T6.2): kovan telefonda kalır, Pro alınınca ya da başka bir kovan
+  // silinince gönderilir. Sınır varsayılan olarak kapalıdır (K1).
+  'quota_exceeded',
 ];
 
 export const DEFAULT_PUSH_BATCH_SIZE = 100;

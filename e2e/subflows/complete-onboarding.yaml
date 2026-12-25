@@ -1,0 +1,25 @@
+# İlk açılışın üç adımını bitirir. Girdi: BUSINESS_NAME, APIARY_NAME.
+# Bildirim izni sistem penceresi açmasın diye "Şimdi değil" ile geçilir.
+# Sonuç: sekmeler ve ana sayfa açık.
+appId: ${APP_ID}
+---
+- assertVisible: 'İşletmenin adı'
+- tapOn: 'Ör. Karaca Arıcılık'
+- inputText: ${BUSINESS_NAME}
+- hideKeyboard
+- tapOn: 'Devam'
+- extendedWaitUntil:
+    visible: 'İlk arılığın'
+    timeout: 10000
+- tapOn: 'Ör. Yayla Arılığı'
+- inputText: ${APIARY_NAME}
+- hideKeyboard
+- tapOn: 'Devam'
+- extendedWaitUntil:
+    visible: 'Bildirimlere izin ver'
+    timeout: 10000
+- tapOn: 'Şimdi değil'
+- extendedWaitUntil:
+    visible: 'Arılıklar'
+    timeout: 10000
+- assertVisible: 'QR okut'

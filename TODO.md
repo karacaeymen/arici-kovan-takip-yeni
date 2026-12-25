@@ -753,11 +753,14 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T6.2: Webhook Edge Function'ı ve kota servisi
 - **Açıklama**: Webhook route'u doğrular ve servise iletir; servis yetkiyi DB'de günceller. İstemcide kovan limiti `QuotaLimitService` ile kontrol edilir.
-- **Dosyalar**: `supabase/migrations/<zaman>_create_entitlements.sql`, `supabase/functions/revenuecat-webhook/index.ts`, `revenuecat-webhook/routes/webhook.route.ts`, `revenuecat-webhook/services/entitlement.service.ts`, `revenuecat-webhook/repositories/entitlement.repository.ts`, `revenuecat-webhook/tests/*.test.ts`, `src/services/subscription/QuotaLimitService.ts`
-- **Bağımlılıklar**: T6.1, T2.3, T1.2
+- **Dosyalar**: `supabase/migrations/20261225005000_create_entitlements.sql`, `supabase/tests/database/entitlements_test.sql`, `supabase/tests/database/sync_test.sql` (tablo listesi), `supabase/functions/revenuecat-webhook/index.ts`, `revenuecat-webhook/routes/webhook.route.ts`, `revenuecat-webhook/services/entitlement.service.ts`, `revenuecat-webhook/repositories/entitlement.repository.ts`, `revenuecat-webhook/providers/webhook-secret.provider.ts`, `revenuecat-webhook/tests/*.test.ts`, `supabase/functions/_shared/config.ts` (`REVENUECAT_WEBHOOK_AUTH`), `supabase/config.toml` (`[functions.revenuecat-webhook]`), `supabase/functions/sync/services/sync-push.service.ts` (`quota_exceeded`), `src/data/api/sync.client.ts` ve `src/services/sync/SyncPushService.ts` (`quota_exceeded` tekrar denenir), `src/services/subscription/QuotaLimitService.ts` (+ testleri)
+- **Bağımlılıklar**: T6.1, T2.3, T1.2, K1 (sınırın değeri)
 - **Kabul Kriterleri**:
-  - [ ] Route yalnızca imza/yetki doğrular ve veriyi servise verir; DB güncellemesi serviste (repository üzerinden)
-  - [ ] Limit sunucuda da zorlanır (istemci atlansa bile `sync/push` reddeder)
+  - [x] Route yalnızca imza/yetki doğrular ve veriyi servise verir; DB güncellemesi serviste (repository üzerinden) (2026-12-25; webhook `entitlements`'a service_role ile yazar, Eymen onayı 2026-12-25, `docs/SECURITY.md` §2)
+  - [x] Limit sunucuda da zorlanır (istemci atlansa bile `sync/push` reddeder) (2026-12-25; sınır varsayılan kapalı)
+  - [ ] K1 kararından sonra sınır yeni bir migration'la açılır ve `DEFAULT_FREE_HIVE_LIMIT` aynı değere getirilir
+  - [ ] `QuotaLimitService` kovan ekleme akışına ve T6.1'in "Pro mu" bilgisine bağlanır (T6.1 / T6.3)
+- **Notlar (2026-12-25, Eymen/Claude)**: **Sınır kapalı.** K1 (ücretsiz kovan sayısı) karara bağlanmadığı için `quota_settings.free_hive_limit` boştur ve istemcide `DEFAULT_FREE_HIVE_LIMIT = null`; bu hâlde hiçbir kovan ekleme ya da senkron engellenmez. "5 kovan" yalnızca varsayımdır. Açmak için yeni bir migration: `update public.quota_settings set free_hive_limit = <K1>;`. Kural (sunucu ve istemci aynı): Pro olmayan kullanıcının bütün işletmelerindeki **etkin** kovanlar (silinmemiş, durumu `active`) sınırı geçemez; yeni etkin kovan, silinen kovanı geri alma ve ölü/satılmış kovanı yeniden `active` yapma sınıra takılır; var olan etkin kovanların düzenlenmesi hiç engellenmez (sınırı önceden aşmış kullanıcı verisini kaybetmez). Sunucuda `hives_enforce_quota` tetikleyicisi (`security definer`, sahibe göre advisory lock) reddeder → SQLSTATE `BQ001` → push yanıtında `quota_exceeded`. İstemci bu nedeni **tekrar denenecek** sayar: kayıt outbox'ta kalır, Pro alınınca ya da yer açılınca gider; bağlı denetim kayıtları o arada `missing_parent` ile bekler. Ekran (T6.3) bu durumu kullanıcıya göstermelidir. Pro: `entitlements` tablosunda süresi geçmemiş (ya da süresiz) herhangi bir hak. Kullanıcı yalnızca kendi haklarını okur, yazamaz; kullanıcı silinince hakları da silinir. `QuotaLimitService` "Pro mu" ve "etkin kovan sayısı"nı parametre olarak alır (T6.1 henüz yok); sınır kapalıyken Pro bilgisini hiç sormaz. **Webhook** (`POST /revenuecat-webhook`, `verify_jwt = false`): RevenueCat panelinde tanımlanacak `Authorization` değeri Supabase gizli değeri `REVENUECAT_WEBHOOK_AUTH`'ta durur (en az 16 karakter; repoda değeri yok); tanımlı değilse 503, yanlışsa 401. Olaylar `expiration_at_ms`'e göre yazılır; aynı ya da daha eski olay (`last_event_at`) uygulanmaz; TEST, ilgisiz olaylar, anonim ya da veritabanında olmayan kullanıcı 200 ile yok sayılır (RevenueCat tekrar denemesin); TRANSFER hakları yeni kullanıcıya taşır. Kullanıcı kimliği olaydaki ilk UUID kimliktir: T6.1 RevenueCat'e Supabase kullanıcı kimliğiyle `logIn` yapmalıdır. SANDBOX olayları da yazılır (`environment` sütunu). Sonraki adım olarak RevenueCat'in HMAC imzası (`X-RevenueCat-Webhook-Signature`) ya da her olayda `GET /subscribers` ile durum doğrulaması eklenebilir (ek gizli anahtar ister). Yerelde denenen: pgTAP testleri yalnızca Supabase şeması taklit edilmiş düz PostgreSQL 16'da koştu (Docker yok), 18 dosyanın hepsi geçti; Edge Function testleri (143), unit ve ui testleri, typecheck, lint geçti. Cihazda bakılacak bir ekran yok.
 
 ### Görev T6.3: Paywall ve abonelik yönetimi
 - **Açıklama**: Paywall modal rotası, abonelik detay ekranı ve fiyat kartı ayrı dosyalardır.
@@ -801,10 +804,14 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T7.1: Maestro E2E testleri
 - **Açıklama**: §1.7 rota haritasındaki kritik yollar için akışlar; her akış ayrı dosyada.
-- **Dosyalar**: `e2e/flows/<akış>.yaml` (giriş, onboarding, kovan ekleme, denetim oturumu, takvim, paywall)
+- **Dosyalar**: `e2e/flows/<akış>.yaml` (giriş, onboarding, kovan ekleme, denetim oturumu, takvim, paywall); ortak adımlar `e2e/subflows/*.yaml`, Maestro betikleri `e2e/scripts/*.js`, çalıştırma belgesi `e2e/README.md`
 - **Bağımlılıklar**: T4.7, T3.2, T6.3
 - **Kabul Kriterleri**:
   - [ ] Kritik kullanıcı yolları hem iOS hem Android'de geçer
+  - [x] Giriş, onboarding, kovan ekleme ve denetim oturumu akışları yazıldı (`login`, `onboarding`, `add-hive`, `inspection-session`)
+  - [ ] Takvim akışı (T4.7 ekranı bekleniyor)
+  - [ ] Paywall akışı (T6.3 ekranı bekleniyor)
+- **Notlar** (2026-12-25): Akışlar yalnızca yerel Supabase'e karşı koşar; giriş kodu Mailpit'in API'sinden okunur (`e2e/scripts/fetch-otp.js`), her akış yeni bir kullanıcıyla sıfırdan başlar. Ekranlar `tr.json` metinleri ve erişilebilirlik etiketleriyle bulunur; uygulama koduna `testID` eklenmedi. `maestro check-syntax` temiz, Mailpit betiği sahte sunucuya karşı denendi; **akışlar henüz bir emülatörde ya da simülatörde koşturulmadı**. CI'a eklenmedi (`.github/workflows` değişikliği onay ister); iOS doğrulaması Mac ister.
 
 ### Görev T7.2: Çevrimdışı ve çoklu cihaz testleri
 - **Açıklama**: Senkron servislerinin uçak modu, ağ değişimi ve iki cihazda eş zamanlı düzenleme senaryolarında doğrulanması.
@@ -831,9 +838,15 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ### Görev T7.5: Mağaza meta verileri ve formlar
 - **Açıklama**: Ekran görüntüleri, açıklamalar ve veri güvenliği formları.
-- **Dosyalar**: `store/ios/*`, `store/android/*`
+- **Dosyalar**: `store/README.md` (veri akışı envanteri, açık boşluklar), `store/ios/*`, `store/android/*`, `.gitignore` (`store/ios/` ve `store/android/` yerel derleme klasörü kuralından ayrık)
 - **Bağımlılıklar**: T6.4, T7.4
 - **Kabul Kriterleri**:
+  - [x] Türkçe mağaza metinleri taslağı: ad, alt başlık, kısa/tam açıklama, anahtar kelimeler, kategori, yaş/içerik derecelendirmesi, inceleme notu (`store/ios/metadata.tr.md`, `store/android/listing.tr.md`; 2026-12-25). Yalnızca `main`'deki özellikler anlatılır; hava, takvim, bildirim ayarları ve Pro yok
+  - [x] App Store gizlilik ve Play veri güvenliği cevapları koddaki veri akışından, her cevabın dayanağıyla (`store/ios/app-privacy.md`, `store/android/data-safety.md`; 2026-12-25)
+  - [x] Ekran görüntüsü listesi (`store/ios/screenshots.md`, `store/android/screenshots.md`)
+  - [ ] Boşluklar dolduruldu: K1 (fiyat), K2 (şirket adı, destek adresi, mağaza hesapları), K4 + T6.4 (gizlilik politikası URL'si), hesap silme web adresi, inceleme hesabı, uygulama simgesi, Sentry'de IP saklamanın kapatılması (`store/README.md` → Açık boşluklar)
+  - [ ] Ekran görüntüleri cihazda çekildi (iOS 6,9", Android telefon) ve öne çıkan grafik hazır
+  - [ ] Formlar abonelik (T6.1–T6.3) ve hava uyarısı push'u (T5.6) geldikten sonra yeniden okundu; panellere girildi
   - [ ] App Store ve Google Play hazırlıkları tamam; veri güvenliği formu gerçek veri akışıyla tutarlı
 
 ### Görev T7.6: Kapalı beta

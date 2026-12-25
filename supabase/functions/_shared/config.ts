@@ -17,6 +17,9 @@ const configSchema = z.object({
   // Zamanlanmış işlerin (pg_cron, T5.6) gizli anahtarı. Yoksa cron uçları her isteği reddeder;
   // uzunluk kontrolü `auth/require-cron-secret.ts`'tedir (kısa değer bütün fonksiyonları düşürmesin).
   CRON_SECRET: z.string().optional(),
+  // RevenueCat webhook'unun `Authorization` başlığı (T6.2). Değer yalnızca Supabase gizli
+  // değerlerindedir; tanımlı değilse webhook 503 döner.
+  REVENUECAT_WEBHOOK_AUTH: z.string().min(16).optional(),
 });
 
 export type Config = z.infer<typeof configSchema>;

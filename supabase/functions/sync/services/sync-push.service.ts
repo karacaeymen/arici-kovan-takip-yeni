@@ -15,7 +15,7 @@ export interface PushChange {
 
 /** Reddedilen satırın nedeni; istemci buna göre kaydı düzeltir ya da kullanıcıya gösterir. */
 export type RejectReason =
-  'invalid_row' | 'missing_parent' | 'forbidden' | 'clock_skew' | 'unknown';
+  'invalid_row' | 'missing_parent' | 'forbidden' | 'clock_skew' | 'quota_exceeded' | 'unknown';
 
 export interface PushResult {
   table: SyncTable;
@@ -77,6 +77,8 @@ export function toRejectReason(error: string | null): RejectReason {
   if (error === 'clock_skew') return 'clock_skew';
   if (error === '23503') return 'missing_parent';
   if (error === '42501') return 'forbidden';
+  // Ücretsiz kovan sınırı doldu (`hives_enforce_quota`, T6.2).
+  if (error === 'BQ001') return 'quota_exceeded';
   if (error?.startsWith('22') || error?.startsWith('23')) return 'invalid_row';
   return 'unknown';
 }

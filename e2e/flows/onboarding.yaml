@@ -1,0 +1,34 @@
+# İlk açılış (T1.8): işletme adı → ilk arılık → bildirim izni. Bitince sekmeler açılır, ilk
+# arılık listededir ve uygulama yeniden açıldığında ilk açılış tekrar sorulmaz.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.aricikovantakip.app.dev'}
+  APP_SCHEME: ${APP_SCHEME || 'aricikovantakip-dev'}
+  DEV_SERVER_URL: ${DEV_SERVER_URL || ''}
+  MAILPIT_URL: ${MAILPIT_URL || 'http://127.0.0.1:54324'}
+  BUSINESS_NAME: 'E2E Arıcılık'
+  APIARY_NAME: 'Yayla Arılığı'
+tags:
+  - onboarding
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/sign-in.yaml
+- runFlow: ../subflows/complete-onboarding.yaml
+- tapOn: 'Arılıklar'
+- extendedWaitUntil:
+    visible: ${APIARY_NAME}
+    timeout: 10000
+- assertVisible: '1 arılık'
+# Oturum ve ilerleme telefonda kalır: yeniden açılışta doğrudan sekmeler gelir.
+- stopApp
+- launchApp
+- runFlow:
+    when:
+      true: ${DEV_SERVER_URL}
+    commands:
+      - openLink: ${APP_SCHEME + '://expo-development-client/?url=' + encodeURIComponent(DEV_SERVER_URL)}
+- extendedWaitUntil:
+    visible: 'Arılıklar'
+    timeout: 60000
+- assertNotVisible: 'İşletmenin adı'
+- assertNotVisible: 'E-postayla giriş'

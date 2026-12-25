@@ -1,0 +1,28 @@
+# Giriş (T1.7): e-postayla kod istenir; yanlış kod hata gösterir, doğru kod oturumu açar ve
+# yeni kullanıcı ilk açılışa yönlendirilir.
+appId: ${APP_ID}
+env:
+  APP_ID: ${APP_ID || 'com.aricikovantakip.app.dev'}
+  APP_SCHEME: ${APP_SCHEME || 'aricikovantakip-dev'}
+  DEV_SERVER_URL: ${DEV_SERVER_URL || ''}
+  MAILPIT_URL: ${MAILPIT_URL || 'http://127.0.0.1:54324'}
+tags:
+  - auth
+---
+- runFlow: ../subflows/launch.yaml
+- runFlow: ../subflows/request-code.yaml
+- waitForAnimationToEnd
+- tapOn:
+    text: 'Doğrulama kodu'
+    index: 1
+    optional: true
+- inputText: '000000'
+- extendedWaitUntil:
+    visible: 'Kod yanlış ya da süresi dolmuş.*'
+    timeout: 15000
+- eraseText: 6
+- inputText: ${output.otp}
+- extendedWaitUntil:
+    visible: 'İşletmenin adı'
+    timeout: 20000
+- assertVisible: 'Ör. Karaca Arıcılık'

@@ -93,6 +93,18 @@ describe('SyncPushService', () => {
     expect(reporter).not.toHaveBeenCalled();
   });
 
+  it('kovan sınırına takılan değişiklik kuyrukta kalır ve bildirilmez', async () => {
+    const [overQuota] = createHives(1);
+    const client = fakeServer(() => ({ status: 'rejected', reason: 'quota_exceeded' }));
+    const service = createSyncPushService({ outbox: ctx.repos.outbox, client });
+
+    await expect(service.pushAll()).resolves.toEqual({ sent: 0, retry: 1, rejected: 0 });
+    expect(ctx.repos.outbox.peek()).toEqual([
+      expect.objectContaining({ row: overQuota, lastError: 'rejected:quota_exceeded' }),
+    ]);
+    expect(reporter).not.toHaveBeenCalled();
+  });
+
   it('kalıcı redleri kuyruktan çıkarır ve Sentry etiketiyle bildirir', async () => {
     const [bad] = createHives(2);
     const client = fakeServer((change) =>

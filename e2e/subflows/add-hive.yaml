@@ -1,0 +1,17 @@
+# Açık arılık sayfasından tek kovan ekler. Girdi: HIVE_NAME, HIVE_COUNT (eklendikten sonraki sayı).
+# Kovan numarası formun önerdiği sıradaki numara olarak kalır.
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element: 'Kovan ekle'
+- tapOn: 'Kovan ekle'
+- extendedWaitUntil:
+    visible: 'Kovanı kaydet'
+    timeout: 10000
+- tapOn: 'Ör. Ana kovan'
+- inputText: ${HIVE_NAME}
+- hideKeyboard
+- tapOn: 'Kovanı kaydet'
+- extendedWaitUntil:
+    visible: ${HIVE_COUNT + ' kovan'}
+    timeout: 10000
