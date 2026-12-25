@@ -14,6 +14,9 @@ const configSchema = z.object({
   // adlardan biri) ve önbellek süresi (dakika).
   WEATHER_PROVIDER: z.string().min(1).default('open-meteo'),
   WEATHER_CACHE_TTL_MINUTES: z.coerce.number().int().min(1).max(1440).default(60),
+  // Zamanlanmış işlerin (pg_cron, T5.6) gizli anahtarı. Yoksa cron uçları her isteği reddeder;
+  // uzunluk kontrolü `auth/require-cron-secret.ts`'tedir (kısa değer bütün fonksiyonları düşürmesin).
+  CRON_SECRET: z.string().optional(),
 });
 
 export type Config = z.infer<typeof configSchema>;

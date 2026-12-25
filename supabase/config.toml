@@ -457,6 +457,12 @@ import_map = "./functions/deno.json"
 verify_jwt = true
 import_map = "./functions/deno.json"
 
+# Hava uyarıları (T5.6): POST /weather-alerts/run yalnızca pg_cron'dan, `x-cron-secret` başlığıyla
+# (`CRON_SECRET`) çağrılır; kullanıcı JWT'si yoktur.
+[functions.weather-alerts]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
 # Push belirteci kaydı ve silme (TODO.md T5.5): POST /push-tokens, DELETE /push-tokens/:token.
 [functions.push-tokens]
 verify_jwt = true
