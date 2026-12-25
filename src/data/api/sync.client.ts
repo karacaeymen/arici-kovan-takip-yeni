@@ -33,6 +33,8 @@ export const REJECT_REASONS = [
   'missing_parent',
   'forbidden',
   'clock_skew',
+  // Ücretsiz kovan sınırı doldu (T6.2); Pro alınınca aynı kayıt kabul edilir.
+  'quota_exceeded',
   'unknown',
 ] as const;
 export type RejectReason = (typeof REJECT_REASONS)[number];

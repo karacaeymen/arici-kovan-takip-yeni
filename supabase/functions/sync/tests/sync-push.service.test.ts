@@ -120,6 +120,7 @@ Deno.test('SQLSTATE → neden eşlemesi', () => {
   assertEquals(toRejectReason('clock_skew'), 'clock_skew');
   assertEquals(toRejectReason('23503'), 'missing_parent');
   assertEquals(toRejectReason('42501'), 'forbidden');
+  assertEquals(toRejectReason('BQ001'), 'quota_exceeded');
   assertEquals(toRejectReason('23514'), 'invalid_row');
   assertEquals(toRejectReason('22P02'), 'invalid_row');
   assertEquals(toRejectReason('XX000'), 'unknown');

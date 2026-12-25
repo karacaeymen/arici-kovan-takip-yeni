@@ -11,7 +11,7 @@ select tables_are(
   array['businesses', 'apiaries', 'hives', 'queens', 'inspections',
         'treatments', 'feedings', 'harvests', 'relocations', 'tasks',
         'reference_tables', 'reference_items', 'weather_cache', 'push_tokens',
-        'content_feedback'],
+        'content_feedback', 'entitlements', 'quota_settings'],
   'Senkron tabloları, referans içerik tabloları ve hava önbelleği mevcut'
 );
 select ok(
