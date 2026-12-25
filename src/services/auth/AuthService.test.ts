@@ -12,7 +12,11 @@ const OTHER: AuthUser = { id: 'kullanici-2', email: 'veli@ornek.com' };
 /** Bekleyen promise'lerin (güvenli depo okuması vb.) tamamlanmasını bekler. */
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 
-function setup(currentState: string | null = 'active', owner: string | null = USER.id) {
+function setup(
+  currentState: string | null = 'active',
+  owner: string | null = USER.id,
+  beforeSignOut?: () => Promise<void>,
+) {
   let userListener: ((user: AuthUser | null) => void) | undefined;
   let appListener: ((state: string) => void) | undefined;
   const client = {
@@ -46,7 +50,7 @@ function setup(currentState: string | null = 'active', owner: string | null = US
     }),
   };
   sync.start.mockImplementation(() => events.push('sync.start'));
-  const service = createAuthService({ client, sync, appState, localData });
+  const service = createAuthService({ client, sync, appState, localData, beforeSignOut });
   return {
     client,
     sync,
@@ -331,5 +335,33 @@ describe('AuthService', () => {
     expect(t.client.signOut).toHaveBeenCalled();
     expect(t.service.getSnapshot()).toEqual({ status: 'signedOut', user: null });
     expect(t.sync.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('beforeSignOut, oturum kapanmadan önce çalışır (push belirteci silinir)', async () => {
+    const order: string[] = [];
+    const t = setup('active', USER.id, async () => {
+      order.push('beforeSignOut');
+    });
+    t.client.signOut.mockImplementation(async () => {
+      order.push('client.signOut');
+    });
+    await t.service.verifyCode(EMAIL, '123456');
+
+    await t.service.signOut();
+
+    expect(order).toEqual(['beforeSignOut', 'client.signOut']);
+    expect(t.service.getSnapshot().status).toBe('signedOut');
+  });
+
+  it('beforeSignOut başarısız olsa da çıkış yapılır', async () => {
+    const t = setup('active', USER.id, async () => {
+      throw new Error('bağlantı yok');
+    });
+    await t.service.verifyCode(EMAIL, '123456');
+
+    await expect(t.service.signOut()).resolves.toBeUndefined();
+
+    expect(t.client.signOut).toHaveBeenCalled();
+    expect(t.service.getSnapshot().status).toBe('signedOut');
   });
 });
