@@ -10,7 +10,8 @@ select tables_are(
   'public',
   array['businesses', 'apiaries', 'hives', 'queens', 'inspections',
         'treatments', 'feedings', 'harvests', 'relocations', 'tasks',
-        'reference_tables', 'reference_items', 'weather_cache', 'content_feedback'],
+        'reference_tables', 'reference_items', 'weather_cache', 'push_tokens',
+        'content_feedback'],
   'Senkron tabloları, referans içerik tabloları ve hava önbelleği mevcut'
 );
 select ok(
