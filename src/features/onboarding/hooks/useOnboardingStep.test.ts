@@ -39,18 +39,24 @@ jest.mock('@/services/sync', () => ({
     return mockSyncStore;
   },
 }));
+const mockReschedule = jest.fn(async () => {});
+jest.mock('@/services/notifications', () => ({
+  getLocalNotificationService: () => ({ reschedule: mockReschedule }),
+}));
 const mockAuth = createAuthServiceMock({ status: 'signedIn', user: TEST_USER });
 jest.mock('@/services/auth', () =>
   jest.requireActual('@/test-utils/auth-mock').authModuleMock(() => mockAuth.service),
 );
 
 let idCounter = 0;
-function setup(options: { synced?: boolean; notificationsAnswered?: boolean } = {}) {
+function setup(
+  options: { synced?: boolean; notificationsAnswered?: boolean; granted?: boolean } = {},
+) {
   const db = createTestDatabase();
   const repos = createRepositories(db, createFixedClock('2026-11-22T10:00:00Z'));
   const flags = new Map<string, string>();
   if (options.notificationsAnswered) flags.set(NOTIFICATIONS_ANSWERED_KEY, '1');
-  const requestPermissionsAsync = jest.fn(async () => ({ granted: true }));
+  const requestPermissionsAsync = jest.fn(async () => ({ granted: options.granted ?? true }));
   mockService = createOnboardingService({
     businesses: repos.businesses,
     apiaries: repos.apiaries,
@@ -75,7 +81,10 @@ const render = async () => {
 };
 
 describe('useOnboardingStep', () => {
-  beforeEach(() => mockListeners.clear());
+  beforeEach(() => {
+    mockListeners.clear();
+    mockReschedule.mockReset().mockResolvedValue(undefined);
+  });
 
   it('yeni hesapta işletme adıyla başlar; adımlar kaydettikçe ilerler ve biter', async () => {
     const t = setup();
@@ -100,6 +109,30 @@ describe('useOnboardingStep', () => {
     });
     expect(t.requestPermissionsAsync).toHaveBeenCalled();
     expect(result.current.step).toBe('done');
+  });
+
+  it('bildirim izni verilince hatırlatmaları hemen kurar; planlama hatası adımı durdurmaz', async () => {
+    setup();
+    mockReschedule.mockRejectedValueOnce(new Error('planlanamadı'));
+    const { result } = await render();
+
+    await act(async () => {
+      expect(await result.current.allowNotifications()).toBe(true);
+    });
+
+    expect(mockReschedule).toHaveBeenCalledTimes(1);
+    expect(result.current.error).toBeNull();
+  });
+
+  it('bildirim izni verilmezse hatırlatma kurmaya çalışmaz', async () => {
+    setup({ granted: false });
+    const { result } = await render();
+
+    await act(async () => {
+      expect(await result.current.allowNotifications()).toBe(true);
+    });
+
+    expect(mockReschedule).not.toHaveBeenCalled();
   });
 
   it('yarıda kalan akış kaldığı adımdan devam eder', async () => {

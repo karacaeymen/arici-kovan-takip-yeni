@@ -58,6 +58,17 @@ describe('Stepper', () => {
     expect(onChange.mock.calls).toEqual([[5], [1]]);
   });
 
+  it('sayı yerine verilen metni gösterir ve okur', async () => {
+    await renderWithProviders(
+      <Stepper label="Saat" value={0} valueText="08:00" onChange={jest.fn()} />,
+    );
+
+    expect(screen.getByText('08:00')).toBeOnTheScreen();
+    expect(screen.getByRole('adjustable', { name: 'Saat' })).toHaveAccessibilityValue({
+      text: '08:00',
+    });
+  });
+
   it('devre dışıyken değişmez; düğmeler en az 56 dp', async () => {
     const onChange = jest.fn();
     await renderWithProviders(

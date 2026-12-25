@@ -30,9 +30,16 @@ export interface ScheduledNotification {
   content: { data?: Record<string, unknown> | null };
 }
 
+export interface NotificationPermission {
+  granted: boolean;
+  /** `false` ise telefon izin penceresi göstermez; izin yalnızca ayarlardan verilir. */
+  canAskAgain: boolean;
+}
+
 /** `expo-notifications`'ın kullanılan kısmı (gerçeği `index.ts`'te bağlanır). */
 export interface NotificationsAdapter {
-  getPermissionsAsync(): Promise<{ granted: boolean }>;
+  getPermissionsAsync(): Promise<NotificationPermission>;
+  requestPermissionsAsync(): Promise<NotificationPermission>;
   getAllScheduledNotificationsAsync(): Promise<ScheduledNotification[]>;
   scheduleNotificationAsync(request: {
     identifier: string;
@@ -80,6 +87,8 @@ export function createLocalNotificationService(deps: LocalNotificationDeps) {
   let rerun = false;
   let pending: unknown = null;
   let unsubscribe: (() => void) | null = null;
+  /** Ayar kayıtları sırayla yapılır; peş peşe iki değişiklik birbirini ezmesin. */
+  let saving: Promise<unknown> = Promise.resolve();
 
   async function getSettings(): Promise<NotificationSettings> {
     const raw = await deps.storage.getItemAsync(SETTINGS_KEY);
@@ -216,11 +225,22 @@ export function createLocalNotificationService(deps: LocalNotificationDeps) {
 
       /** Ayarı değiştirir, kaydeder ve hatırlatmaları yeniden kurar. Geçersiz değer fırlatır. */
       async updateSettings(changes: Partial<NotificationSettings>) {
-        const next = notificationSettingsSchema.parse({ ...(await getSettings()), ...changes });
-        await deps.storage.setItemAsync(SETTINGS_KEY, JSON.stringify(next));
+        const save = saving.then(async () => {
+          const merged = notificationSettingsSchema.parse({ ...(await getSettings()), ...changes });
+          await deps.storage.setItemAsync(SETTINGS_KEY, JSON.stringify(merged));
+          return merged;
+        });
+        saving = save.catch(() => {});
+        const next = await save;
         await reschedule();
         return next;
       },
+
+      /** Telefonun bildirim izni; izin penceresi açmaz. */
+      getPermission: () => deps.notifications.getPermissionsAsync(),
+
+      /** Telefonun izin penceresini açar. İzin verilince `reschedule` çağrılmalı. */
+      requestPermission: () => deps.notifications.requestPermissionsAsync(),
 
       reschedule,
 

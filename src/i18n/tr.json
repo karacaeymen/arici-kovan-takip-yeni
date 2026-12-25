@@ -144,6 +144,28 @@
         "withdrawalWarningAcknowledged": "Arınma uyarısına rağmen kaydedildi"
       }
     },
+    "notifications": {
+      "title": "Bildirimler",
+      "menuOn": "Açık · {{time}}",
+      "menuOff": "Kapalı",
+      "menuNoPermission": "Telefonun bildirim izni kapalı",
+      "permissionTitle": "Telefonun bildirim izni kapalı",
+      "permissionRemindersOn": "Hatırlatmalar burada açık ama telefon izin vermediği için gelmiyor.",
+      "permissionRemindersOff": "Hatırlatmaları açsan da telefon izin vermeden gelmez.",
+      "allow": "Bildirimlere izin ver",
+      "openSettings": "Telefon ayarlarını aç",
+      "reminders": "Görev hatırlatmaları",
+      "remindersHint": "Görevi olan günlerde tek bildirim gelir",
+      "reminderTime": "Hatırlatma saati",
+      "shifted": "Bu saat sessiz saatlere denk geliyor. Bildirim görev günü saat {{time}} olunca gelir.",
+      "quietHours": "Sessiz saatler",
+      "quietHoursHint": "Bu saatler arasında hatırlatma gelmez",
+      "quietStart": "Başlangıç saati",
+      "quietEnd": "Bitiş saati",
+      "quietSame": "Başlangıç ve bitiş aynı olduğu için sessiz saat uygulanmıyor.",
+      "loadFailed": "Bildirim ayarları okunamadı.",
+      "saveFailed": "Değişiklik uygulanamadı. Tekrar dene."
+    },
     "signOut": "Çıkış yap",
     "signOutConfirmTitle": "Çıkış yapılsın mı?",
     "signOutConfirmMessage": "Gönderilmemiş kayıtların telefonda kalır; tekrar giriş yapınca gönderilir.",

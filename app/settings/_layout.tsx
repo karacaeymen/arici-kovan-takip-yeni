@@ -4,6 +4,7 @@ import { ErrorBoundary as ErrorScreen } from '@/components/ui/ErrorBoundary/Erro
 import { SessionGate } from '@/features/auth/screens/SessionGate';
 import { deleteAccountTitle } from '@/features/settings/screens/DeleteAccountScreen';
 import { exportDataTitle } from '@/features/settings/screens/ExportDataScreen';
+import { notificationSettingsTitle } from '@/features/settings/screens/NotificationSettingsScreen';
 import { syncStatusTitle } from '@/features/settings/screens/SyncStatusScreen';
 import { stackProps } from '@/features/settings/screens/StackHeader';
 import { reportScreenError } from '@/lib/observability/report';
@@ -19,6 +20,7 @@ export default function SettingsLayout() {
     <SessionGate require="signedIn">
       <Stack {...stackProps()}>
         <Stack.Screen name="sync-status" options={{ title: syncStatusTitle() }} />
+        <Stack.Screen name="notifications" options={{ title: notificationSettingsTitle() }} />
         <Stack.Screen name="export-data" options={{ title: exportDataTitle() }} />
         <Stack.Screen name="delete-account" options={{ title: deleteAccountTitle() }} />
       </Stack>

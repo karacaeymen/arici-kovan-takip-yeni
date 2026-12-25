@@ -43,6 +43,19 @@ export function minutesOf(time: TimeOfDay): number {
   return hours * 60 + minutes;
 }
 
+const MINUTES_PER_DAY = 24 * 60;
+
+/** Dakikadan saate; gece yarısını iki yönde de aşar (1440 → 00:00, -30 → 23:30). */
+export function timeOfDayOf(minute: number): TimeOfDay {
+  const wrapped = ((minute % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  const twoDigits = (value: number) => String(value).padStart(2, '0');
+  return `${twoDigits(Math.floor(wrapped / 60))}:${twoDigits(wrapped % 60)}`;
+}
+
+/** Saati verilen dakika kadar ileri (ya da eksiyle geri) alır. */
+export const shiftTime = (time: TimeOfDay, minutes: number): TimeOfDay =>
+  timeOfDayOf(minutesOf(time) + minutes);
+
 /**
  * Sessiz saatlere düşen hatırlatmayı aynı günde aralığın bitişine taşır. Gece yarısını aşan
  * aralıkta (22:00–07:00) akşam kısmına düşen hatırlatma da o sabahın 07:00'sine alınır: görev
@@ -56,6 +69,10 @@ export function applyQuietHours(minute: number, quiet: QuietHours | null): numbe
   const inside = start < end ? minute >= start && minute < end : minute >= start || minute < end;
   return inside ? end : minute;
 }
+
+/** Hatırlatmanın gerçekte geleceği saat (sessiz saate düşüyorsa aralığın bitişi). */
+export const effectiveReminderTime = (settings: NotificationSettings): TimeOfDay =>
+  timeOfDayOf(applyQuietHours(minutesOf(settings.reminderTime), settings.quietHours));
 
 /** Görevin hatırlatılacağı gün: ertelenmişse erteleme günü, bekliyorsa görev günü; yoksa `null`. */
 export function reminderDateOf(task: Pick<Task, 'status' | 'dueOn' | 'snoozedUntil'>) {

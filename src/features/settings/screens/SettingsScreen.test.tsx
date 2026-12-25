@@ -1,19 +1,23 @@
 import { Alert } from 'react-native';
 
 import { fireEvent, renderWithProviders, screen } from '@/test-utils/render';
+import { createNotificationSettingsView } from '@/test-utils/notification-settings-mock';
 import { createSyncStatusView } from '@/test-utils/sync-status-mock';
 
 import { useAccount } from '../hooks/useAccount';
+import { useNotificationSettings } from '../hooks/useNotificationSettings';
 import { useSyncStatus } from '../hooks/useSyncStatus';
 
 import { SettingsScreen } from './SettingsScreen';
 
 jest.mock('../hooks/useSyncStatus', () => ({ useSyncStatus: jest.fn() }));
 jest.mock('../hooks/useAccount', () => ({ useAccount: jest.fn() }));
+jest.mock('../hooks/useNotificationSettings', () => ({ useNotificationSettings: jest.fn() }));
 const mockRouter = { push: jest.fn() };
 jest.mock('expo-router', () => ({ useRouter: () => mockRouter }));
 
 const mockUseSyncStatus = jest.mocked(useSyncStatus);
+const mockUseNotifications = jest.mocked(useNotificationSettings);
 const mockUseAccount = jest.mocked(useAccount);
 
 function account(overrides: Partial<ReturnType<typeof useAccount>> = {}) {
@@ -31,6 +35,7 @@ describe('SettingsScreen', () => {
     jest.clearAllMocks();
     mockUseSyncStatus.mockReturnValue(createSyncStatusView());
     mockUseAccount.mockReturnValue(account());
+    mockUseNotifications.mockReturnValue(createNotificationSettingsView());
   });
 
   it('senkron durumunu özetler ve ayrıntı ekranına gider', async () => {
@@ -42,6 +47,34 @@ describe('SettingsScreen', () => {
     );
 
     expect(mockRouter.push).toHaveBeenCalledWith('/settings/sync-status');
+  });
+
+  it('bildirim durumunu gerçekte gelecek saatle özetler ve ayar ekranına gider', async () => {
+    mockUseNotifications.mockReturnValue(
+      createNotificationSettingsView({ effectiveTime: '07:00' }),
+    );
+    await renderWithProviders(<SettingsScreen />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Bildirimler, Açık · 07:00' }));
+
+    expect(mockRouter.push).toHaveBeenCalledWith('/settings/notifications');
+  });
+
+  it('hatırlatma kapalıysa "Kapalı", açık ama izin yoksa izni söyler', async () => {
+    const permission = { granted: false, canAskAgain: false };
+    const view = createNotificationSettingsView({ permission });
+    mockUseNotifications.mockReturnValue(view);
+    const { rerender } = await renderWithProviders(<SettingsScreen />);
+    expect(
+      screen.getByRole('button', { name: 'Bildirimler, Telefonun bildirim izni kapalı' }),
+    ).toBeTruthy();
+
+    mockUseNotifications.mockReturnValue({
+      ...view,
+      settings: { ...view.settings!, taskReminders: false },
+    });
+    await rerender(<SettingsScreen />);
+    expect(screen.getByRole('button', { name: 'Bildirimler, Kapalı' })).toBeTruthy();
   });
 
   it('verileri dışa aktarma ekranına gider', async () => {

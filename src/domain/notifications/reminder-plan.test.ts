@@ -4,11 +4,14 @@ import type { Task } from '../entities/task';
 import {
   applyQuietHours,
   DEFAULT_NOTIFICATION_SETTINGS,
+  effectiveReminderTime,
   minutesOf,
   notificationSettingsSchema,
   planTaskReminders,
   REMINDER_HORIZON_DAYS,
   reminderDateOf,
+  shiftTime,
+  timeOfDayOf,
 } from './reminder-plan';
 
 const task = (id: string, overrides: Partial<Task> = {}): Task => ({
@@ -55,6 +58,28 @@ describe('ayarlar', () => {
     expect(minutesOf('00:00')).toBe(0);
     expect(minutesOf('07:30')).toBe(450);
     expect(minutesOf('23:59')).toBe(1439);
+  });
+});
+
+describe('saat kaydırma', () => {
+  it('dakikayı saate çevirir; gece yarısını iki yönde de aşar', () => {
+    expect(timeOfDayOf(0)).toBe('00:00');
+    expect(timeOfDayOf(450)).toBe('07:30');
+    expect(timeOfDayOf(1440)).toBe('00:00');
+    expect(timeOfDayOf(-30)).toBe('23:30');
+  });
+
+  it('shiftTime ileri ve geri alır', () => {
+    expect(shiftTime('08:00', 30)).toBe('08:30');
+    expect(shiftTime('23:30', 30)).toBe('00:00');
+    expect(shiftTime('00:00', -30)).toBe('23:30');
+  });
+
+  it('effectiveReminderTime sessiz saate düşen hatırlatmanın gerçek saatini verir', () => {
+    const settings = { ...DEFAULT_NOTIFICATION_SETTINGS, reminderTime: '06:30' };
+    expect(effectiveReminderTime(DEFAULT_NOTIFICATION_SETTINGS)).toBe('08:00');
+    expect(effectiveReminderTime(settings)).toBe('07:00');
+    expect(effectiveReminderTime({ ...settings, quietHours: null })).toBe('06:30');
   });
 });
 
