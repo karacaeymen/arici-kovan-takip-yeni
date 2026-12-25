@@ -55,7 +55,7 @@ const policies = [
     // Rota yalnızca Screen render eder. İstisna (T0.7): _layout dosyaları hata ekranını ve
     // hata izlemeyi bağlar. İstisna (T1.4): kök _layout, yerel migration'lar bitene kadar
     // ekranları bekleten DatabaseGate'i bağlar. İstisna (T0.8): kök _layout, yazı tipini yükleyen
-    // FontGate'i bağlar.
+    // FontGate'i bağlar. İstisna (T5.7): kök _layout, arka plan görevini paketin başında tanımlar.
     from: is('route'),
     allow: to(
       is('screen'),
@@ -63,6 +63,7 @@ const policies = [
       is('lib', { fileInternalPath: 'observability/**' }),
       is('db', { fileInternalPath: 'DatabaseGate.tsx' }),
       is('theme', { fileInternalPath: 'FontGate.tsx' }),
+      is('service', { fileInternalPath: 'background/backgroundTasks.ts' }),
     ),
   },
   {
