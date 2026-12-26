@@ -11,6 +11,7 @@ import {
 } from '../background/backgroundTasks';
 import { getLocalNotificationService, getPushNotificationService } from '../notifications';
 import { getSyncCoordinator, syncStore } from '../sync';
+import { getClientWeatherService } from '../weather';
 
 import {
   type AccountDeletionService,
@@ -48,12 +49,14 @@ export function getAuthService(): AuthService {
       wipe: wipeLocalData,
     },
     // Push belirteci girişte kaydedilir, çıkıştan önce silinir (T5.5); çıkan hesabın görev
-    // hatırlatmaları da silinir (T5.4). İkisi birbirini beklemez; hatası çıkışı durdurmaz.
+    // hatırlatmaları ve arılıklarının hava tahminleri (T5.2) de silinir. Adımlar birbirini
+    // beklemez; hatası çıkışı durdurmaz.
     beforeSignOut: async () => {
       await Promise.allSettled([
         getPushNotificationService().unregister(),
         getLocalNotificationService().cancelAll(),
         unregisterBackgroundRefresh(),
+        Promise.resolve().then(() => getClientWeatherService().clear()),
       ]);
     },
   });
@@ -61,10 +64,17 @@ export function getAuthService(): AuthService {
   return service;
 }
 
-/** Kullanıcının yerel kayıtlarını, outbox'ı ve senkron imlecini siler; senkron durumunu sıfırlar. */
-function wipeLocalData(): void {
+/**
+ * Kullanıcının yerel kayıtlarını, outbox'ı ve senkron imlecini siler; senkron durumunu sıfırlar.
+ * Başka hesapla girişte ve hesap silmede çalışır. Hava tahminleri (T5.2) ve bildirim ayarları
+ * (T5.4) da silinir: yeni hesap öncekinin hatırlatma saatini devralmasın. Bir adım başarısız
+ * olursa hata fırlar; sahiplik kaydı kaldığı için silme sonraki girişte yeniden denenir.
+ */
+async function wipeLocalData(): Promise<void> {
   getRepositories(systemClock).localData.wipeAll();
   syncStore.update({ lastSyncedAt: null, rejectedCount: 0 });
+  getClientWeatherService().clear();
+  await getLocalNotificationService().resetSettings();
 }
 
 let accountDeletion: AccountDeletionService | undefined;
