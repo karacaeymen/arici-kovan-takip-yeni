@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, count, eq, isNull } from 'drizzle-orm';
 
 import type { Hive } from '../../domain/entities/hive';
 import type { LocalDatabase } from '../db/client';
@@ -20,6 +20,16 @@ export function createHiveRepository(db: LocalDatabase, clock: RepositoryClock) 
       base.query(eq(hives.businessId, businessId), [asc(hives.number)]),
     listByBusiness: (businessId: string) =>
       base.query(eq(hives.businessId, businessId), [asc(hives.number)]).all(),
+    /**
+     * Telefondaki etkin kovan sayısı (silinmemiş, durumu `active`): ücretsiz plan sınırı (T6.2).
+     * Yerel veri yalnızca oturumdaki hesabındır (T1.7), bu yüzden işletmeye göre süzülmez.
+     */
+    countActive: (): number =>
+      db
+        .select({ value: count() })
+        .from(hives)
+        .where(and(eq(hives.status, 'active'), isNull(hives.deletedAt)))
+        .get()?.value ?? 0,
   };
 }
 
