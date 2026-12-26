@@ -44,6 +44,15 @@ describe('HiveListScreen', () => {
     });
   });
 
+  it('"QR okut" bütün kovanlar listesinde de tarayıcıyı açar', async () => {
+    mockUseHiveList.mockReturnValue(createHiveListView({ items: items(1) }));
+    await renderWithProviders(<HiveListScreen apiaryId={null} />);
+
+    expect(screen.queryByRole('button', { name: 'Kovan ekle' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'QR okut' }));
+    expect(mockRouter.push).toHaveBeenCalledWith('/scanner');
+  });
+
   it('kovana dokununca kovan detayına gider', async () => {
     mockUseHiveList.mockReturnValue(createHiveListView({ items: items(2) }));
     await renderWithProviders(<HiveListScreen apiaryId={null} />);
