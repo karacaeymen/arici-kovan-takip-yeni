@@ -236,7 +236,7 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 - **T4.7 takvim ekranları (2026-12-25, Faruk/Claude)**: dördüncü sekme Takvim (gün, hafta, ay, yıl; günü geçen görevler hep üstte), görev detayı (`tasks/[id]`: tamamla, 1/3/7 gün ertele, öneriyi kapat, geri al; T4.3 geri bildirim paneli burada bağlandı) ve Ana Sayfa'da bugünün görevleri. Görevler artık Takvim ya da Ana Sayfa açılınca, uygulama öne gelince ve başarılı senkrondan sonra da üretilir. Testler yeşil, **telefonda denenmedi**; çok kovanlı işletmede sekme geçişinin akıcılığı ölçülmedi.
 - **Sahipsiz beş iş (2026-12-25, Eymen/Claude; Faruk'un listesinden, Eymen'in kararıyla Eymen'de; dört alt ajan paralel yazdı)**: (1) süren ilaçlamaya sonradan bitiş tarihi (`treatments/[id]/end`; zaman çizelgesinden ve bal sağımı uyarısından açılır; T3.3 Notlar), (2) kovan listesinin seçim çubuğunda toplu "Besle" ve "İlaçla" (T3.4 Notlar), (3) T6.5 hesap silme onay ekranı (Ayarlar → "Hesabı sil"; silmede hatırlatmalar ve arka plan görevi de kaldırılıyor), (4) T6.6 dışa aktarma ekranı (Ayarlar → "Verileri dışa aktar"), (5) T4.3 `FeedbackButton` + `FeedbackModal` (takvim ekranı olmadığı için henüz bağlı değil). Testler ve Android paketi yeşil; **hiçbiri telefonda denenmedi**.
 - **Dev'e yükleme (2026-12-25)**: "Deploy Supabase" işi 2026-12-07'deki çalıştırmanın **prod onayını** bekliyor (Actions → Deploy Supabase, çalıştırma 47724421262); aynı gruptaki sonraki yüklemeler bu yüzden başlamadı. Dev'e en son 2026-12-07'de yüklendi: o tarihten sonraki migration'lar (`weather_cache`, görev öneri alanları, `push_tokens`, `content_feedback`) ve fonksiyonlar (`weather-forecast`, `push-tokens`, `content-feedback`, `delete-account`) dev'de yok. Eymen eski çalıştırmanın prod adımını onaylar ya da reddederse sıradaki yükleme dev'e başlar.
-- **Yeni diller önerisi (2026-12-26, Faruk/Claude)**: arıcılığın en yoğun olduğu ülkeler ve dilleri `docs/DIL_ONERISI.md`'de, görevler Faz 8'de. Yalnızca belge; **Eymen K6'yı onaylamadan kod yazılmaz**.
+- **Yeni diller ve ülkeler önerisi (2026-12-26, Faruk/Claude)**: 7 dil ve 8 ülke; takvim ve ilaç bilgisi her ülkeye uyarlanır, İran ve Çin şimdilik kapsam dışı (Faruk). Gerekçe ve kaynaklar `docs/DIL_ONERISI.md`'de, görevler Faz 8'de. Yalnızca belge; **Eymen K6'yı onaylamadan kod yazılmaz**.
 - **Sıradaki görev**: Faruk'un yeni Android test planı (Expo Go açılışı, yerel veritabanı geçişi, önceki testte sorun çıkan adımlar, T3.2 toplu denetim, `docs/test-plans/offline.md`'deki 5 adım, bugünkü yeni küçük ekranlar); T4.7 takvim, T5.2 hava ve T5.4 bildirim ayarları ekranlarının PR incelemesi (Eymen) ve cihaz denemesi (Faruk); T4.8 sorumluluk reddi (Faruk; onay metni kararı bekliyor); K1 kararından sonra T6.1–T6.3
 - **Tasarım kararı**: Tasarımın kaynağı `docs/tasarim/` (MOBILE-DESIGN.md kararlar, prototip.html bütün değerler ve ekranlar, TASARIM_BRIFI.md brif). Değerler `src/theme/*.ts`'de; yeni ekranlar prototipteki düzene ve bileşenlere göre yapılır, karar değişirse önce MOBILE-DESIGN.md güncellenir.
 
@@ -248,7 +248,7 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 - **K3** Open-Meteo ticari abonelik planı (veya MET Norway Locationforecast yedek adaptörü). → T7.7'den önce.
 - **K4** KVKK yurt dışına aktarım (Supabase AB bölgesi) için hukuki görüş. → T6.4'ten önce.
 - **K5** Beta arıcı grubu (en az 12 kişi). → T4.3 ve T7.6'dan önce.
-- **K6** Yeni diller: hangileri, ne zaman, yurt dışında takvim ve ilaç içeriği, çeviri onayı (`docs/DIL_ONERISI.md`). Eymen'in onayı bekleniyor. → T8.1'den önce.
+- **K6** Yeni diller ve ülkeler: hangileri, ne zaman, ülkenin arılığa nasıl yazılacağı, içeriği hazır olmayan ülke, çeviri ve ilaç onayı (`docs/DIL_ONERISI.md`). Eymen'in onayı bekleniyor. → T8.1'den önce.
 
 ---
 
@@ -263,8 +263,8 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 | 5 | Hava Durumu Servisleri ve Bildirimler | 7 |
 | 6 | Abonelik, Hukuki, Hesap ve Rota Yönetimi | 6 |
 | 7 | Kalite, Beta ve Eş Zamanlı Yayın | 8 |
-| 8 | Yeni Diller (öneri, K6 bekliyor) | 4 |
-| | **Toplam** | **65** |
+| 8 | Yeni Diller ve Ülkeler (öneri, K6 bekliyor) | 5 |
+| | **Toplam** | **66** |
 
 ---
 
@@ -879,7 +879,7 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 
 ---
 
-## Faz 8: Yeni Diller (öneri)
+## Faz 8: Yeni Diller ve Ülkeler (öneri)
 
 **Durum:** Eymen'in onayını bekliyor (K6). Onaydan önce başlanmaz; onayda çıkarılan dil ya da görev buradan silinir. Gerekçe, ülke tablosu ve kaynaklar: `docs/DIL_ONERISI.md`.
 
@@ -887,33 +887,46 @@ Sınırı aşan dosya bölünür; istisna gerekiyorsa gerekçesiyle `eslint-disa
 - **Açıklama**: Uygulama telefonun dilinde açılır, Ayarlar'dan değiştirilebilir; desteklenmeyen dilde İngilizce görünür. Türkçeye sabit biçimler seçili dile bağlanır.
 - **Dosyalar**: `src/i18n/{index.ts,en.json}`, `src/lib/format.ts`, `app/settings/language.tsx`, `src/features/settings/screens/{LanguageScreen,SettingsScreen}.tsx`, `src/services/preferences/*` (yeni), `src/services/speech/SpeechService.ts`, `src/services/export/CsvExportService.ts`, `src/domain/export/csv-format.ts`, `src/domain/{calendar/agenda,hive/hive-filter,notifications/reminder-plan}.ts`, `app.config.ts` (izin metinleri), `supabase/templates/login-code.html`, `store/*`. Telefon dilini okumak yeni paket (`expo-localization`) gerektirebilir; başlarken onay alınır
 - **Bağımlılıklar**: K6, T7.7 (öneri: Türkçe yayından sonra)
+- **Not**: Türkiye dışında tanıtılmaz; önce T8.2 biter
 - **Kabul Kriterleri**:
   - [ ] Dil seçimi kalıcı; Türkçe kullanıcıda hiçbir metin ve biçim değişmez
   - [ ] Bir dilde eksik ya da fazla anahtar, uyuşmayan `{{değişken}}` testte yakalanır
   - [ ] Tarih, ondalık, sıralama, çoğul, sesli not ve CSV seçili dile uyar
-  - [ ] Türkiye dışındaki arılıkta takvim önerileri ve hazır ilaç listesi K6 kararına göre davranır
   - [ ] İngilizce metinleri o dili bilen bir arıcı okudu; Android ve iOS'ta taşma yok
 
-### Görev T8.2: İspanyolca, Rusça, Portekizce (Brezilya), Svahili
+### Görev T8.2: Ülkeye göre takvim ve ilaç altyapısı
+- **Açıklama**: Arılığın ülkesi olur; iklim profili, nektar bitkileri, ilaç listesi ve takvim kuralları o ülkenin içeriğinden okunur. İçeriği onaylanmamış ülkede takvim önerileri ve hazır ilaç listesi kapalıdır, ekranda nedeni yazar; Türkiye içeriği yedek olarak kullanılmaz.
+- **Dosyalar**: `src/domain/entities/apiary.ts`, `src/data/db/schema/apiaries.ts` ve `drizzle/*` (yeni), `supabase/migrations/<zaman>_<ad>.sql` (yeni; arılığa ülke, referans öğelerine ülke), `supabase/functions/{sync,reference-content}/**`, `src/domain/reference/{climate-profile,nectar-flow,treatment-product}.ts`, `src/domain/calendar/{season,RuleContext}.ts`, `src/domain/calendar/rules/*`, `src/services/calendar/*`, `src/features/apiary/**` (ülke seçimi), `src/features/treatment/components/TreatmentProductPicker.tsx`
+- **Bağımlılıklar**: T8.1, T4.8
+- **Kabul Kriterleri**:
+  - [ ] Türkiye'deki mevcut arılıklarda öneriler ve ilaç listesi değişmez (testle)
+  - [ ] Ülke telefonun dilinden bağımsız; ülke değişince görevler yeniden üretilir, arıcının kapattıkları geri gelmez
+  - [ ] Güney yarımküre arılığında mevsim ayları doğru (Arjantin örneğiyle test)
+  - [ ] Bir kural ülkeye göre kapatılabilir (ör. Brezilya'da varroa ilaçlama önerisi)
+  - [ ] İçeriği onaylanmamış ülkede takvim önerisi ve ilaç önerisi çıkmaz; ilaç elle girilebilir
+
+### Görev T8.3: Ülke içerikleri
+- **Açıklama**: Her ülke için iklim bölgeleri ve ayları, nektar bitkileri, ruhsatlı ilaçlar (etken madde, doz, arınma) ve uymayan kurallar derlenir. Önerilen sıra: ABD, Arjantin, Meksika, Brezilya, Rusya; Hindistan, Etiyopya ve Tanzanya yerel uzman bulununca. Her ülke ayrı PR.
+- **Dosyalar**: `docs/icerik/<ülke>/*.csv`, `docs/icerik/README.md`, `supabase/seed/reference/*`
+- **Bağımlılıklar**: T8.2; ülke başına veteriner hekim ve arıcılık uzmanı
+- **Kabul Kriterleri**:
+  - [ ] Her satırın kaynağı var; doz ve arınma yalnızca ruhsatlı etiketten, bilinmeyen değer boş
+  - [ ] İlaç satırlarını o ülkenin veteriner hekimi, takvimi o ülkeden bir arıcılık uzmanı onayladı
+  - [ ] Örnek arılıkta bir yıllık öneriler uzmanla birlikte gözden geçirildi
+  - [ ] Ruhsat değişikliklerini kimin, ne sıklıkla izleyeceği yazılı
+
+### Görev T8.4: İspanyolca, Rusça, Portekizce (Brezilya), Svahili
 - **Açıklama**: Bugünkü yazı tipiyle (Nunito) yazılabilen diller. Her dil ayrı PR.
 - **Dosyalar**: `src/i18n/{es,ru,pt-BR,sw}.json`, `src/i18n/index.ts` (kayıt), `store/*`
-- **Bağımlılıklar**: T8.1
+- **Bağımlılıklar**: T8.1; ülke tanıtımı için o ülkenin T8.3 içeriği
 - **Kabul Kriterleri**:
   - [ ] Her dilin metinlerini o dili bilen bir arıcı okudu
   - [ ] En uzun metinlerle düğme, sekme ve kartlarda taşma yok (Android ve iOS)
 
-### Görev T8.3: Hintçe, Çince (basitleştirilmiş), Amharca
+### Görev T8.5: Hintçe ve Amharca
 - **Açıklama**: Nunito'da bu yazılar yok; dile göre yazı tipi seçilir.
-- **Dosyalar**: `src/i18n/{hi,zh-Hans,am}.json`, `src/i18n/index.ts`, `src/theme/typography.ts`, `docs/tasarim/MOBILE-DESIGN.md` (yazı tipi kararı), `store/*`
-- **Bağımlılıklar**: T8.1; Çince için mağaza koşullarının doğrulanması
+- **Dosyalar**: `src/i18n/{hi,am}.json`, `src/i18n/index.ts`, `src/theme/typography.ts`, `docs/tasarim/MOBILE-DESIGN.md` (yazı tipi kararı), `store/*`
+- **Bağımlılıklar**: T8.1; ülke tanıtımı için o ülkenin T8.3 içeriği
 - **Kabul Kriterleri**:
   - [ ] Yazı tipi kararı tasarım belgesinde; uygulama boyutundaki artış ölçüldü
   - [ ] Her dilin metinlerini o dili bilen bir arıcı okudu; Android ve iOS'ta kutu (□) ya da kesik harf yok
-
-### Görev T8.4: Farsça ve sağdan sola düzen
-- **Açıklama**: Farsça metinler, yazı tipi ve bütün ekranların sağdan sola düzeni.
-- **Dosyalar**: `src/i18n/fa.json`, `src/i18n/index.ts`, `src/theme/typography.ts`, sol/sağ konum kullanan `src/components/ui/**` ve `src/features/**` bileşenleri (başlarken listelenir)
-- **Bağımlılıklar**: T8.1; İran için mağaza koşullarının doğrulanması
-- **Kabul Kriterleri**:
-  - [ ] Geri okları, sekmeler, formlar ve takvim sağdan sola doğru; sayı ve tarihler okunur (Android ve iOS)
-  - [ ] Metinleri Farsça bilen bir arıcı okudu

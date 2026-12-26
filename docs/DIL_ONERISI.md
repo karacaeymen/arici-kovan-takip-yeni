@@ -1,6 +1,6 @@
-# Öneri: uygulamaya yeni diller
+# Öneri: uygulamaya yeni diller ve ülkeler
 
-**Durum:** Eymen'in onayını bekliyor (karar **K6**). Onaydan önce kod yazılmaz. İsteyen: Faruk, 2026-12-26. Görevler: `TODO.md` → Faz 8.
+**Durum:** Eymen'in onayını bekliyor (karar **K6**). Onaydan önce kod yazılmaz. İsteyen: Faruk, 2026-12-26. Aynı gün iki değişiklik istedi: İran ve Çin şimdilik kapsam dışı; takvim ve ilaç bilgisi eklenen her ülkeye uyarlanmalı. Görevler: `TODO.md` → Faz 8.
 
 ## Arıcılığın en yoğun olduğu ülkeler
 
@@ -9,9 +9,9 @@ Sıralama kovan sayısına göre.
 | # | Ülke | Kovan (milyon) | Bal, 2024 (ton) | Dil | Uygulamadaki durumu |
 |---|---|---|---|---|---|
 | 1 | Hindistan | 12,6 | 146.000 | Hintçe (ve İngilizce) | yeni yazı tipi gerekir |
-| 2 | Çin | 9,4 | 444.800 | Çince (basitleştirilmiş) | yeni yazı tipi gerekir |
+| 2 | Çin | 9,4 | 444.800 | Çince (basitleştirilmiş) | **şimdilik kapsam dışı** |
 | 3 | Türkiye | 8,2 | 95.492 | Türkçe | var |
-| 4 | İran | 7,4 | 80.249 | Farsça | yeni yazı tipi ve sağdan sola düzen gerekir |
+| 4 | İran | 7,4 | 80.249 | Farsça | **şimdilik kapsam dışı** |
 | 5 | Etiyopya | 6,1 | 85.960 | Amharca | yeni yazı tipi gerekir |
 | 6 | Rusya | 3,1 | 65.455 | Rusça | bugünkü yazı tipiyle olur |
 | 7 | Arjantin | 3,0 | 69.298 | İspanyolca | bugünkü yazı tipiyle olur |
@@ -25,32 +25,69 @@ Avrupa'da arıcı sayısı en yüksek ülkeler (AB, 2024): Almanya 153.903, Polo
 
 **Verinin sınırı:** FAO'nun ülke tablosuna doğrudan bakılmadı. Kovan sayıları FAO'nun 2022 verisini aktaran bir siteden alındı; sıralama, FAO'nun 2019 verisini kullanan bir makaleyle karşılaştırıldı. Tanzanya'nın sayısı ve sırası bu makaleden. Çin'in bal üretimini Destatis 456.000 ton veriyor.
 
-## Önerilen sıra
+## Kapsam
 
-Listedeki ülkeler Türkçe dışında 8 dil ediyor, Brezilya ile 9. Hepsini birden eklemek yerine:
+**7 yeni dil:** İngilizce, İspanyolca, Rusça, Portekizce, Svahili, Hintçe, Amharca.
+**8 yeni ülke:** ABD, Arjantin, Meksika, Brezilya, Rusya, Hindistan, Etiyopya, Tanzanya.
 
-1. **Altyapı ve İngilizce** (T8.1).
-2. **İspanyolca, Rusça, Portekizce (Brezilya), Svahili** (T8.2). Nunito bu dillerin harflerini içeriyor.
-3. **Hintçe, Çince, Amharca** (T8.3). Nunito'da bu harfler yok. Çince yazı tipi uygulamayı büyütür; telefonun kendi yazı tipi de seçenek.
-4. **Farsça** (T8.4). Bütün ekranların sağdan sola düzeni denenmeli.
+İran ve Çin çıkarıldı. Ayrı bir engel de olabilir: Google Play'in yardım tablosunun arama özetine göre iki ülkede de abonelik satılamıyor (doğrulanmadı). Geri alınırlarsa Farsça sağdan sola düzen, Çince büyük bir yazı tipi ister.
 
-## Eymen'in karar vereceği dört şey (K6)
+## Takvim ve ilaç bilgisini ülkelere uyarlama
 
-1. **Hangi diller?** Öneri: şimdilik yalnızca 1. ve 2. adım onaylansın. 3. ve 4. adım talebe göre.
+**Bugünkü durum.** İçerik yalnızca Türkiye'ye göre yazıldı ve kod da bunu varsayıyor:
+
+- Arılık kaydında ülke yok. İklim profilleri il plakasına (01–81) bağlı (`src/domain/reference/climate-profile.ts`).
+- İklim profili seçilmemiş arılıkta kurallar Türkiye geneli ayları kullanıyor (`src/domain/calendar/season.ts`: kritik ilkbahar Ocak–Mart, sonbahar bakımı Eylül). Arjantin'de mevsimler ters olduğu için öneri yaklaşık altı ay kayar.
+- İlaç listesi Türkiye'de ruhsatlı ürünler. Başka ülkede ürün, doz ve arınma süresi farklı olabilir.
+- Varroa kuralları ilaçlamayı varsayıyor. Yayınlara göre Brezilya'da koloniler genellikle varroaya karşı ilaçlanmıyor; orada aynı öneri yanlış olabilir.
+- Bitki adları, doz ve arınma notları Türkçe metin olarak saklanıyor; onların da çevrilmesi gerekir.
+
+**Önerilen yol.**
+
+1. **Ülke arılığa bağlanır, telefonun diline değil.** Telefonu İngilizce olan Türkiye'deki arıcı yine Türkiye takvimini görür.
+2. **Her ülkenin kendi içerik paketi olur:** iklim bölgeleri ve ayları, nektar bitkileri, ruhsatlı ilaçlar, ülkeye uymayan kuralların listesi.
+3. **Paketi onaylanmamış ülkede takvim önerileri ve hazır ilaç listesi kapalı kalır.** Ekranda nedeni yazar; arıcı ilacı elle girer. Türkiye içeriği hiçbir zaman yedek olarak kullanılmaz.
+4. **Bir ülke, paketi hazır olunca "destekleniyor" diye tanıtılır.** Dil daha önce eklenebilir.
+5. **Her paketi o ülkeden bir veteriner hekim ve bir arıcılık uzmanı onaylar.** Doz ve arınma süresi yalnızca ruhsatlı etiketten alınır, tahmin yazılmaz.
+
+**Kaynak bulma durumu** (ilk arama; belgeler henüz tek tek okunmadı):
+
+| Ülke | İlaç kaynağı | Takvim kaynağı | Durum |
+|---|---|---|---|
+| ABD | EPA'nın kovan içi varroa ürünleri listesi | eyaletlere göre değişir, aranacak | ilaçta en hazır ülke |
+| Arjantin | SENASA varroa rehberi; güncel ürün listesi bulunmadı | INTA rehberleri; ayların bölgeye göre uyarlanması gerektiğini söylüyor | orta |
+| Meksika | SADER/SENASICA rehberleri; ürün listesi bulunmadı | arıcılık atlasından söz ediliyor, aranacak | orta |
+| Rusya | devlet veteriner ilaç kaydı (Vidal aktarıyor) | bölgesel takvim bulunmadı | orta |
+| Brezilya | koloniler genellikle ilaçlanmıyor (Embrapa) | aranacak | varroa kuralı değişmeli |
+| Hindistan | resmî ilaç önerisi bulunmadı | hükûmet raporunda bölgesel çiçeklenme takvimleri | zayıf; ikinci arı türü de var (*Apis cerana*) |
+| Etiyopya | bulunmadı | iki hasat dönemi: Ekim–Kasım ve Nisan–Haziran (GIZ) | zayıf |
+| Tanzanya | bulunmadı | bulunmadı | en zayıf |
+
+**Önerilen ülke sırası:** önce ABD (resmî ilaç listesi açık, dil İngilizce), sonra Arjantin (ters mevsimi sınar), Meksika, Brezilya, Rusya. Hindistan, Etiyopya ve Tanzanya yerel uzman bulununca.
+
+## Önerilen iş sırası
+
+1. **T8.1** Dil altyapısı ve İngilizce.
+2. **T8.2** Ülkeye göre takvim ve ilaç altyapısı.
+3. **T8.3** Ülke içerikleri; her ülke ayrı PR.
+4. **T8.4** İspanyolca, Rusça, Portekizce (Brezilya), Svahili. Nunito bu dillerin harflerini içeriyor.
+5. **T8.5** Hintçe ve Amharca. Yeni yazı tipi gerekir.
+
+## Eymen'in karar vereceği beş şey (K6)
+
+1. **Hangi diller ve ülkeler?** Öneri: ilk aşamada İngilizce ve ABD, ardından İspanyolca ve Arjantin.
 2. **Ne zaman?** Öneri: Türkçe yayından (T7.7) sonra. Erken başlarsa beta ve yayın gecikir.
-3. **Yurt dışındaki arıcı ne görecek?** İklim profilleri 81 ile, ilaç listesi Türkiye'deki ruhsatlara göre. Yalnızca metni çevirmek yurt dışındaki arıcıya yanlış takvim ve ilaç bilgisi verebilir. Öneri: Türkiye dışındaki arılıkta takvim önerileri ve hazır ilaç listesi kapalı olsun; kayıt tutma, QR ve hava açık kalsın. Ülke içeriği ayrı iştir.
-4. **Çeviriyi kim onaylayacak?** Öneri: taslağı Claude yazar, o dili bilen bir arıcı okur. İlaç, arınma süresi ve hesap silme metinleri onaysız yayımlanmaz. Hukuki metinler her ülke için ayrıca hukukçu ister.
+3. **Ülke arılığa nasıl yazılsın?** Öneri: arılık formunda seçilsin, telefonun bölgesi hazır gelsin. Mevcut arılıklar Türkiye olur. Yeni migration ve senkron değişikliği gerekir.
+4. **İçeriği hazır olmayan ülkede ne görünsün?** Öneri: kayıt tutma, QR ve hava açık; takvim önerileri ve hazır ilaç listesi kapalı.
+5. **Çeviriyi ve ülke içeriğini kim onaylasın?** Öneri: taslağı Claude yazar; çeviriyi o dili bilen bir arıcı, ilaç bilgisini o ülkenin veteriner hekimi onaylar. Uzman bulma ve ücreti ayrıca konuşulmalı. Hukuki metinler her ülke için hukukçu ister.
 
 ## İşin boyutu
 
 - `tr.json`: 909 metin, yaklaşık 3.300 kelime. Her dil bu kadar çeviri ve sonraki her yeni metinde bir çeviri daha demek.
+- Ülke içeriği çeviriden büyük iş. Türkiye için 9 iklim profili, 26 nektar satırı ve 11 ilaç derlendi; uzman onayı hâlâ bekliyor. Her ülke benzer bir derleme ister ve ruhsatlar değiştikçe güncellenmeli.
 - `t()` bugün yalnızca Türkçe okuyor; dil seçimi yok.
 - Türkçeye sabit yerler: tarih ve ondalık biçimi (`src/lib/format.ts`), sıralama ve büyük/küçük harf (`'tr'`), sesli not dili (`tr-TR`), CSV biçimi, izin metinleri (`app.config.ts`), giriş kodu e-postası (`supabase/templates`), mağaza metinleri (`store/`).
 - Rusça gibi dillerde çoğul kuralları farklı; sayı içeren metinler ayrıca ele alınmalı.
-
-## Mağaza uyarısı
-
-Google Play yardım tablosunun arama özetine göre **İran ve Çin'de yalnızca ücretsiz uygulama** indirilebiliyor, abonelik satılamıyor. Apple da 2018'de İran için App Store olmadığını bildirmişti. İkisinin bugünkü durumu doğrulanamadı; Farsça ve Çinceye başlamadan önce Play Console ve App Store Connect'ten bakılmalı.
 
 ## Kaynaklar
 
@@ -60,4 +97,11 @@ Google Play yardım tablosunun arama özetine göre **İran ve Çin'de yalnızca
 - Dünya toplamı ve ilk üç üretici (Destatis, FAO 2024): <https://www.destatis.de/EN/Themes/Countries-Regions/International-Statistics/Data-Topic/AgricultureForestryFisheries/Bees.html>
 - AB kovan ve arıcı sayıları (Avrupa Komisyonu): <https://agriculture.ec.europa.eu/farming/animal-products/honey_en>
 - Google Play ülke desteği: <https://support.google.com/googleplay/android-developer/answer/10532353>
-- App Store ve İran (2018): <https://www.macrumors.com/2018/03/15/app-store-unavailable-in-iran>
+- ABD ilaç listesi (EPA, Ocak 2025 kopyası): <https://19january2025snapshot.epa.gov/pollinator-protection/epa-registered-pesticide-products-approved-use-against-varroa-mites-bee-hives>
+- Arjantin varroa rehberi (SENASA): <https://argentina.gob.ar/sites/default/files/2018/07/13-07-22_varroosis_senasa.pdf>
+- Arjantin iyi uygulama rehberi (INTA): <https://ifab.conicet.gov.ar/wp-content/uploads/sites/200/2025/11/Buenas-practicas-apicolas.-Recomendaciones-para-el-productor.-web-inta.pdf>
+- Meksika bal üretimi rehberi (SADER, 2019): <https://www.gob.mx/cms/uploads/attachment/file/859834/Manual_de_BPP_en_la_Producci_n_de_Miel_2019.pdf>
+- Rusya arı ilaçları (Vidal): <https://www.vidal.ru/veterinar/kfu/preparaty_primeniaemye_pri_bolezniah_pchel>
+- Brezilya'da varroa (Embrapa): <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1145963/1/Varroa-destructor-in-Africanized-honey-bees-in-Brazil.pdf>
+- Hindistan arıcılık raporu (2019): <https://eacpm.gov.in/wp-content/uploads/2019/06/Report-of-the-Beekeeping-Development-Committee_Inner_Part-I.pdf>
+- Etiyopya sektör özeti (GIZ): <https://www.giz.de/en/downloads/GBN_Sector%20Brief_%C3%84thiopien_HonigBienenwachs_E_Web.pdf>
