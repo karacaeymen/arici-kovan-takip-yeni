@@ -59,6 +59,7 @@ export interface LocalNotificationDeps {
   storage: {
     getItemAsync(key: string): Promise<string | null>;
     setItemAsync(key: string, value: string): Promise<void>;
+    deleteItemAsync(key: string): Promise<void>;
   };
   translate: (key: string, params?: Record<string, string | number>) => string;
   clock: Clock;
@@ -234,6 +235,17 @@ export function createLocalNotificationService(deps: LocalNotificationDeps) {
         const next = await save;
         await reschedule();
         return next;
+      },
+
+      /**
+       * Kaydedilen ayarı siler; sonraki okuma varsayılanı döner. Hesap değişince ve hesap
+       * silinince çağrılır: başka hesap önceki hesabın saatini ve sessiz saatlerini devralmasın.
+       * Sürmekte olan bir kaydın arkasından çalışır. Hatırlatmaları yeniden kurmaz.
+       */
+      async resetSettings(): Promise<void> {
+        const reset = saving.then(() => deps.storage.deleteItemAsync(SETTINGS_KEY));
+        saving = reset.catch(() => {});
+        await reset;
       },
 
       /** Telefonun bildirim izni; izin penceresi açmaz. */
