@@ -25,8 +25,9 @@ const STATUS_FILTERS: readonly HiveStatusFilterValue[] = [
 const STATUSES: readonly BulkHiveStatus[] = ['active', 'dead', 'sold', 'merged'];
 
 /**
- * Kovan listesi (TODO.md T2.4): arama, durum filtresi, toplu durum değişikliği, taşıma (T2.6) ve QR etiket (T2.7). `apiaryId`
- * verilirse yalnızca o arılığın kovanları. Sanal listedir; satırlar `memo`'lu `HiveCard`.
+ * Kovan listesi (TODO.md T2.4): arama, durum filtresi, toplu durum değişikliği, taşıma (T2.6), QR etiket (T2.7)
+ * ve altta "QR okut" (T2.8). `apiaryId` verilirse yalnızca o arılığın kovanları. Sanal listedir; satırlar
+ * `memo`'lu `HiveCard`.
  */
 export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
   const router = useRouter();
@@ -122,11 +123,23 @@ export function HiveListScreen({ apiaryId }: { apiaryId: string | null }) {
           onFeed={() => openWithSelection('/feedings/new')}
           onTreat={() => openWithSelection('/treatments/new')}
         />
-      ) : apiaryId ? (
+      ) : (
         <View style={[styles.dock, { paddingBottom: insets.bottom + spacing.md }]}>
-          <Button label={t('hive.list.add')} icon="plus" onPress={add} />
+          <View style={styles.action}>
+            <Button
+              variant="secondary"
+              icon="qrcode-scan"
+              label={t('scanner.open')}
+              onPress={() => router.push('/scanner')}
+            />
+          </View>
+          {apiaryId ? (
+            <View style={styles.action}>
+              <Button label={t('hive.list.add')} icon="plus" onPress={add} />
+            </View>
+          ) : null}
         </View>
-      ) : null}
+      )}
     </View>
   );
 }
@@ -138,11 +151,16 @@ const styles = StyleSheet.create({
   content: { padding: spacing.screen },
   // Kovanlar ayrı kartlar (tasarım v2).
   gap: { height: spacing.md },
+  // Büyük yazıda iki düğme yan yana sığmazsa alt alta geçer.
   dock: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     paddingHorizontal: spacing.screen,
     paddingTop: spacing.md,
     borderTopWidth: 1,
     borderTopColor: colors.border,
     backgroundColor: colors.surface,
   },
+  action: { flexGrow: 1 },
 });
