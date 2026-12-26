@@ -136,6 +136,7 @@ Dönem B'de Faruk'un her PR'ını Eymen inceler. Lint ve CI geçmeyen PR merge e
 | **K1** Pro fiyatı, ücretsiz kovan limiti | Birlikte | T6.1 |
 | **K4** KVKK yurt dışı aktarım hukuki görüşü | Eymen | T6.4 |
 | **K3** Open-Meteo ticari plan / MET Norway yedeği | Eymen | T7.7 |
+| **K6** Yeni diller (`docs/DIL_ONERISI.md`) | Eymen (onay) | T8.1 |
 
 ---
 
